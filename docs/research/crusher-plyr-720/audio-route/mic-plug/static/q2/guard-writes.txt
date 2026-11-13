@@ -1,0 +1,7 @@
+# Writes to guard byte 0x042479A6 (= *(0x042479A4 + 2)) in containing.c
+# Function aux_08245ffc (entry 0x08245ffc). Pointer iVar10 is set from _DAT_082468d4 (literal 0x042479A4) at line 2229; iVar10 is reassigned in other branches, so the base at these lines is inferred, not proven.
+# The same function is exported again for each input address; later copies repeat identical lines (offset +579 lines per copy) and are not listed.
+aux_08245ffc containing.c:2504: *(undefined1 *)(iVar10 + 2) = 1;
+aux_08245ffc containing.c:2510: *(undefined1 *)(iVar10 + 2) = 0;
+# Variable-offset write (hits the guard only when param_3 == 2; the code at line 2512 handles param_3 == 2 earlier, so this is listed for completeness):
+aux_08245ffc containing.c:2517: *(undefined1 *)(_DAT_082468d4 + param_3) = 1;

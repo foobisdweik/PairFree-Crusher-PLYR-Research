@@ -1,0 +1,16 @@
+{"addrs":["ram:04247684","ram:0420F4D8","ram:042479DC","ram:04247A20","ram:04247C2C","ram:0420F43C"],"blocks":[],"duration":125,"kind":"start","t":0.83099999999999996}
+{"kind":"poll-start","t":0.84799999999999998}
+{"hex":"055c0300033101","kind":"unsolicited","t":0.84799999999999998}
+{"key":"ram:04247684","kind":"baseline","status":0,"t":0.94299999999999995,"value":"00010000"}
+{"key":"ram:0420F4D8","kind":"baseline","status":0,"t":1.018,"value":"00000001"}
+{"key":"ram:042479DC","kind":"baseline","status":0,"t":1.0840000000000001,"value":"02000000"}
+{"key":"ram:04247A20","kind":"baseline","status":0,"t":1.157,"value":"02010000"}
+{"key":"ram:04247C2C","kind":"baseline","status":0,"t":1.22,"value":"000000fc"}
+{"key":"ram:0420F43C","kind":"baseline","status":0,"t":1.2849999999999999,"value":"05001e01"}
+{"cycle":23,"from":"02000000","key":"ram:042479DC","kind":"change","t":12.06,"to":"03000000"}
+{"cycle":23,"from":"02010000","key":"ram:04247A20","kind":"change","t":12.106,"to":"04010000"}
+{"cycle":23,"from":"05001e01","key":"ram:0420F43C","kind":"change","t":12.321999999999999,"to":"05011e01"}
+{"cycle":24,"from":"00010000","key":"ram:04247684","kind":"change","t":12.391,"to":"00010100"}
+{"cycle":24,"from":"00000001","key":"ram:0420F4D8","kind":"change","t":12.500999999999999,"to":"00000101"}
+{"cycle":24,"from":"03000000","key":"ram:042479DC","kind":"change","t":12.57,"to":"04000000"}
+{"cycles":271,"kind":"end","t":126.325}

@@ -1,0 +1,33 @@
+# target | from | type | function_entry function_name
+
+## target 08241970
+
+## target 08241971 (Thumb bit)
+
+## target 0824172c
+
+## target 0824172d (Thumb bit)
+0824172d | 0824195c | literal | none none
+0824172d | 082419f4 | literal | none none
+
+## target 082417c8
+
+## target 082417c9 (Thumb bit)
+
+## target 082416a4
+
+## target 082416a5 (Thumb bit)
+082416a5 | 0831db88 | literal | none none
+
+## target 081be964
+081be964 | 082418ec | UNCONDITIONAL_CALL | 082417c8 aux_082417c8
+081be964 | 08241922 | UNCONDITIONAL_CALL | 082417c8 aux_082417c8
+081be964 | 0824199a | UNCONDITIONAL_CALL | 08241970 aux_08241970
+
+## target 081be965 (Thumb bit)
+
+## target 081be444
+081be444 | 08241912 | UNCONDITIONAL_CALL | 082417c8 aux_082417c8
+081be444 | 082419b2 | UNCONDITIONAL_CALL | 08241970 aux_08241970
+
+## target 081be445 (Thumb bit)

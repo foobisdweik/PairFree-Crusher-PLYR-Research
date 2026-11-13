@@ -1,0 +1,9 @@
+        USB-C to 3.5 mm Headphone Jack Adapter:
+
+          Default Output Device: Yes
+          Manufacturer: Apple, Inc.
+          Output Channels: 2
+          Current SampleRate: 48000
+          Transport: USB
+          Output Source: Default
+
