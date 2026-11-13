@@ -63,3 +63,7 @@ docs/research/**/current-firmware/*.bin
 docs/research/**/mcu58-flash-*.bin
 *.gpr
 *.rep/
+
+# Local Claude Code settings (hooks)
+.claude/settings.local.json
+tools/crusherble/build/
