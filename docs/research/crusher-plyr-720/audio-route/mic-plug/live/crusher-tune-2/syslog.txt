@@ -1,0 +1,1 @@
+Filtering the log data using "(process == "coreaudiod" OR process == "bluetoothd" OR process == "audioaccessoryd" OR process == "audiomxd") AND (composedMessage CONTAINS[c] "jack" OR composedMessage CONTAINS[c] "headphone" OR composedMessage CONTAINS[c] "route" OR composedMessage CONTAINS " SCO" OR composedMessage CONTAINS[c] "input")"
