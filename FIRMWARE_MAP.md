@@ -2,7 +2,7 @@
 
 Master `SG200X v1.0.0.35` (AB1585 dual chip). Runtime address = file offset + `0x0806B000`.
 Slave addresses (marked `Slave`) use file offset + `0x08015000`; Slave RAM is `0x142xxxxx` (STREAM 124).
-Last synced with STREAM.md: 2026-11-12 (line 229).
+Last synced with STREAM.md: 2026-11-12 (line 238).
 
 ## Conventions
 
@@ -434,7 +434,27 @@ Last synced with STREAM.md: 2026-11-12 (line 229).
 - `2CD1` level: from `0x0824CCBC()`; seen `0x3C` (60) 2026-11-12 [live] (STREAM 162)
 - `2CD8` boost mode: from `0x0824CF26()`; seen `01` 2026-11-12 [live] (STREAM 162)
 - `2CD9` EQ preset: byte `ram:04247C36`; seen `00` 2026-11-12 [live] (STREAM 162)
+- `2CD9` seen 4 -> 5 -> 7 while the HIGH FREQUENCY DROPOFF slider moved fully right, 2026-11-12 [live] (STREAM 230)
+- `2CD9` seen `0x07` -> `0x0E` -> `0x1D` while LOW FREQUENCY DROPOFF moved right, 2026-11-12 [live] (STREAM 235)
+- the two Crusher Tuning dropoff sliders set this value together, through `2CD5` [inferred] (STREAM 233, 237)
 - Skull-HQ is the only app that exposes these controls (user report) [inferred] (STREAM 229); writer of NVKEY `0xF5FD` (gain table) [open]
+
+### ram:04247C36 Crusher Tuning dropoff pair index (u8)
+- byte 2 of the word `0x04247C34` (`04 0A pp 00`) [live] (STREAM 225)
+- seen: 0 (2026-11-11); 4, 7, `0x0E`, `0x1D`, and one transient read of 3 (2026-11-12) [live] (STREAM 230, 235)
+- meaning: index of the (low, high) dropoff pair, 0 <= low <= high <= 7: sum over i < low of (8 - i), plus (high - low) [inferred] (STREAM 237)
+- the formula predicted `0x0D` before a move, and the headset then read `0x0D`; steps `0x14`, `0x0E`, `0x0D` also fit [live] (STREAM 238)
+- range 0..35 if the pair index holds [inferred] (STREAM 237)
+
+### ram:Slave:142028AC Slave flag after a Crusher Tuning change
+- seen: `00 20 03 00` -> `01 20 03 00` within the change window, 2026-11-12 [live] (STREAM 232)
+- byte 0 returns to 0 within about 20 s of the change [live] (STREAM 236); not seen set in run `crusher-tune-3` [live] (STREAM 238)
+- meaning: short-lived busy or apply flag [inferred] (STREAM 236)
+
+### flash:08348000 ROFS voice prompt files
+- file offset `0x2DD000`, size `0x2F000`, 35 entries of `0x48` bytes [static] (STREAM 234)
+- voice prompts are ids `0x7C-0x9A`; `078_MUSIC_MODE.mp3` is `0x93`, `THX_ON.mp3` is `0x9A`, `THX_OFF.mp3` is `0x99` [static] (STREAM 234)
+- `en-US.bin` (id `0x7101`) maps prompt index to file id; only indexes 0-5 decoded [static] (STREAM 234)
 
 ### fn:0824C864 Crusher RACE handler
 - handles `race:2CD0..2CD9` (range `2CD0-2CDA`) [static] (STREAM 148)
@@ -525,6 +545,7 @@ Last synced with STREAM.md: 2026-11-12 (line 229).
 - init `fn:081ED728` [static] (STREAM 152)
 
 ## Links
+- race:2CD0..2CD9 -> ram:04247C36 : `2CD9` reads the EQ preset index [live] (STREAM 162, 230)
 - pin:micdet -> fn:082434CC : interrupt on level change [static] (STREAM 202, 203)
 - fn:082434CC -> ev:grp46/1 : debounce, delay 300 [static] (STREAM 203)
 - ev:grp46/1 -> fn:08243664 : via fn:08233F64 [static] (STREAM 203)
@@ -627,5 +648,7 @@ Last synced with STREAM.md: 2026-11-12 (line 229).
 - Boom mic: why one mic plug made the aux jack detect read high and stopped aux until a cable reseat (STREAM 210, 212), but an earlier plug did not (STREAM 199); which code queued op 1 on `line_out` at the first plug (STREAM 206); meaning of `act:F007` and the Master side of both actions; which physical button is key `0x7E` (STREAM 213, 214).
 - Why the headset stops transmitting on the Classic link (7 drops on 2026-11-11 22:16-22:28, RSSI -59..-75). Not a reboot: aux kept playing and the headset played its disconnect/reconnect prompts (STREAM 136). The headset starts each reconnect (STREAM 130-135). No other link (STREAM 138). Every drop is in 500 ms sniff with no A2DP stream, but sniff before 22:16 did not drop (STREAM 139, 140). The burst stopped after 22:28:29; a silent-stream keep-awake test had no drop but was inconclusive (STREAM 141-143). One more drop with the same pattern (sniff, status 708, No-Sync, headset reconnect after 3.5 s) on 2026-11-12 17:37:08 (STREAM 226).
 - Where a voice prompt ducks the line-in stream (STREAM 137).
+- Crusher Tuning: map the app's 11 ticks to positions 0..7, find the firmware table that turns the index into filter corners, and explain the transient 3 in `0x04247C36` (STREAM 230, 237).
+- Which code plays the ROFS prompt `078_MUSIC_MODE.mp3`, heard on a Skull-HQ profile save (STREAM 234).
 - Where the Classic Bluetooth stream and line-in are summed: both play mixed at ratio 12 with no change in the polled words (STREAM 221, 223); balance by ratio untested.
 - Which jack contact `pin:jackdet` senses, and why the eSYNiC amp output leaves it high (needs a meter on the amp output: DC resistance to ground).

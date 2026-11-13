@@ -94,6 +94,9 @@ digraph firmware_map {
     n_ram_Slave_142028C0 [id="n_ram_Slave_142028C0", label="ram:Slave:142028C0\nCrusher dial position and level", shape=cylinder];
     n_ram_Slave_14235EE8 [id="n_ram_Slave_14235EE8", label="ram:Slave:14235EE8\nSlave sample near 3500 (u16)", shape=cylinder];
     n_race_2CD0__2CD9 [id="n_race_2CD0__2CD9", label="race:2CD0..2CD9\nCrusher control", shape=cds];
+    n_ram_04247C36 [id="n_ram_04247C36", label="ram:04247C36\nCrusher Tuning dropoff pair index (u8)", shape=cylinder];
+    n_ram_Slave_142028AC [id="n_ram_Slave_142028AC", label="ram:Slave:142028AC\nSlave flag after a Crusher Tuning change", shape=cylinder];
+    n_flash_08348000 [id="n_flash_08348000", label="flash:08348000\nROFS voice prompt files", shape=cylinder];
     n_fn_0824C864 [id="n_fn_0824C864", label="fn:0824C864\nCrusher RACE handler", shape=box];
   }
   subgraph cluster_5 {
@@ -114,6 +117,7 @@ digraph firmware_map {
     n_fn_dongle_08133A9C [id="n_fn_dongle_08133A9C", label="fn:dongle:08133A9C\nULL service action, dongle", shape=box];
     n_race_port_cosys [id="n_race_port_cosys", label="race-port:cosys\nchip-to-chip RACE port", shape=ellipse];
   }
+  n_race_2CD0__2CD9 -> n_ram_04247C36 [color="#1a7f37", style=solid, penwidth=2, tooltip="`2CD9` reads the EQ preset index [live] (STREAM 162, 230)"];
   n_pin_micdet -> n_fn_082434CC [color="#0969da", style=solid, penwidth=1, tooltip="interrupt on level change [static] (STREAM 202, 203)"];
   n_fn_082434CC -> n_ev_grp46_1 [color="#0969da", style=solid, penwidth=1, tooltip="debounce, delay 300 [static] (STREAM 203)"];
   n_ev_grp46_1 -> n_fn_08243664 [color="#0969da", style=solid, penwidth=1, tooltip="via fn:08233F64 [static] (STREAM 203)"];
