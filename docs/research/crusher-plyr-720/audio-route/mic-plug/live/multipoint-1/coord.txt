@@ -1,0 +1,2 @@
+19:22:47 Watchers ready. Enable multipoint, then message Claude to stop.
+19:23:59 stop file seen

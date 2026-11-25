@@ -2,7 +2,7 @@
 
 Master `SG200X v1.0.0.35` (AB1585 dual chip). Runtime address = file offset + `0x0806B000`.
 Slave addresses (marked `Slave`) use file offset + `0x08015000`; Slave RAM is `0x142xxxxx` (STREAM 124).
-Last synced with STREAM.md: 2026-11-12 (line 238).
+Last synced with STREAM.md: 2026-11-25 (line 312).
 
 ## Conventions
 
@@ -24,6 +24,7 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - handler: `fn:0823F3E4` [static]
 - request inner: `05 5A 05 00 82 2C 0B 00 <ratio>` [live]
 - reply: `05 5B 05 00 82 2C <status> 0B 00`, status 0 = ok [live]
+- a SET of 10 while the ratio is already 10 still runs the ratio-10 helper (prompt `0x30`); heard as a short blip per SET [live, inferred] (STREAM 303)
 - type: u8. range: 0..20 [static]
 - dongle mode: headset ratio read through the dongle `0x80` path = 20 [live] (STREAM 180)
 - dongle mode: SET over the `0x80` path works (19, then 20), status 00 [live] (STREAM 182)
@@ -43,10 +44,19 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - reply: `05 5B 06 00 83 2C <status> 0B 00 <ratio>` [live]
 - note: config `000C` also exists, returned 0 [live]; meaning [open]
 
+### race:2C83/0010 GET multipoint
+- reply payload: status `00`, config id `10 00`, value byte [live] (STREAM 239)
+- type: u8 flag; meaning: 1 = multipoint on, 0 = off [live] (STREAM 239)
+- seen `1` (2026-11-12 morning) [live] (STREAM 162); seen `0` -> `1` when the user enabled multipoint in Skull-HQ, 2026-11-12 19:23 [live] (STREAM 239)
+- the change did not touch the existing Classic link to the Mac [live] (STREAM 241)
+
 ### ram:0420F35C mix ratio byte
 - type: u8. range: 0..20. meaning: 0 = Bluetooth only, 10 = both 0 dB, 20 = aux only [static]
 - seen: 0 (2026-11-11, fault), 10, 20 (after fix and power cycle) [live]
 - seen: stayed 20 after a SET to 19 while the GET cache read 19, 2026-11-12 [live] (STREAM 192); writer and update rule [open]
+- seen: stayed 12 after a SET to 10, 2026-11-12 [live] (STREAM 244)
+- joystick left steps it -1 (toward wireless only), joystick right +1, starting on the Slave about 0.8 s before the Master [live] (STREAM 259)
+- a control step moves it and the cache `ram:0424754E` by one together (12/10 -> 11/9 -> 10/8), so the two copies can differ after a SET [live, inferred] (STREAM 252, 254, 255)
 
 ### ram:0420F440 mix ratio boot copy
 - type: u8. written at boot from `nv:F601`; read failure -> 10 [static]
@@ -55,12 +65,14 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 ### ram:0424754E mix ratio cache (getter source)
 - type: u8. seen: 0, 20 [live]. cache block `0x0424754C..4F` [live]
 - seen: 19 after a SET to 19 over BLE [live] (STREAM 190)
+- seen: 0 while `ram:0420F35C` = 12, after a dongle link, 2026-11-12 [live] (STREAM 242); 10 after a SET to 10 [live] (STREAM 244)
 
 ### nv:F601 saved mix ratio
 - type: 1 byte. range: 0..20 [static]
 - writers: `fn:081C6324` called at `0x08238DD0` (set) and `0x08239116` (step, clamp 20) [static]
 - reader: boot `0x0824571E` [static]
 - seen: `00` (fault), `14` (after fix, survives power cycle) [live]
+- seen: `09` on 2026-11-12 21:50, after a SET 10 and one -1 step; read with `query_ram nvkey-f601` [live] (STREAM 252)
 - read reply layout: `0C 0A <status> <id lo hi> <len lo hi> <data>` [live]
 
 ### fn:08238A48 ULL app event handler (Master)
@@ -154,10 +166,104 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 
 ### ram:0423F364 line-in gain word
 - type: i32, 0.01 dB. seen: `0xD8F0` = -10000 (fault), 0 (after fix) [live]
+- seen: -10000 while the dongle was linked (crusher-tune-1..3) and still -10000 after the dongle was unplugged, with ratio bytes 12 and aux silent, 2026-11-12 [live] (STREAM 242)
+- the dongle link probably sets it and nothing restores it [inferred] (STREAM 243); writer [open]
+- a SET `2C82/000B` ratio 10 changed it -10000 -> 0 with no power cycle, and aux played again (by ear), 2026-11-12 [live] (STREAM 244)
+- only writer found: event `0x4C` (mix SET) -> `fn:08221C08(7, ratio)`; ratios 0, 10, 20 also call preset helpers `0x08243CD4`, `0x08243DE0`, `0x08243C84` [static] (STREAM 246)
+- no ULL link-down handler rewrites it; route open only re-copies it [static] (STREAM 247)
+- Skull-HQ and the SDK never send a ratio on dongle connect or disconnect [static] (STREAM 245)
+- callers of `fn:08221C08`: dial step `0x0823CA68`, boot `0x082456A0` (NVKEY `F601`), event `0x4C` case at `0x0824B510` [static] (STREAM 250)
+- the 2026-11-12 mute came from a mix SET with ratio 0 while the dongle was linked, not from the link handlers; this corrects the missing-undo reading [inferred] (STREAM 251)
+- a dongle plug-in and eject with no Skull-HQ left the mix at 8 and gain at -193; aux played after the eject [live] (STREAM 263)
+- dongle playback (Mac to "Dongle Game") and eject with no Skull-HQ left the mix at 8, gain at -193 and `F601` at 8; aux played after the eject [live] (STREAM 266)
+- ratios 10..20 all give 0 dB, because `fn:08221C08` caps the index at 10; steps above 10 only lower Bluetooth and dongle audio [static] (STREAM 268)
+- Mac workaround `aux_guard` sends SET ratio 10 while `ram:04247684` jack detect = 1 and the ratio is not 10 or this word is not 0; first SET 8 -> 10 gave gain -193 -> 0 [live] (STREAM 268, 269)
+
+### fn:082206A8 level-to-gain lookup
+- `(level, 1 or 0, scenario 0..10)`; per scenario reads a header NVKEY (`E081`/`E082`/`E085`/`E086`/`E089`) and a table pair (`E010`/`E020`, `E011`/`E021`, `E012`/`E022`, `E014`/`E024`, `E015`/`E025`, `E017`/`E027`, `E018`/`E028`, `E05D`) [static] (STREAM 270)
+- called twice by the stream-gain code at `0x08221900`; `ram:0423F360` is added to the first result only [static] (STREAM 270)
+- the two results are probably digital (DSP) and analog (DAC/amp) gain [inferred] (STREAM 270)
+- line-in is stream type 7 -> scenario 7 -> `nv:E085`, `nv:E011`, `nv:E021`; at level 30: digital 0 dB + mix offset, analog -2 dB [static, live] (STREAM 272)
+- one header byte `b = E085[4 + n + min(level, n - 1)]` indexes both tables: `i = b x count / 100`, count from the key itself, no length check [static] (STREAM 276)
+- reads each NVKEY on every call (no RAM copy); a failed or empty read returns 0 (0.00 dB) [static] (STREAM 277)
+- results reach `fn:081B80F8` through `0x082217B4` and `0x08229A74` (out `+0x20` digital, `+0x24` analog) [static] (STREAM 278)
+
+### fn:081B80F8 stream gain apply (stream, digital, analog)
+- stores both near `0x04211AD8` (`+0x4C`/`+0x60`, `+0x30` per stream 1..8) [static] (STREAM 278)
+- sends DSP message `0x22` with `(a << 16) | (d & 0xFFFF)`: analog as i16, 0.01 dB, no MCU clamp [static] (STREAM 278)
+- also called by `AT+EAUDIO=DL_ANA_VOL,<n>` as `(1, 600, n)` with no range check [static] (STREAM 279)
+- stream 1 -> `0x04211B24`/`B38`, 2 -> `B54`/`B68`, 4 (line-in) -> `0x04211B84`/`0x04211B98`, 8 -> `BB4`/`BC8` (digital/analog); 3, 5-7 rejected [static] (STREAM 289)
+- seen: line-in (stream 4) applied 0 / -200 at 08:23, after the `E021` writes [live] (STREAM 289)
+- seen: a headset volume step re-applied line-in: analog -200 -> 0, digital stepped 0, -100, -200, -100, 0 [live] (STREAM 290)
+- seen: line-in analog 0 -> 100 -> 400 at volume steps after the +100 and +400 writes; ended 0 / 400 [live] (STREAM 293)
+- seen: line-in applied -1200 / +400 at level 18, 2026-11-14 [live] (STREAM 297)
+- hardware range of the analog value is in DSP code (Xtensa), not disassembled [open] (STREAM 279)
+
+### nv:E085 line-in volume map
+- 31 levels; one array all 0, one array of digital indices 0, 8, 16, 25 .. 98, 100 (level 30 -> 100) [live] (STREAM 271)
+- the 0..100 array is the digital index, because `E011[0]` = -120 dB would silence aux [inferred] (STREAM 272)
+- the 0..100 array indexes the analog table `nv:E021` too; the all-zero first array is not used by scenario 7 [static] (STREAM 276)
+- live Master value equals built-in data `0x08307CBC` (66 bytes) written by `0x0824E594` [static] (STREAM 280)
+- Slave copy: 172 bytes, 16 levels, header `16 15 15 00` [live] (STREAM 275)
+
+### nv:E011 line-in digital gain table
+- type: 101 x i16, 0.01 dB. values -12000, -5900, then +50 per step to 0 at index 100; max 0 [live] (STREAM 271)
+
+### nv:E021 line-in analog gain table
+- type: 101 x i32, 0.01 dB. every entry -200 (-2.00 dB); all analog tables `E020`-`E028` are the same [live] (STREAM 271)
+- Master bytes read 3 times, identical; backup in `audio-route/live/gain-nvkeys/read-1.jsonl` [live] (STREAM 274)
+- Slave copy: every entry -100 (-1.00 dB), equal to Slave image data [live, static] (STREAM 275, 280)
+- used entries: the 31 indices 0, 8, 16 .. 98, 100 from `nv:E085`, not only entry 0 [static] (STREAM 276)
+- loaded only by `fn:082206A8` case 7 in both images (one `movw` each) [static] (STREAM 276)
+- default in `tbl:08306730`: +400 (+4.00 dB) every entry; the Master's -200 is not in the image [static] (STREAM 280)
+- missing key: 0 dB analog until the default check recreates it as +4.00 dB [static] (STREAM 277, 280)
+- write: `race:0A0D` writes the receiving chip only; 414-byte inner frame needs a u16 relay length [static, inferred] (STREAM 281, 282)
+- unchanged backup written back to the Master on 2026-11-13 08:16, verified byte for byte [live] (STREAM 285)
+- seen: Master every entry -100 (-1.00 dB) after a write on 2026-11-13 08:20; Slave still -100 [live] (STREAM 286)
+- audible effect of the -100 write: "hard to tell" by ear [live] (STREAM 287)
+- seen: Master every entry 0 (0.00 dB) after a write on 2026-11-13 08:22; audible effect [open] (STREAM 288)
+- a new value applies at the next headset volume step, no restart [live] (STREAM 290)
+- seen: Master every entry +100 (+1.00 dB) after a write on 2026-11-13 08:27; first positive value [live] (STREAM 291)
+- seen: Master every entry +400 (+4.00 dB, the image default) after a write on 2026-11-13 08:28 [live] (STREAM 292)
+- by ear at +400: louder and clean [live] (STREAM 294)
+- by ear at +400 (Slave still -100): both ears equally loud, so the Master value probably sets both ears [live, inferred] (STREAM 295)
+- seen: Slave every entry +400 after a direct write on 2026-11-13 08:33 (factory -100 in `slave-read-1.jsonl`) [live] (STREAM 296)
+
+### nv:E05D digital gain table (scenario 10)
+- type: 101 x i16, 0.01 dB. -9600, then -5700 + 100 per step to +4200; level map `E089` caps the index at 58 (0 dB) [live] (STREAM 271)
 
 ### ram:0423F360 line-in gain offset
 - copied from `ram:0423F364` by `fn:08221B80`; added to the stream gain in `0x082218xx` [static], role [inferred]
 - seen: -10000 (fault), 0 (after fix) [live]
+- seen: -10000 -> 0 after a SET ratio 10, 2026-11-12 [live] (STREAM 244)
+- seen: -91 at boot with `F601` = 9, and -193 at ratio 8; gain follows the table index; the step path uses the ratio byte, boot uses `F601` [live] (STREAM 257, 258)
+
+### tbl:08306730 default NVKEY table (Master)
+- 120 entries `{u32 id, u32 size, u32 data}`; walked by `0x08223E56` when NVKEY `0xBEEF` differs from `0x082FFD45` [static] (STREAM 280)
+- writes an entry only when the key is missing; a present key of another size is only logged [static] (STREAM 280)
+- caller of `0x08223E56` not found [open] (STREAM 280)
+
+### race:0A0D NVKEY write, full key, returns id
+- handler Master `0x081EF380`, Slave `0x080EE058`; payload id u16 LE + data, data capped at 1000 bytes [static] (STREAM 281)
+- writes with `0x081C6324`, reads back, compares bytes: status 0 equal, 1 mismatch [static] (STREAM 281)
+- ids in 7 ranges at `0x082F9B44` go to `fn:081F9B28` instead; no protected-key list [static] (STREAM 281)
+- `0A09` reload posts message `0x1C` with the id; `0A0C` read `0x081EEFAC` [static] (STREAM 281)
+- tool `nv_write` builds the frame (422 bytes relayed, 414 direct); dry runs only so far, nothing sent [live] (STREAM 284)
+- relayed 422-byte write of the unchanged Master `E021`: status 0, read-back equal; no other gain key changed on either chip [live] (STREAM 285)
+
+## Subsystem: THX (headset-side controls)
+
+### race:F401 THX control (sub-command in payload byte 1)
+- frame: `05 5A len 00 01 F4 00 <sub> [u16 value]`; reply `05 5B len 00 01 F4 00 <sub> <2 bytes>` [live] (STREAM 306)
+- sub `0A` spatial audio on, `0B` off, `0C` read spatial state (`0000` off, `0001` on) [live] (STREAM 306)
+- sub `0D` head tracking on, `0E` off, `0F` read head tracking (`0000` / `0001`) [live] (STREAM 306)
+- sub `10 <2 bytes>` set intensity, `11` read intensity; seen `F9FC` (before any set), `0000`, `FFFF` on 2026-11-17 [live] (STREAM 306)
+- intensity byte order and scale [open] (STREAM 306)
+- reaches the headset through the dongle with recipient `0x80` over HID [live] (STREAM 307)
+- sub `0A` sent from the Mac over HID turned spatial on (read `0000` -> `0001`) on 2026-11-17 [live] (STREAM 308)
+- the headset plays its "THX on" voice prompt after sub `0A`, so THX runs in the headset, not in a host driver [live] (STREAM 309)
+- sub `0B` sent from the Mac over HID turned spatial off (read `0001` -> `0000`) on 2026-11-17 [live] (STREAM 310)
+- handler `0x081FACB4` per table `tbl:082F9BB8` [static] (STREAM 158)
 
 ## Subsystem: line-in route (wired audio, scenario 7)
 
@@ -214,6 +320,12 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - `0x04247686` = level of `pin:jackdet` XOR 1, written by `fn:08241970`; so 1 = pin pulled low [static] (STREAM 113)
 - seen: 0 after a boom-mic plug with the aux cable untouched; 1 again after a cable reseat [live] (STREAM 210, 212)
 - seen: 1 with the iPhone (Apple adapter) as source, 0 with the cable out, 2026-11-12 [live] (STREAM 216)
+- seen: 0 for about 2 s at a boom-mic plug, then 1 again, 2026-11-14 [live] (STREAM 298)
+- seen: 1 -> 0 about 1.5 s after a SCO link closed, MacBook jack as source, boom mic in; stayed 0 (aux path 0, aux vote clear) [live] (STREAM 300)
+- cause of that drop not known [open] (STREAM 300)
+- seen: 0 -> 1 about 2 s after a cable reseat at the MacBook end; aux returned by ear [live] (STREAM 302)
+- seen: 0 with the aux cable reported plugged in, no boom mic, 2026-11-25 [live] (STREAM 311)
+- seen: 1 after a reseat of both ends, MacBook jack as source, 2026-11-25 [live] (STREAM 312)
 - detect mechanism: source pulls the detect line low against the pull-up; amp output probably gives no DC path [inferred, unverified] (STREAM 115)
 
 ### pin:jackdet line-in detect pin (family B, index 1)
@@ -250,6 +362,7 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - seen: `05 00 1E 01` (path 0) with jack not detected, 2026-11-11 [live] (STREAM 87)
 - seen: `05 01 1E 01` again with the Mac plugged in directly, 2026-11-11 [live] (STREAM 99)
 - seen: `05 01 1E 00` (gate 0) with jack seen and the dongle linked, aux silent, 2026-11-12 [live] (STREAM 187)
+- seen: `05 01 12 01` (level 18) with jack seen, no dongle, 2026-11-14 [live] (STREAM 297)
 
 ### ram:0423F34B max level
 - type: u8. seen: 30 [live]. source of `fn:0821E5D4` [static]
@@ -279,6 +392,7 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - type: u8. 1 = detect pin low (mic in) [static] (STREAM 202); mic-in meaning [inferred]
 - seen: 0 with the mic unplugged, 2026-11-12 [live] (STREAM 205)
 - seen: 0 -> 1 at plug, 1 -> 0 at unplug [live] (STREAM 210)
+- seen: 0 -> 1 at plug, 2026-11-14 [live] (STREAM 298)
 
 ### ram:04247729 mic-detect mode
 - type: u8. != 0 = debounced pin path [static] (STREAM 203)
@@ -314,6 +428,7 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 ### ram:Slave:14235ED6 Slave copy of the mic flag
 - type: u8; 1 = mic in [static] (STREAM 208)
 - seen: 0 -> 1 at plug, 1 -> 0 at unplug, about 2 s before the Master flag in poll order [live] (STREAM 210)
+- seen: 0 -> 1 at plug, about 0.9 s before the Master flag, 2026-11-14 [live] (STREAM 298)
 
 ### fn:Slave:08144BBC key-to-action mapper
 - returns action `0x3E` or `0xF007` only when `ram:Slave:14235ED6` == 1, else 0 [static] (STREAM 208)
@@ -352,6 +467,8 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - registered by `fn:08238A48` init: `0x081DEF30(1, cb)` -> `0x081E43F8` (log module "ULL") [static] (STREAM 196)
 
 ### ram:04247C1D ULL active flag
+- seen: 0 -> 1 on dongle link-up and 1 -> 0 on eject, 2026-11-13 [live] (STREAM 263, 266)
+- `0x0424754F` goes 0 -> 100 on the first dongle link after a restart and stays 100 after eject; meaning [open] (STREAM 267)
 - type: u8. 1 on `ev:grp10/0F`, 0 on `ev:grp10/10` [static] (STREAM 194); meaning [inferred]; live value [open]
 
 
@@ -366,6 +483,8 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - unplugging the dongle restores aux at once [live, by ear] (STREAM 189)
 - seen: `00 00 01 01` with the dongle unplugged, 2026-11-12 [live] (STREAM 190, 191); index 1 follows the dongle link [live]
 - seen: `00 00 01 01` -> `00 00 00 01` at a boom-mic plug, not restored after unplug, 2026-11-12 [live] (STREAM 210)
+- index 0 set about 0.3-1.4 s after the Mac opens a SCO link (Sound Settings input meter), cleared when SCO closes; outranks aux [live] (STREAM 299)
+- index 0 = Bluetooth call (HFP/SCO) source [inferred] (STREAM 299)
 
 ### ram:0420F4C4 MCU mask (u16)
 - writer `fn:0824D428`, sends `02 01 hi lo` over I2C [static]
@@ -450,8 +569,17 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - seen: `00 20 03 00` -> `01 20 03 00` within the change window, 2026-11-12 [live] (STREAM 232)
 - byte 0 returns to 0 within about 20 s of the change [live] (STREAM 236); not seen set in run `crusher-tune-3` [live] (STREAM 238)
 - meaning: short-lived busy or apply flag [inferred] (STREAM 236)
+- byte 0 also cleared `01` -> `00` about 15 s after a multipoint change, so probably a general settings flag [live, meaning inferred] (STREAM 241)
+
+### ram:0420F49C byte 1 changed with multipoint
+- seen `01` before and `00` after enabling multipoint (word `010131ff` -> `010031ff`), 2026-11-12 [live] (STREAM 240)
+- seen `00` in the three Crusher Tuning runs earlier that day [live] (STREAM 240)
+- meaning: maybe tied to multipoint, but the timing was not polled [open] (STREAM 240)
 
 ### flash:08348000 ROFS voice prompt files
+- `en-US.bin` layout: count u8, then `idx u8, present u8, [file id u16]`; 31 of 66 indexes have a file [static] (STREAM 249)
+- joystick press plays the EQ-mode prompts `0x39` RPG, `0x38` FPS, `0x3A` MUSIC, in that order [live] (STREAM 261)
+- `0x08243DA8(1/0)` from the ULL handlers plays prompt `0x2A`/`0x2B` (dongle connected/disconnected); ratio 20/10/0 play `0x34`/`0x30`/`0x35` [static] (STREAM 248, 249)
 - file offset `0x2DD000`, size `0x2F000`, 35 entries of `0x48` bytes [static] (STREAM 234)
 - voice prompts are ids `0x7C-0x9A`; `078_MUSIC_MODE.mp3` is `0x93`, `THX_ON.mp3` is `0x9A`, `THX_OFF.mp3` is `0x99` [static] (STREAM 234)
 - `en-US.bin` (id `0x7101`) maps prompt index to file id; only indexes 0-5 decoded [static] (STREAM 234)
@@ -586,6 +714,15 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - fn:08221C08 -> ram:0423F364 : type 7 [static] (STREAM 65)
 - ram:0423F364 -> ram:0423F360 : copy by fn:08221B80, posts module 3 event 0x92 [static] (STREAM 65)
 - ram:0423F360 -> dsp:ipc : added to line-in stream gain [inferred] (STREAM 66)
+- fn:082206A8 -> dsp:ipc : level gain from NVKEY tables, added to the line-in offset [inferred] (STREAM 270)
+- fn:082206A8 -> fn:081B80F8 : line-in digital and analog gain via `0x08229A74` [static] (STREAM 278)
+- fn:081B80F8 -> dsp:ipc : message `0x22`, analog i16 in the high half [static] (STREAM 278)
+- tbl:08306730 -> nv:E021 : default +4.00 dB, written only when the key is missing [static] (STREAM 280)
+- race:0A0D -> nv:E021 : whole-key write, read back and compared [static] (STREAM 281)
+- race:0A0D -> fn:081F9B28 : ids in the 7 sync ranges, not `E021` [static] (STREAM 281)
+- nv:E085 -> fn:082206A8 : line-in level to table index [static, live] (STREAM 272)
+- nv:E011 -> fn:082206A8 : line-in digital gain [static, live] (STREAM 272)
+- nv:E021 -> fn:082206A8 : line-in analog gain [static, live] (STREAM 272)
 - fn:082453DC -> ram:0423F72C : line-in config into entry 3 [static] (STREAM 57, 62)
 - ram:0423F72C -> dsp:ipc : msg 1 open, msg 0x1C start [static] (STREAM 57, 58)
 - pin:jackdet -> fn:0824172C : edge interrupt [static] (STREAM 110)
@@ -634,13 +771,17 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 
 ## Open questions
 
+- Hardware range and step of the analog gain value in DSP message `0x22` (DSP0 Xtensa code in the update image, STREAM 279).
+- Which Slave code, if any, uses its own `E085`/`E011`/`E021`; by ear they do not affect line-in balance (STREAM 275, 295).
 - Why `ev:grp1/93` does not lower Bluetooth at ratio 20. The Slave sets its Bluetooth word to -100 dB at ratio 20 (STREAM 127), yet Bluetooth was audible; find the gain word of the stream that actually plays.
-- Which physical control sends key events `0x210`/`0x211`.
+- Confirm that joystick left/right are key events `0x210`/`0x211` (they step the mix live, STREAM 259) by matching the key ids in the Slave key table.
 - Why the saved ratio was 0.
 - Why `ram:0420F35C` stayed 20 after a SET to 19 (STREAM 192).
 - Names of ULL events `0x0F`/`0x10`/`0x11` (STREAM 197); live check of `ram:04247C1D` with the dongle linked and unplugged.
 - Whether a setting can keep aux above the dongle source (the arbiter always prefers index 1, STREAM 194).
 - How Skull-HQ reads the voice-prompt state (`2C81 FF02` replies status only, STREAM 163).
+- Who sent the `2C82/000B` SET with ratio 0 on 2026-11-12 (probably a Skull-HQ profile apply, STREAM 251), and where Skull-HQ's 0..100 slider value becomes the 0..20 byte (STREAM 245). Test: read NVKEY `F601` (read-only) after a profile apply.
+- Where the firmware stores the multipoint flag, whether `ram:0420F49C` byte 1 follows it (poll it while toggling), and what `0x04247754` counts (STREAM 240).
 - Units and fields of `2C83/0006` (sidetone -6) and `2C83/0023` (`00 64 00`) (STREAM 162).
 - Dongle-side receive of ULL message `0x0B`; which dongle port is game (STREAM 176, 177).
 - After a replug the dongle has the ratio-20 levels (STREAM 185): does the headset send them on ULL link setup, or does the dongle load them from its flash? Test: replug with the headset off, read `0x14230514` before link-up (STREAM 186). Cause of the earlier stale 100/100 (STREAM 180) [open].
@@ -649,6 +790,6 @@ Last synced with STREAM.md: 2026-11-12 (line 238).
 - Why the headset stops transmitting on the Classic link (7 drops on 2026-11-11 22:16-22:28, RSSI -59..-75). Not a reboot: aux kept playing and the headset played its disconnect/reconnect prompts (STREAM 136). The headset starts each reconnect (STREAM 130-135). No other link (STREAM 138). Every drop is in 500 ms sniff with no A2DP stream, but sniff before 22:16 did not drop (STREAM 139, 140). The burst stopped after 22:28:29; a silent-stream keep-awake test had no drop but was inconclusive (STREAM 141-143). One more drop with the same pattern (sniff, status 708, No-Sync, headset reconnect after 3.5 s) on 2026-11-12 17:37:08 (STREAM 226).
 - Where a voice prompt ducks the line-in stream (STREAM 137).
 - Crusher Tuning: map the app's 11 ticks to positions 0..7, find the firmware table that turns the index into filter corners, and explain the transient 3 in `0x04247C36` (STREAM 230, 237).
-- Which code plays the ROFS prompt `078_MUSIC_MODE.mp3`, heard on a Skull-HQ profile save (STREAM 234).
+- Where the EQ mode is stored and which code plays the mode prompts `0x37`-`0x3B`. A joystick press steps the EQ mode (heard RPG, FPS, Music) [live] (STREAM 261); the Music prompt on a Skull-HQ profile save was probably an EQ-mode change [inferred] (STREAM 234, 261).
 - Where the Classic Bluetooth stream and line-in are summed: both play mixed at ratio 12 with no change in the polled words (STREAM 221, 223); balance by ratio untested.
 - Which jack contact `pin:jackdet` senses, and why the eSYNiC amp output leaves it high (needs a meter on the amp output: DC resistance to ground).

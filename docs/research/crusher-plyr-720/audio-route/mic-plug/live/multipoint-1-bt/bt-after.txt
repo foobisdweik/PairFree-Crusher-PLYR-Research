@@ -1,0 +1,35 @@
+Bluetooth:
+
+      Bluetooth Controller:
+          Address: BC:D0:74:61:14:DD
+          State: On
+          Chipset: BCM_4387
+          Discoverable: Off
+          Firmware Version: 24.2.643.5968
+          Product ID: 0x4A06
+          Supported services: 0x1390039 < HFP AVRCP A2DP HID LEA AACP GATT SerialPort SCO >
+          Transport: PCIe
+          Vendor ID: 0x004C (Apple)
+      Connected:
+          CRUSHER PLYR 720 XBOX:
+              Address: 8C:0D:D9:F0:FF:3E
+              Vendor ID: 0x0094
+              Product ID: 0x0004
+              Firmware Version: 1.0.0
+              Minor Type: Headset
+              RSSI: -44
+              Services: 0x900039 < HFP AVRCP A2DP HID GATT ACL >
+      Not Connected:
+          8BitDo Pro 2:
+              Address: E4:17:D8:43:F2:74
+              Vendor ID: 0x045E
+              Product ID: 0x02E0
+              Firmware Version: 9.0.3
+              Minor Type: Gamepad
+          Backbone Pro:
+              Address: F1:80:18:4E:FC:AA
+              Minor Type: Gamepad
+          iPhoobis:
+              Address: 4C:CD:B6:CE:17:56
+              RSSI: -59
+

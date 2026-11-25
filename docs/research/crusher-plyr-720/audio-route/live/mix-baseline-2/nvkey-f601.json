@@ -1,0 +1,9 @@
+{
+  "events" : [
+
+  ],
+  "query" : "Master READ_NVKEY_RESP_NVID F601 max2 bytes",
+  "reply" : "session failed",
+  "scope" : "One documented state query. No settings, NVKEY writes, or firmware commands.",
+  "status" : "Expected one connected PLYR; found 0"
+}

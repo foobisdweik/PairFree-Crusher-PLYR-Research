@@ -1,0 +1,15 @@
+{"hex":"055d0e00010d0002055b0600832c000b000a","kind":"unsolicited","t":0.89500000000000002}
+{"hex":"055d1500010d0002055b0d00801600000064f3230400000000","kind":"unsolicited","t":0.95799999999999996}
+{"hex":"055d1500010d0002055b0d0080160000001c7c240400000000","kind":"unsolicited","t":1.022}
+{"addrs":["ram:04211B24","ram:04211B38","ram:04211B54","ram:04211B68","ram:04211B84","ram:04211B98","ram:04211BB4","ram:04211BC8"],"blocks":[],"diff_blocks":[],"duration":1,"kind":"start","max_write":512,"max_write_nr":512,"t":1.075,"triggers":[]}
+{"kind":"poll-start","t":1.0760000000000001}
+{"hex":"055d1500010d0002055b0d0080160000008476240400010100","kind":"unsolicited","t":1.1639999999999999}
+{"key":"ram:04211B24","kind":"baseline","status":0,"t":1.2250000000000001,"value":"00000000"}
+{"key":"ram:04211B38","kind":"baseline","status":0,"t":1.288,"value":"38ffffff"}
+{"key":"ram:04211B54","kind":"baseline","status":0,"t":1.353,"value":"7af4ffff"}
+{"key":"ram:04211B68","kind":"baseline","status":0,"t":1.4730000000000001,"value":"38ffffff"}
+{"key":"ram:04211B84","kind":"baseline","status":0,"t":1.5369999999999999,"value":"00000000"}
+{"key":"ram:04211B98","kind":"baseline","status":0,"t":1.603,"value":"38ffffff"}
+{"key":"ram:04211BB4","kind":"baseline","status":0,"t":1.6679999999999999,"value":"00000000"}
+{"key":"ram:04211BC8","kind":"baseline","status":0,"t":1.7210000000000001,"value":"00000000"}
+{"cycles":2,"kind":"end","t":2.3220000000000001}

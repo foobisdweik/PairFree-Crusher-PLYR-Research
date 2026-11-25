@@ -11,6 +11,7 @@ tools=(
   dump_ram    $R/audio-route/downstream/dump_ram.swift
   query_state $R/bluetooth-query/query_state.swift
   monitor_state $R/bluetooth-query/monitor_state.swift
+  discover    $R/bluetooth-query/discover.swift
 )
 for extra in $here/tools/*.swift(N); do tools[${extra:t:r}]=$extra; done
 rm -rf $app; mkdir -p $app/Contents/MacOS $app/Contents/Helpers

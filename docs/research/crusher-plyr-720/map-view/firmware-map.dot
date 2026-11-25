@@ -9,6 +9,7 @@ digraph firmware_map {
     n_race_2C83_000C [id="n_race_2C83_000C", label="race:2C83/000C\nGET_GAMECHAT_MIC_VOLUME", shape=cds];
     n_nv_F50C [id="n_nv_F50C", label="nv:F50C\ngame/chat balance (Skull-HQ)", shape=cylinder];
     n_race_2C83_000B [id="n_race_2C83_000B", label="race:2C83/000B\nGET_GAME_CHAT_MIX_RATIO", shape=cds];
+    n_race_2C83_0010 [id="n_race_2C83_0010", label="race:2C83/0010\nGET multipoint", shape=cds];
     n_ram_0420F35C [id="n_ram_0420F35C", label="ram:0420F35C\nmix ratio byte", shape=cylinder];
     n_ram_0420F440 [id="n_ram_0420F440", label="ram:0420F440\nmix ratio boot copy", shape=cylinder];
     n_ram_0424754E [id="n_ram_0424754E", label="ram:0424754E\nmix ratio cache (getter source)", shape=cylinder];
@@ -31,9 +32,21 @@ digraph firmware_map {
     n_tbl_082FC05C [id="n_tbl_082FC05C", label="tbl:082FC05C\ngain table", shape=folder];
     n_ram_0423F35C [id="n_ram_0423F35C", label="ram:0423F35C\nBluetooth gain word", shape=cylinder];
     n_ram_0423F364 [id="n_ram_0423F364", label="ram:0423F364\nline-in gain word", shape=cylinder];
+    n_fn_082206A8 [id="n_fn_082206A8", label="fn:082206A8\nlevel-to-gain lookup", shape=box];
+    n_fn_081B80F8 [id="n_fn_081B80F8", label="fn:081B80F8\nstream gain apply (stream, digital, ana…", shape=box];
+    n_nv_E085 [id="n_nv_E085", label="nv:E085\nline-in volume map", shape=cylinder];
+    n_nv_E011 [id="n_nv_E011", label="nv:E011\nline-in digital gain table", shape=cylinder];
+    n_nv_E021 [id="n_nv_E021", label="nv:E021\nline-in analog gain table", shape=cylinder];
+    n_nv_E05D [id="n_nv_E05D", label="nv:E05D\ndigital gain table (scenario 10)", shape=cylinder];
     n_ram_0423F360 [id="n_ram_0423F360", label="ram:0423F360\nline-in gain offset", shape=cylinder];
+    n_tbl_08306730 [id="n_tbl_08306730", label="tbl:08306730\ndefault NVKEY table (Master)", shape=folder];
+    n_race_0A0D [id="n_race_0A0D", label="race:0A0D\nNVKEY write, full key, returns id", shape=cds];
   }
   subgraph cluster_1 {
+    label="THX (headset-side controls)"; fontname="Helvetica"; style=rounded;
+    n_race_F401 [id="n_race_F401", label="race:F401\nTHX control (sub-command in payload byt…", shape=cds];
+  }
+  subgraph cluster_2 {
     label="line-in route (wired audio, scenario 7)"; fontname="Helvetica"; style=rounded;
     n_tbl_082FC22C [id="n_tbl_082FC22C", label="tbl:082FC22C\nscenario ops (wired audio)", shape=folder];
     n_fn_082453DC [id="n_fn_082453DC", label="fn:082453DC\nline-in config callback", shape=box];
@@ -51,7 +64,7 @@ digraph firmware_map {
     n_ram_0423F34B [id="n_ram_0423F34B", label="ram:0423F34B\nmax level", shape=cylinder];
     n_fn_082456A0 [id="n_fn_082456A0", label="fn:082456A0\njack-detect consumer", shape=box];
   }
-  subgraph cluster_2 {
+  subgraph cluster_3 {
     label="boom mic detect"; fontname="Helvetica"; style=rounded;
     n_pin_micdet [id="n_pin_micdet", label="pin:micdet\nboom-mic detect pin (detect index 0)", shape=octagon];
     n_fn_082434CC [id="n_fn_082434CC", label="fn:082434CC\nmic-detect interrupt callback", shape=box];
@@ -71,7 +84,7 @@ digraph firmware_map {
     n_act_3E [id="n_act_3E", label="act:3E\naction 0x3E", shape=ellipse];
     n_act_F007 [id="n_act_F007", label="act:F007\naction 0xF007", shape=ellipse];
   }
-  subgraph cluster_3 {
+  subgraph cluster_4 {
     label="aux arbiter and MCU 0x58"; fontname="Helvetica"; style=rounded;
     n_fn_0824D6D8 [id="n_fn_0824D6D8", label="fn:0824D6D8\nvote set / vote clear", shape=box];
     n_fn_0824D700 [id="n_fn_0824D700", label="fn:0824D700\nvote set / vote clear", shape=box];
@@ -85,7 +98,7 @@ digraph firmware_map {
     n_dev_58 [id="n_dev_58", label="dev:58\ncompanion MCU (N76E003 class)", shape=component];
     n_flash_087EC000 [id="n_flash_087EC000", label="flash:087EC000\nMCU 0x58 image", shape=cylinder];
   }
-  subgraph cluster_4 {
+  subgraph cluster_5 {
     label="Crusher bass driver (chip 0x11)"; fontname="Helvetica"; style=rounded;
     n_dev_11 [id="n_dev_11", label="dev:11\nCrusher bass driver", shape=component];
     n_ram_0420F4B0 [id="n_ram_0420F4B0", label="ram:0420F4B0\nCrusher level (current, target)", shape=cylinder];
@@ -96,10 +109,11 @@ digraph firmware_map {
     n_race_2CD0__2CD9 [id="n_race_2CD0__2CD9", label="race:2CD0..2CD9\nCrusher control", shape=cds];
     n_ram_04247C36 [id="n_ram_04247C36", label="ram:04247C36\nCrusher Tuning dropoff pair index (u8)", shape=cylinder];
     n_ram_Slave_142028AC [id="n_ram_Slave_142028AC", label="ram:Slave:142028AC\nSlave flag after a Crusher Tuning change", shape=cylinder];
+    n_ram_0420F49C [id="n_ram_0420F49C", label="ram:0420F49C\nbyte 1 changed with multipoint", shape=cylinder];
     n_flash_08348000 [id="n_flash_08348000", label="flash:08348000\nROFS voice prompt files", shape=cylinder];
     n_fn_0824C864 [id="n_fn_0824C864", label="fn:0824C864\nCrusher RACE handler", shape=box];
   }
-  subgraph cluster_5 {
+  subgraph cluster_6 {
     label="RACE dispatch and dongle/ULL2 transport"; fontname="Helvetica"; style=rounded;
     n_fn_082402DC [id="n_fn_082402DC", label="fn:082402DC\nRACE init for 2C10-2CCF", shape=box];
     n_fn_0824CBC0 [id="n_fn_0824CBC0", label="fn:0824CBC0\nRACE init for 2CD0-2CDA", shape=box];
@@ -157,6 +171,15 @@ digraph firmware_map {
   n_fn_08221C08 -> n_ram_0423F364 [color="#0969da", style=solid, penwidth=1, tooltip="type 7 [static] (STREAM 65)"];
   n_ram_0423F364 -> n_ram_0423F360 [color="#0969da", style=solid, penwidth=1, tooltip="copy by fn:08221B80, posts module 3 event 0x92 [static] (STREAM 65)"];
   n_ram_0423F360 -> n_dsp_ipc [color="#9a6700", style=dashed, penwidth=1, tooltip="added to line-in stream gain [inferred] (STREAM 66)"];
+  n_fn_082206A8 -> n_dsp_ipc [color="#9a6700", style=dashed, penwidth=1, tooltip="level gain from NVKEY tables, added to the line-in offset [inferred] (STREAM 270)"];
+  n_fn_082206A8 -> n_fn_081B80F8 [color="#0969da", style=solid, penwidth=1, tooltip="line-in digital and analog gain via `0x08229A74` [static] (STREAM 278)"];
+  n_fn_081B80F8 -> n_dsp_ipc [color="#0969da", style=solid, penwidth=1, tooltip="message `0x22`, analog i16 in the high half [static] (STREAM 278)"];
+  n_tbl_08306730 -> n_nv_E021 [color="#0969da", style=solid, penwidth=1, tooltip="default +4.00 dB, written only when the key is missing [static] (STREAM 280)"];
+  n_race_0A0D -> n_nv_E021 [color="#0969da", style=solid, penwidth=1, tooltip="whole-key write, read back and compared [static] (STREAM 281)"];
+  n_race_0A0D -> n_fn_081F9B28 [color="#0969da", style=solid, penwidth=1, tooltip="ids in the 7 sync ranges, not `E021` [static] (STREAM 281)"];
+  n_nv_E085 -> n_fn_082206A8 [color="#0969da", style=solid, penwidth=1, tooltip="line-in level to table index [static, live] (STREAM 272)"];
+  n_nv_E011 -> n_fn_082206A8 [color="#0969da", style=solid, penwidth=1, tooltip="line-in digital gain [static, live] (STREAM 272)"];
+  n_nv_E021 -> n_fn_082206A8 [color="#0969da", style=solid, penwidth=1, tooltip="line-in analog gain [static, live] (STREAM 272)"];
   n_fn_082453DC -> n_ram_0423F72C [color="#0969da", style=solid, penwidth=1, tooltip="line-in config into entry 3 [static] (STREAM 57, 62)"];
   n_ram_0423F72C -> n_dsp_ipc [color="#0969da", style=solid, penwidth=1, tooltip="msg 1 open, msg 0x1C start [static] (STREAM 57, 58)"];
   n_pin_jackdet -> n_fn_0824172C [color="#0969da", style=solid, penwidth=1, tooltip="edge interrupt [static] (STREAM 110)"];

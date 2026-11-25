@@ -4,8 +4,8 @@
 // loop. It prints JSON lines: "baseline" (first value), "change" (value differs from the previous poll),
 // "unsolicited" (a frame no request asked for), "block" (a RAM range read word by word at start and end).
 // Sends only READ_ADDRESS and GET frames. Run through tools/crusherble/ble.sh (needs the Bluetooth grant).
-// Usage: plyr_watch [--addr 0xADDR ...] [--saddr 0xADDR ...] [--get IIII[:PAYLOAD] ...] [--block 0xSTART:0xLEN ...]
-//                   [--duration SECONDS] [--stop-file PATH]
+// Usage: plyr_watch [--addr 0xADDR ...] [--saddr 0xADDR ...] [--get IIII[:PAYLOAD] ...] [--sget IIII[:PAYLOAD] ...] [--block 0xSTART:0xLEN ...]
+//                   [--duration SECONDS] [--stop-file PATH] [--peer IDPREFIX]
 //                   [--diff-block 0xSTART:0xLEN ...] [--sdiff-block 0xSTART:0xLEN ...] [--trigger KEYPREFIX ...] [--settle SECONDS]
 // --diff-block: read the range once after the start blocks (the diff base). Then, each time a polled key that
 // matches a --trigger prefix (all keys if none) changes and then stays quiet for --settle seconds (default 2),
@@ -34,7 +34,20 @@ func getReq(_ s: String) -> Req {
   let p = s.split(separator: ":"); let id = UInt16(p[0], radix: 16)!; let pl = p.count > 1 ? hb(p[1]) : []
   return Req(key: "get:" + s, frame: relay([5, 0x5a, UInt8(2 + pl.count), 0, UInt8(id & 255), UInt8(id >> 8)] + pl), id: id, addr: nil)
 }
+// Several GETs share one command id (for example 2C83 configs 000B and 000C). So a reply counts only when the
+// 2 bytes after its status equal the first 2 payload bytes (the config id or NVKEY id). Without this check,
+// a late 000B reply was recorded under the 000C key (run mic-aux-1).
+func tagMatches(_ key: String, _ fr: [UInt8]) -> Bool {
+  let p = key.split(separator: ":"); guard p.count > 2 else { return true }
+  let tag = Array(hb(p[2]).prefix(2)); return fr.count >= 7 + tag.count && Array(fr[7..<(7 + tag.count)]) == tag
+}
+// The same GET sent to the connected chip (the Slave), with no relay wrapper.
+func sgetReq(_ s: String) -> Req {
+  let p = s.split(separator: ":"); let id = UInt16(p[0], radix: 16)!; let pl = p.count > 1 ? hb(p[1]) : []
+  return Req(key: "sget:" + s, frame: [5, 0x5a, UInt8(2 + pl.count), 0, UInt8(id & 255), UInt8(id >> 8)] + pl, id: id, addr: nil)
+}
 
+var peer: String? = nil
 var addrs: [Req] = [], blocks: [(UInt32, UInt32)] = [], duration = 60.0, stopFile: String? = nil
 var diffBlocks: [(UInt32, UInt32, Bool)] = [], triggers: [String] = [], settle = 2.0
 var it = CommandLine.arguments.dropFirst().makeIterator()
@@ -43,6 +56,7 @@ while let a = it.next() {
   case "--addr": addrs.append(readReq(UInt32(it.next()!.dropFirst(2), radix: 16)!))
   case "--saddr": addrs.append(slaveReq(UInt32(it.next()!.dropFirst(2), radix: 16)!))
   case "--get": addrs.append(getReq(it.next()!))
+  case "--sget": addrs.append(sgetReq(it.next()!))
   case "--block": let v = it.next()!.split(separator: ":")
     blocks.append((UInt32(v[0].dropFirst(2), radix: 16)!, UInt32(v[1].dropFirst(2), radix: 16)!))
   case "--diff-block": let v = it.next()!.split(separator: ":")
@@ -53,6 +67,7 @@ while let a = it.next() {
   case "--settle": settle = Double(it.next()!)!
   case "--duration": duration = Double(it.next()!)!
   case "--stop-file": stopFile = it.next()
+  case "--peer": peer = it.next()!.uppercased()  // CoreBluetooth identifier prefix, when more than one PLYR link is open
   default: FileHandle.standardError.write("unknown arg \(a)\n".data(using: .utf8)!); exit(64)
   }
 }
@@ -69,9 +84,19 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   var diffBase: [String: String] = [:], diffOut: [String: String] = [:], dirty = false, lastTrig = Date(), diffStart = Date()
   func centralManagerDidUpdateState(_ cm: CBCentralManager) {
     guard cm.state == .poweredOn else { if cm.state == .unauthorized || cm.state == .poweredOff { emit(["kind": "error", "msg": "bluetooth state \(cm.state.rawValue)"]); exit(1) }; return }
-    let ps = cm.retrieveConnectedPeripherals(withServices: [svc]).filter { $0.name == "BLE-CRUSHER PLYR 720" }
-    guard ps.count == 1 else { emit(["kind": "error", "msg": "expected one connected PLYR, found \(ps.count)"]); exit(1) }
+    let ps = cm.retrieveConnectedPeripherals(withServices: [svc]).filter { $0.name == "BLE-CRUSHER PLYR 720" && (peer == nil || $0.identifier.uuidString.hasPrefix(peer!)) }
+    // No open LE control link: scan for the headset's advertisement and open one (a connection only, no writes).
+    if ps.isEmpty {
+      emit(["kind": "scan"]); cm.scanForPeripherals(withServices: [svc], options: nil)
+      DispatchQueue.main.asyncAfter(deadline: .now() + 15) { if self.p == nil { cm.stopScan(); emit(["kind": "error", "msg": "no connected or advertising PLYR"]); exit(1) } }
+      return
+    }
+    guard ps.count == 1 else { emit(["kind": "error", "msg": "expected one connected PLYR, found \(ps.count); pick one with --peer", "ids": ps.map { $0.identifier.uuidString }]); exit(1) }
     p = ps[0]; p!.delegate = self; cm.connect(p!, options: nil)
+  }
+  func centralManager(_ cm: CBCentralManager, didDiscover pp: CBPeripheral, advertisementData a: [String: Any], rssi r: NSNumber) {
+    guard p == nil, (a[CBAdvertisementDataLocalNameKey] as? String ?? pp.name) == "BLE-CRUSHER PLYR 720" else { return }
+    cm.stopScan(); emit(["kind": "found-advertising"]); p = pp; pp.delegate = self; cm.connect(pp, options: nil)
   }
   func centralManager(_ cm: CBCentralManager, didConnect pp: CBPeripheral) { pp.discoverServices([svc]) }
   func centralManager(_ cm: CBCentralManager, didDisconnectPeripheral pp: CBPeripheral, error: Error?) { emit(["kind": "error", "msg": "disconnected"]); exit(1) }
@@ -89,7 +114,8 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   func begin() {
     guard phase == "start" else { return }
     emit(["kind": "start", "addrs": addrs.map { $0.key }, "blocks": blocks.map { String(format: "%08X+%X", $0.0, $0.1) },
-          "diff_blocks": diffBlocks.map { ($0.2 ? "slave:" : "") + String(format: "%08X+%X", $0.0, $0.1) }, "triggers": triggers, "duration": duration])
+          "diff_blocks": diffBlocks.map { ($0.2 ? "slave:" : "") + String(format: "%08X+%X", $0.0, $0.1) }, "triggers": triggers, "duration": duration,
+          "max_write": p!.maximumWriteValueLength(for: .withResponse), "max_write_nr": p!.maximumWriteValueLength(for: .withoutResponse)])
     phase = "block-start"; queueBlocks(); pump()
     Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in self.tick() }
   }
@@ -155,13 +181,20 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         if let a = r.addr {
           guard inner.count >= 17, Array(inner[9..<13]) == a else { emit(["kind": "unsolicited", "hex": hex(f)]); return }
           record(r.key, hex(Array(inner[13..<17])), status: inner[6])
-        } else { record(r.key, hex(Array(inner[6...])), status: inner[6]) }
+        } else {
+          guard tagMatches(r.key, inner) else { emit(["kind": "unsolicited", "hex": hex(f)]); return }
+          record(r.key, hex(Array(inner[6...])), status: inner[6])
+        }
         pending = nil; pump(); return
       }
     }
     // A direct reply: 05 5B len 00 80 16 status 00 00 addr4 data4.
     if let r = pending, r.key.hasPrefix("slave:"), f.count >= 17, f[1] == 0x5b, f[4] == 0x80, f[5] == 0x16, Array(f[9..<13]) == r.addr! {
       record(r.key, hex(Array(f[13..<17])), status: f[6]); pending = nil; pump(); return
+    }
+    // A direct GET reply: 05 5B len 00 id_lo id_hi status data...
+    if let r = pending, r.key.hasPrefix("sget:"), f.count >= 7, f[1] == 0x5b, (UInt16(f[4]) | UInt16(f[5]) << 8) == r.id, tagMatches(r.key, f) {
+      record(r.key, hex(Array(f[6...])), status: f[6]); pending = nil; pump(); return
     }
     emit(["kind": "unsolicited", "hex": hex(f)])
   }
