@@ -126,7 +126,7 @@ Timestamp               Ty Process[PID:TID]
 2026-11-12 19:22:03.188 Db bluetoothd[183:55fc4e] [com.apple.defaults:User Defaults] looked up value <private> for key <private> in CFPrefsPlistSource<0x7bd104df40> (Domain: com.apple.MobileBluetooth.devices, User: kCFPreferencesCurrentUser, ByHost: No, Container: /Library/B{7}h, Contents Need Refresh: No (Cached: 516, Newest: 516, Index: 3364) via CFPrefsSearchListSource<0x7bd104e440> (Domain: com.apple.MobileBluetooth.devices, Container: /Library/B{7}h Non-launch persona: 0)
 2026-11-12 19:22:03.188 Db bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Security] 8C:0D:D9:F0:FF:3E hasTS: 0, res: 0
 2026-11-12 19:22:03.188 Db bluetoothd[183:55fc4e] [com.apple.defaults:User Defaults] looked up value <private> for key <private> in CFPrefsPlistSource<0x7bd104df40> (Domain: com.apple.MobileBluetooth.devices, User: kCFPreferencesCurrentUser, ByHost: No, Container: /Library/B{7}h, Contents Need Refresh: No (Cached: 516, Newest: 516, Index: 3364) via CFPrefsSearchListSource<0x7bd104e440> (Domain: com.apple.MobileBluetooth.devices, Container: /Library/B{7}h Non-launch persona: 0)
-2026-11-12 19:22:03.188 Db bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Security] E4:17:D8:43:F2:74 hasTS: 0, res: 1
+2026-11-12 19:22:03.188 Db bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Security] <nearby-addr> hasTS: 0, res: 1
 2026-11-12 19:22:03.188 Df bluetoothd[183:55fc4e] [com.apple.bluetooth:CBStackDeviceMonitor] Update devices: paired, classic, 2 total
 2026-11-12 19:22:03.189 Db bluetoothd[183:55fc4e] [com.apple.defaults:User Defaults] found no value for key <private> in CFPrefsSearchListSource<0x105bd8810> (Domain: com.apple.MobileBluetooth.debug, Container: (null) Non-launch persona: 0)
 2026-11-12 19:22:03.189 Db bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Core] getBatteryLevel - battery fetch beginning
@@ -148,9 +148,9 @@ Timestamp               Ty Process[PID:TID]
 2026-11-12 19:22:03.190 Db bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Core] DeviceManager Get Spatial Mode: bundleID: global, mode: 1, headtracking: 1 Accessibility Head tracking 1, returning: 1
 2026-11-12 19:22:03.190 Db bluetoothd[183:55fc4e] [com.apple.CFBundle:strings] Bundle: <private>, key: bt_type_headset, value: , table: CBLocalizable, localizationNames: (null), result: Headset
 2026-11-12 19:22:03.190 Db bluetoothd[183:55fc4e] [com.apple.defaults:User Defaults] found no value for key <private> in CFPrefsSearchListSource<0x105bd8810> (Domain: com.apple.MobileBluetooth.debug, Container: (null) Non-launch persona: 0)
-2026-11-12 19:22:03.190 I  bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Security] Call to retrieve key chain magic key data of type 0 for device E4:17:D8:43:F2:74 failed with result 150
-2026-11-12 19:22:03.190 I  bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Core] Smart Route Support: Device: E4:17:D8:43:F2:74, SRDaemon Support: Yes, Device Support: No
-2026-11-12 19:22:03.190 I  bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Core] Smart Route Support: Device: E4:17:D8:43:F2:74, SRDaemon Support: Yes, Device Support: No
+2026-11-12 19:22:03.190 I  bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Security] Call to retrieve key chain magic key data of type 0 for device <nearby-addr> failed with result 150
+2026-11-12 19:22:03.190 I  bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Core] Smart Route Support: Device: <nearby-addr>, SRDaemon Support: Yes, Device Support: No
+2026-11-12 19:22:03.190 I  bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Core] Smart Route Support: Device: <nearby-addr>, SRDaemon Support: Yes, Device Support: No
 2026-11-12 19:22:03.190 E  bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Core] BundleID does not exist, return default
 2026-11-12 19:22:03.190 Df bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Core] StackManager Get Spatial Mode with Bundle ID: global=>1,1
 2026-11-12 19:22:03.190 Db bluetoothd[183:55fc4e] [com.apple.bluetooth:Server.Core] DeviceManager Get Spatial Mode: bundleID: global, mode: 1, headtracking: 1 Accessibility Head tracking 1, returning: 1
@@ -17771,12 +17771,12 @@ Timestamp               Ty Process[PID:TID]
 2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.defaults:User Defaults] looked up value <private> for key <private> in CFPrefsPlistSource<0x7bd104df40> (Domain: com.apple.MobileBluetooth.devices, User: kCFPreferencesCurrentUser, ByHost: No, Container: /Library/B{7}h, Contents Need Refresh: No (Cached: 516, Newest: 516, Index: 3364) via CFPrefsSearchListSource<0x7bd104e440> (Domain: com.apple.MobileBluetooth.devices, Container: /Library/B{7}h Non-launch persona: 0)
 2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Security] 8C:0D:D9:F0:FF:3E hasTS: 0, res: 0
 2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.defaults:User Defaults] looked up value <private> for key <private> in CFPrefsPlistSource<0x7bd104df40> (Domain: com.apple.MobileBluetooth.devices, User: kCFPreferencesCurrentUser, ByHost: No, Container: /Library/B{7}h, Contents Need Refresh: No (Cached: 516, Newest: 516, Index: 3364) via CFPrefsSearchListSource<0x7bd104e440> (Domain: com.apple.MobileBluetooth.devices, Container: /Library/B{7}h Non-launch persona: 0)
-2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Security] E4:17:D8:43:F2:74 hasTS: 0, res: 1
+2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Security] <nearby-addr> hasTS: 0, res: 1
 2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Core] Get SDP record data from SDP attributes for device 8C:0D:D9:F0:FF:3E
 2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Core] SDP record cache size 1683 with 15 services
 2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Core] Returning sdp record NSData: <private>
 2026-11-12 19:22:50.149 Df bluetoothd[183:55fce8] [com.apple.bluetooth:Server.XPC] bluetoothd sending sdp data: <private>
-2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Core] Get SDP record data from SDP attributes for device E4:17:D8:43:F2:74
+2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Core] Get SDP record data from SDP attributes for device <nearby-addr>
 2026-11-12 19:22:50.149 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Core] SDP record cache size 854 with 2 services
 2026-11-12 19:22:50.150 Db bluetoothd[183:55fce8] [com.apple.bluetooth:Server.Core] Returning sdp record NSData: <private>
 2026-11-12 19:22:50.150 Df bluetoothd[183:55fce8] [com.apple.bluetooth:Server.XPC] bluetoothd sending sdp data: <private>

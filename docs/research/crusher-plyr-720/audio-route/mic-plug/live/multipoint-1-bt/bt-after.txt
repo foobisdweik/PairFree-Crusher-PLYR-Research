@@ -1,7 +1,7 @@
 Bluetooth:
 
       Bluetooth Controller:
-          Address: BC:D0:74:61:14:DD
+          Address: <nearby-addr>
           State: On
           Chipset: BCM_4387
           Discoverable: Off
@@ -21,15 +21,15 @@ Bluetooth:
               Services: 0x900039 < HFP AVRCP A2DP HID GATT ACL >
       Not Connected:
           8BitDo Pro 2:
-              Address: E4:17:D8:43:F2:74
+              Address: <nearby-addr>
               Vendor ID: 0x045E
               Product ID: 0x02E0
               Firmware Version: 9.0.3
               Minor Type: Gamepad
           Backbone Pro:
-              Address: F1:80:18:4E:FC:AA
+              Address: <nearby-addr>
               Minor Type: Gamepad
           iPhoobis:
-              Address: 4C:CD:B6:CE:17:56
+              Address: <nearby-addr>
               RSSI: -59
 

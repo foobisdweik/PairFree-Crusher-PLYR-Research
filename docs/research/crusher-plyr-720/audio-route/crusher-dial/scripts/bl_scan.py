@@ -3,7 +3,7 @@ f,base=sys.argv[1],int(sys.argv[2],16); tg=[int(x,16) for x in sys.argv[3:]]
 d=open(f,"rb").read()
 for tgt in tg:
     out=[]
-    for off in range(0,len(d)-4,2):
+    for off in range(0,len(d)-3,2):
         h1,h2=struct.unpack_from("<HH",d,off)
         if (h1&0xF800)==0xF000 and (h2&0xD000) in (0xD000,0x9000,0xC000):
             S=(h1>>10)&1; J1=(h2>>13)&1; J2=(h2>>11)&1
