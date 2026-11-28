@@ -1,0 +1,2 @@
+trace start 19:22:03 pid 27137
+trace end 19:24:00 lines    42125

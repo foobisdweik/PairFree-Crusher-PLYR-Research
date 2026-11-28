@@ -1,0 +1,2 @@
+17:30:27 Watchers ready. Step 1: put the cable in the iPhone and play iPhone audio.
+17:30:47 Test timed out.

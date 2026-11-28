@@ -1,0 +1,7 @@
+       1 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/mix-control-2/mac.jsonl
+    2688 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/mix-control-2/master.jsonl
+    2485 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/mix-control-2/slave.jsonl
+      96 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/mix-control-2/syslog.txt
+    5270 total
+23:53:58 Watchers ready. Use one control at a time, then tell Claude what you did.
+23:59:28 stop file seen

@@ -1,0 +1,24 @@
+{"kind":"baseline","state":{"default_in":"MacBook Pro Microphone","default_out":"External Headphones","dev[CRUSHER PLYR 720 XBOX].alive":"1","dev[CRUSHER PLYR 720 XBOX].in_ch":"0","dev[CRUSHER PLYR 720 XBOX].in_jack":"99","dev[CRUSHER PLYR 720 XBOX].in_source":"","dev[CRUSHER PLYR 720 XBOX].out_ch":"2","dev[CRUSHER PLYR 720 XBOX].out_jack":"99","dev[CRUSHER PLYR 720 XBOX].out_source":"","dev[CRUSHER PLYR 720 XBOX].running":"0","dev[CRUSHER PLYR 720 XBOX].transport":"blue","dev[External Headphones].alive":"1","dev[External Headphones].in_ch":"0","dev[External Headphones].in_jack":"99","dev[External Headphones].in_source":"","dev[External Headphones].out_ch":"2","dev[External Headphones].out_jack":"99","dev[External Headphones].out_source":"External Headphones","dev[External Headphones].running":"1","dev[External Headphones].transport":"bltn","dev[MacBook Pro Microphone].alive":"1","dev[MacBook Pro Microphone].in_ch":"1","dev[MacBook Pro Microphone].in_jack":"99","dev[MacBook Pro Microphone].in_source":"MacBook Pro Microphone","dev[MacBook Pro Microphone].out_ch":"0","dev[MacBook Pro Microphone].out_jack":"99","dev[MacBook Pro Microphone].out_source":"","dev[MacBook Pro Microphone].running":"0","dev[MacBook Pro Microphone].transport":"bltn","dev[MacBook Pro Speakers].alive":"1","dev[MacBook Pro Speakers].in_ch":"0","dev[MacBook Pro Speakers].in_jack":"99","dev[MacBook Pro Speakers].in_source":"","dev[MacBook Pro Speakers].out_ch":"2","dev[MacBook Pro Speakers].out_jack":"99","dev[MacBook Pro Speakers].out_source":"MacBook Pro Speakers","dev[MacBook Pro Speakers].running":"0","dev[MacBook Pro Speakers].transport":"bltn"},"t":0.089999999999999997}
+{"from":"External Headphones","key":"default_out","kind":"change","t":38.904000000000003,"to":"MacBook Pro Speakers"}
+{"from":"1","key":"dev[External Headphones].alive","kind":"change","t":38.904000000000003,"to":"(none)"}
+{"from":"0","key":"dev[External Headphones].in_ch","kind":"change","t":38.904000000000003,"to":"(none)"}
+{"from":"99","key":"dev[External Headphones].in_jack","kind":"change","t":38.904000000000003,"to":"(none)"}
+{"from":"","key":"dev[External Headphones].in_source","kind":"change","t":38.904000000000003,"to":"(none)"}
+{"from":"2","key":"dev[External Headphones].out_ch","kind":"change","t":38.904000000000003,"to":"(none)"}
+{"from":"99","key":"dev[External Headphones].out_jack","kind":"change","t":38.904000000000003,"to":"(none)"}
+{"from":"External Headphones","key":"dev[External Headphones].out_source","kind":"change","t":38.904000000000003,"to":"(none)"}
+{"from":"1","key":"dev[External Headphones].running","kind":"change","t":38.904000000000003,"to":"(none)"}
+{"from":"bltn","key":"dev[External Headphones].transport","kind":"change","t":38.904000000000003,"to":"(none)"}
+{"from":"0","key":"dev[MacBook Pro Speakers].running","kind":"change","t":39.161000000000001,"to":"1"}
+{"from":"MacBook Pro Speakers","key":"default_out","kind":"change","t":42.247,"to":"External Headphones"}
+{"from":"(none)","key":"dev[External Headphones].alive","kind":"change","t":42.247,"to":"1"}
+{"from":"(none)","key":"dev[External Headphones].in_ch","kind":"change","t":42.247999999999998,"to":"0"}
+{"from":"(none)","key":"dev[External Headphones].in_jack","kind":"change","t":42.247999999999998,"to":"99"}
+{"from":"(none)","key":"dev[External Headphones].in_source","kind":"change","t":42.247999999999998,"to":""}
+{"from":"(none)","key":"dev[External Headphones].out_ch","kind":"change","t":42.247999999999998,"to":"2"}
+{"from":"(none)","key":"dev[External Headphones].out_jack","kind":"change","t":42.247999999999998,"to":"99"}
+{"from":"(none)","key":"dev[External Headphones].out_source","kind":"change","t":42.247999999999998,"to":"External Headphones"}
+{"from":"(none)","key":"dev[External Headphones].running","kind":"change","t":42.247999999999998,"to":"0"}
+{"from":"(none)","key":"dev[External Headphones].transport","kind":"change","t":42.247999999999998,"to":"bltn"}
+{"from":"0","key":"dev[External Headphones].running","kind":"change","t":43.283999999999999,"to":"1"}
+{"from":"1","key":"dev[MacBook Pro Speakers].running","kind":"change","t":43.540999999999997,"to":"0"}

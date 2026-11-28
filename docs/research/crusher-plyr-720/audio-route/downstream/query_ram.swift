@@ -10,10 +10,20 @@ final class Query:NSObject,CBCentralManagerDelegate,CBPeripheralDelegate {
   // raw:<hex> sends one Master-relayed RACE frame (the inner frame is given in hex). Used only for approved state changes.
   else if kind.hasPrefix("raw:") {let h=Array(kind.dropFirst(4));var inner=[UInt8]();var i=0;while i+1<h.count {inner.append(UInt8(String(h[i...i+1]),radix:16)!);i+=2}
    packet=Data([5,0x5a,UInt8(4+inner.count),0,1,0x0d,0,2]+inner);label="RELAY_RACE inner "+String(kind.dropFirst(4))}
+  // get:IIII[:PAYLOAD] sends one Master-relayed RACE GET (05 5A, id IIII as written in hex, payload bytes as written).
+  // Used for the Skull-HQ-only reads (2CD1, 2CD8, 2CD9, 2C81 02FF). Only send GET ids here; this kind does not check that.
+  else if kind.hasPrefix("get:") {let parts=kind.dropFirst(4).split(separator:":");let id=UInt16(parts[0],radix:16)!;let h=Array(parts.count>1 ? String(parts[1]) : "");var pl=[UInt8]();var i=0;while i+1<h.count {pl.append(UInt8(String(h[i...i+1]),radix:16)!);i+=2}
+   let inner:[UInt8]=[5,0x5a,UInt8(2+pl.count),0,UInt8(id & 255),UInt8(id >> 8)]+pl
+   packet=Data([5,0x5a,UInt8(4+inner.count),0,1,0x0d,0,2]+inner);label="Master GET \(kind.dropFirst(4))"}
+  // direct:0xADDR reads four RAM bytes from the connected chip itself (READ_ADDRESS 0x1680, no relay, read only).
+  // The relay handler lives in the Slave image, so the connected chip is probably the Slave (Slave RAM is 0x142xxxxx).
+  else if kind.hasPrefix("direct:0x"), let a = UInt32(kind.dropFirst(9), radix: 16) {packet=Data([5,0x5a,8,0,0x80,0x16,0,0,UInt8(a & 255),UInt8((a>>8)&255),UInt8((a>>16)&255),UInt8((a>>24)&255)]);label=String(format:"Connected-chip (no relay) read four RAM bytes at 0x%08X",a)}
   // nvkey:XXXX reads up to 16 bytes of one NVKEY (RACE 0x0A0C, read only).
   else if kind.hasPrefix("nvkey:"), let id = UInt16(kind.dropFirst(6), radix: 16) {packet=Data([5,0x5a,14,0,1,0x0d,0,2,5,0x5a,6,0,0x0c,0x0a,UInt8(id & 255),UInt8(id >> 8),16,0]);label="Master READ_NVKEY_RESP_NVID \(kind.dropFirst(6)) max16 bytes"}
   // app-conf:XXXX reads one GET_APP_COMMON_CONF value (RACE 0x2C83, read only). 000B = game/chat mix ratio.
   else if kind.hasPrefix("app-conf:"), let id = UInt16(kind.dropFirst(9), radix: 16) {packet=Data([5,0x5a,12,0,1,0x0d,0,2,5,0x5a,4,0,0x83,0x2c,UInt8(id & 255),UInt8(id >> 8)]);label="Master GET_APP_COMMON_CONF \(kind.dropFirst(9))"}
+  // nvkey-f601 reads the saved game/chat mix ratio (NVKEY 0xF601, 1 byte; read only).
+  else if kind == "nvkey-f601" {packet=Data([5,0x5a,14,0,1,0x0d,0,2,5,0x5a,6,0,0x0c,0x0a,0x01,0xf6,2,0]);label="Master READ_NVKEY_RESP_NVID F601 max2 bytes"}
   else if kind == "nvkey-f323" {packet=Data([5,0x5a,14,0,1,0x0d,0,2,5,0x5a,6,0,0x0c,0x0a,0x23,0xf3,2,0]);label="Master READ_NVKEY_RESP_NVID F323 max2 bytes"}
   else if kind == "relay-audio-path" {packet=Data([5,0x5a,12,0,1,0x0d,0,2,5,0x5a,4,0,1,9,10,0]);label="RELAY_RACE 0x0200 GET_MMI_ENUM module 0x000A"}
   else if kind == "relay-mmi-state" {packet=Data([5,0x5a,10,0,1,0x0d,0,2,5,0x5a,2,0,0x80,0x2c]);label="RELAY_RACE 0x0200 GET_MMI_STATE"}
@@ -57,8 +67,15 @@ final class Query:NSObject,CBCentralManagerDelegate,CBPeripheralDelegate {
  func centralManagerDidUpdateState(_ c:CBCentralManager){
   guard c.state == .poweredOn else {if c.state == .unauthorized || c.state == .poweredOff {finish("Bluetooth unavailable")};return}
   let ps=c.retrieveConnectedPeripherals(withServices:[CBUUID(string:"5052494D-2DAB-0341-6972-6F6861424C45")]).filter{$0.name == "BLE-CRUSHER PLYR 720"}
+  // No open LE control link: scan for the headset's advertisement and open one (a connection only, no writes).
+  if ps.isEmpty {log("scan");c.scanForPeripherals(withServices:[CBUUID(string:"5052494D-2DAB-0341-6972-6F6861424C45")],options:nil)
+   DispatchQueue.main.asyncAfter(deadline:.now()+15){if self.peripheral == nil {c.stopScan();self.finish("Expected one connected PLYR; found 0, and none advertising")}};return}
   guard ps.count == 1 else {finish("Expected one connected PLYR; found \(ps.count)");return}
   peripheral=ps[0];peripheral!.delegate=self;c.connect(peripheral!,options:nil)
+ }
+ func centralManager(_ c:CBCentralManager,didDiscover p:CBPeripheral,advertisementData a:[String:Any],rssi r:NSNumber){
+  guard peripheral == nil,(a[CBAdvertisementDataLocalNameKey] as? String ?? p.name) == "BLE-CRUSHER PLYR 720" else {return}
+  c.stopScan();log("found advertising PLYR");peripheral=p;p.delegate=self;c.connect(p,options:nil)
  }
  func centralManager(_ c:CBCentralManager,didConnect p:CBPeripheral){log("connected");p.discoverServices([CBUUID(string:"5052494D-2DAB-0341-6972-6F6861424C45")])}
  func centralManager(_ c:CBCentralManager,didFailToConnect p:CBPeripheral,error:Error?){finish("connect failed")}

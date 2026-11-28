@@ -1,0 +1,2 @@
+14:44:38 play dial-100 aux start; 14:44:48 end; afplay exit 0; level 100 100; out External Headphones; vol 100
+14:45:38 play dial-0 aux start; 14:45:48 end; afplay exit 0; level 0 0; out External Headphones; vol 100

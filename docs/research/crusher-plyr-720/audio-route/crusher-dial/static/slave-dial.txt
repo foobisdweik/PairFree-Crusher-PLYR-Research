@@ -1,0 +1,264 @@
+# Slave v1.0.0.35 dial path (llvm-objdump Thumb listing via scripts/thumb_dis.py; '= 0x..' is the literal word)
+
+## 0x0814D234 dial level sender (module 1, event 0x89)
+0814d234: push	{r0, r1, r2, r3, r4, lr}
+0814d236: ldr	r4, [pc, #0x34]         @ 0x814d26c = 0x142028c1
+0814d238: ldr	r1, [pc, #0x34]         @ 0x814d270 = 0x60a948d
+0814d23a: ldrsb.w	r3, [r4]
+0814d23e: ldr	r0, [pc, #0x34]         @ 0x814d274 = 0x8206284
+0814d240: movs	r2, #0x1
+0814d242: bl	0x81e75f8
+0814d246: ldrb	r2, [r4]
+0814d248: ldrsb.w	r3, [r4]
+0814d24c: cmp	r2, #0x64
+0814d24e: bhi	0x814d266
+0814d250: str	r3, [sp, #0x8]
+0814d252: movs	r3, #0x0
+0814d254: movs	r0, #0x1
+0814d256: str	r3, [sp]
+0814d258: add	r2, sp, #0x8
+0814d25a: movs	r3, #0x5
+0814d25c: movs	r1, #0x89
+0814d25e: strb.w	r0, [sp, #0xc]
+0814d262: bl	0x81430ee
+0814d266: add	sp, #0x10
+0814d268: pop	{r4, pc}
+0814d26a: nop
+0814d26c: cmp	r0, #0xc1
+0814d26e: asrs	r0, r4, #0x10
+0814d270: str	r4, [sp, #0x234]
+0814d272: lsls	r2, r1, #0x18
+0814d274: str	r4, [r0, #0x28]
+0814d276: lsrs	r0, r4, #0x20
+
+## 0x0814D278 ADC_WHEEL timer callback (poll)
+0814d278: push	{r4, r5, r6, r7, lr}
+0814d27a: sub	sp, #0x1c
+0814d27c: add	r1, sp, #0x14
+0814d27e: movs	r0, #0x0
+0814d280: bl	0x80ce0c0
+0814d284: mov	r3, r0
+0814d286: cbz	r0, 0x814d292
+0814d288: ldr	r1, [pc, #0xc4]         @ 0x814d350 = 0x60a94c9
+0814d28a: ldr	r0, [pc, #0xc8]         @ 0x814d354 = 0x8206284
+0814d28c: movs	r2, #0x1
+0814d28e: bl	0x81e7810
+0814d292: ldr	r4, [pc, #0xc4]         @ 0x814d358 = 0x14235ee8
+0814d294: ldr	r2, [sp, #0x14]
+0814d296: ldr	r3, [r4]
+0814d298: add.w	r3, r3, r3, lsl #1
+0814d29c: add	r3, r2
+0814d29e: lsrs	r3, r3, #0x2
+0814d2a0: add	r1, sp, #0x14
+0814d2a2: movs	r0, #0x6
+0814d2a4: str	r3, [r4]
+0814d2a6: bl	0x80ce0c0
+0814d2aa: mov	r3, r0
+0814d2ac: cbz	r0, 0x814d2b8
+0814d2ae: ldr	r1, [pc, #0xac]         @ 0x814d35c = 0x60a9502
+0814d2b0: ldr	r0, [pc, #0xa0]         @ 0x814d354 = 0x8206284
+0814d2b2: movs	r2, #0x1
+0814d2b4: bl	0x81e7810
+0814d2b8: ldr	r1, [pc, #0xa4]         @ 0x814d360 = 0x14235ee4
+0814d2ba: ldr	r2, [sp, #0x14]
+0814d2bc: ldr	r3, [r1]
+0814d2be: add.w	r3, r3, r3, lsl #1
+0814d2c2: add	r3, r2
+0814d2c4: lsrs	r2, r3, #0x2
+0814d2c6: str	r2, [r1]
+0814d2c8: ldr	r1, [r4]
+0814d2ca: cmp	r1, #0x13
+0814d2cc: bls	0x814d34a
+0814d2ce: cmp	r3, #0x4f
+0814d2d0: bls	0x814d34a
+0814d2d2: cmp	r1, r2
+0814d2d4: mov.w	r4, #0x64
+0814d2d8: blo	0x814d2e0
+0814d2da: muls	r4, r2, r4
+0814d2dc: udiv	r4, r4, r1
+0814d2e0: ldr	r6, [pc, #0x80]         @ 0x814d364 = 0x142028c0
+0814d2e2: ldrsb.w	r3, [r6]
+0814d2e6: cmp	r3, r4
+0814d2e8: beq	0x814d346
+0814d2ea: strd	r2, r1, [sp, #8]
+0814d2ee: strd	r3, r4, [sp]
+0814d2f2: ldr	r5, [pc, #0x74]         @ 0x814d368 = 0x142028c1
+0814d2f4: ldr	r0, [pc, #0x5c]         @ 0x814d354 = 0x8206284
+0814d2f6: ldrsb.w	r3, [r5]
+0814d2fa: ldr	r1, [pc, #0x70]         @ 0x814d36c = 0x60a953b
+0814d2fc: movs	r2, #0x5
+0814d2fe: bl	0x81e75f8
+0814d302: ldrsb.w	r3, [r5]
+0814d306: strb	r4, [r6]
+0814d308: subs	r7, r3, #0x4
+0814d30a: cmp	r7, r4
+0814d30c: add.w	r0, r3, #0x4
+0814d310: mov	r6, r5
+0814d312: bgt	0x814d318
+0814d314: cmp	r0, r4
+0814d316: bge	0x814d346
+0814d318: movs	r2, #0x5
+0814d31a: sdiv	r2, r4, r2
+0814d31e: add.w	r1, r2, r2, lsl #2
+0814d322: subs	r1, r4, r1
+0814d324: cmp	r1, #0x2
+0814d326: it	gt
+0814d328: addgt	r2, #0x1
+0814d32a: add.w	r5, r2, r2, lsl #2
+0814d32e: strd	r0, r7, [sp, #8]
+0814d332: strd	r5, r4, [sp]
+0814d336: ldr	r1, [pc, #0x38]         @ 0x814d370 = 0x60a9598
+0814d338: ldr	r0, [pc, #0x18]         @ 0x814d354 = 0x8206284
+0814d33a: movs	r2, #0x5
+0814d33c: bl	0x81e75f8
+0814d340: strb	r5, [r6]
+0814d342: bl	0x814d234
+0814d346: add	sp, #0x1c
+0814d348: pop	{r4, r5, r6, r7, pc}
+0814d34a: movs	r4, #0x0
+0814d34c: b	0x814d2e0
+0814d34e: nop
+0814d350: str	r4, [sp, #0x324]
+0814d352: lsls	r2, r1, #0x18
+0814d354: str	r4, [r0, #0x28]
+0814d356: lsrs	r0, r4, #0x20
+0814d358: ldrsh	r0, [r5, r3]
+0814d35a: asrs	r3, r4, #0x10
+0814d35c: str	r5, [sp, #0x8]
+0814d35e: lsls	r2, r1, #0x18
+0814d360: ldrsh	r4, [r4, r3]
+0814d362: asrs	r3, r4, #0x10
+0814d364: cmp	r0, #0xc0
+0814d366: asrs	r0, r4, #0x10
+0814d368: cmp	r0, #0xc1
+0814d36a: asrs	r0, r4, #0x10
+0814d36c: str	r5, [sp, #0xec]
+0814d36e: lsls	r2, r1, #0x18
+0814d370: str	r5, [sp, #0x260]
+0814d372: lsls	r2, r1, #0x18
+
+## 0x0814D394 dial init (pins, ADC, timer ADC_WHEEL)
+0814d394: push	{r0, r1, r4, lr}
+0814d396: movs	r0, #0xc
+0814d398: bl	0x80c6b82
+0814d39c: movs	r1, #0x8
+0814d39e: movs	r0, #0xc
+0814d3a0: bl	0x80c6bb8
+0814d3a4: movs	r0, #0x6
+0814d3a6: bl	0x80c6b82
+0814d3aa: movs	r1, #0x8
+0814d3ac: movs	r0, #0x6
+0814d3ae: bl	0x80c6bb8
+0814d3b2: bl	0x80cdfa8
+0814d3b6: mov	r3, r0
+0814d3b8: cbz	r0, 0x814d3c4
+0814d3ba: ldr	r1, [pc, #0x78]         @ 0x814d434 = 0x60a95e6
+0814d3bc: ldr	r0, [pc, #0x78]         @ 0x814d438 = 0x8206284
+0814d3be: movs	r2, #0x1
+0814d3c0: bl	0x81e7810
+0814d3c4: ldr	r1, [pc, #0x74]         @ 0x814d43c = 0x14235ee8
+0814d3c6: movs	r0, #0x0
+0814d3c8: bl	0x80ce0c0
+0814d3cc: mov	r3, r0
+0814d3ce: cbz	r0, 0x814d3da
+0814d3d0: ldr	r1, [pc, #0x6c]         @ 0x814d440 = 0x60a961f
+0814d3d2: ldr	r0, [pc, #0x64]         @ 0x814d438 = 0x8206284
+0814d3d4: movs	r2, #0x1
+0814d3d6: bl	0x81e7810
+0814d3da: ldr	r1, [pc, #0x68]         @ 0x814d444 = 0x14235ee4
+0814d3dc: movs	r0, #0x6
+0814d3de: bl	0x80ce0c0
+0814d3e2: mov	r3, r0
+0814d3e4: cbz	r0, 0x814d3f0
+0814d3e6: ldr	r1, [pc, #0x60]         @ 0x814d448 = 0x60a9658
+0814d3e8: ldr	r0, [pc, #0x4c]         @ 0x814d438 = 0x8206284
+0814d3ea: movs	r2, #0x1
+0814d3ec: bl	0x81e7810
+0814d3f0: ldr	r3, [pc, #0x58]         @ 0x814d44c = 0x814d279
+0814d3f2: str	r3, [sp]
+0814d3f4: movs	r2, #0x1
+0814d3f6: movs	r3, #0x0
+0814d3f8: movs	r1, #0x32
+0814d3fa: ldr	r0, [pc, #0x54]         @ 0x814d450 = 0x81f65f3
+0814d3fc: ldr	r4, [pc, #0x54]         @ 0x814d454 = 0x14235eec
+0814d3fe: bl	0x80d8078
+0814d402: ldr	r1, [pc, #0x54]         @ 0x814d458 = 0x60a9691
+0814d404: str	r0, [r4]
+0814d406: mov	r3, r0
+0814d408: movs	r2, #0x1
+0814d40a: ldr	r0, [pc, #0x2c]         @ 0x814d438 = 0x8206284
+0814d40c: bl	0x81e75f8
+0814d410: ldr	r1, [pc, #0x48]         @ 0x814d45c = 0x60a96ce
+0814d412: ldr	r0, [pc, #0x24]         @ 0x814d438 = 0x8206284
+0814d414: movs	r2, #0x0
+0814d416: bl	0x81e75f8
+0814d41a: ldr	r4, [r4]
+0814d41c: bl	0x80d67d4
+0814d420: movs	r3, #0x0
+0814d422: mov	r2, r0
+0814d424: str	r3, [sp]
+0814d426: movs	r1, #0x1
+0814d428: mov	r0, r4
+0814d42a: bl	0x80d8168
+0814d42e: add	sp, #0x8
+0814d430: pop	{r4, pc}
+0814d432: nop
+0814d434: str	r5, [sp, #0x398]
+0814d436: lsls	r2, r1, #0x18
+0814d438: str	r4, [r0, #0x28]
+0814d43a: lsrs	r0, r4, #0x20
+0814d43c: ldrsh	r0, [r5, r3]
+0814d43e: asrs	r3, r4, #0x10
+0814d440: str	r6, [sp, #0x7c]
+0814d442: lsls	r2, r1, #0x18
+0814d444: ldrsh	r4, [r4, r3]
+0814d446: asrs	r3, r4, #0x10
+0814d448: str	r6, [sp, #0x160]
+0814d44a: lsls	r2, r1, #0x18
+0814d44c: bhs	0x814d542
+0814d44e: lsrs	r4, r2, #0x20
+0814d450: str	r3, [r6, #0x5c]
+0814d452: lsrs	r7, r3, #0x20
+0814d454: ldrsh	r4, [r5, r3]
+0814d456: asrs	r3, r4, #0x10
+0814d458: str	r6, [sp, #0x244]
+0814d45a: lsls	r2, r1, #0x18
+0814d45c: str	r6, [sp, #0x338]
+0814d45e: lsls	r2, r1, #0x18
+
+## 0x081430EE module event post to the Master
+081430ee: push.w	{r4, r5, r6, r7, r8, r9, r10, lr}
+081430f2: add.w	r9, r3, #0xc
+081430f6: mov	r8, r0
+081430f8: mov	r0, r9
+081430fa: ldrb.w	r10, [sp, #0x20]
+081430fe: mov	r7, r1
+08143100: mov	r6, r2
+08143102: mov	r5, r3
+08143104: bl	0x81e7ba0
+08143108: mov	r4, r0
+0814310a: cbz	r0, 0x814313e
+0814310c: cmp	r6, #0x0
+0814310e: ite	ne
+08143110: movne	r3, r5
+08143112: moveq	r3, #0x0
+08143114: strd	r8, r7, [r0]
+08143118: str	r3, [r0, #0x8]
+0814311a: cbz	r5, 0x8143128
+0814311c: cbz	r6, 0x8143128
+0814311e: mov	r2, r5
+08143120: mov	r1, r6
+08143122: adds	r0, #0xc
+08143124: bl	0x81e7dd0
+08143128: mov	r3, r9
+0814312a: mov	r2, r4
+0814312c: mov	r1, r10
+0814312e: movs	r0, #0x1
+08143130: bl	0x80f8038
+08143134: mov	r0, r4
+08143136: pop.w	{r4, r5, r6, r7, r8, r9, r10, lr}
+0814313a: b.w	0x81e7738
+0814313e: <unknown>
+
+## string 0x081F65F3
+ADC_WHEEL

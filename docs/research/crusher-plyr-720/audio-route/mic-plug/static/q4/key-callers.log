@@ -1,0 +1,57 @@
+openjdk version "25.0.5.0.3" 2026-10-24
+OpenJDK Runtime Environment Homebrew (build 25.0.5.0.3)
+OpenJDK 64-Bit Server VM Homebrew (build 25.0.5.0.3, mixed mode)
+INFO  Using log config file: jar:file:/Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /Users/iphoobis/Library/Application Support/ghidra/ghidra_12.1.4_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /Users/iphoobis/Library/Application Support/ghidra/ghidra_12.1.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (817 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1673 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (20 false positives) (ClassSearcher)  
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldOffset has been called by org.apache.felix.framework.util.SecureAction (file:/Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/Base/lib/org.apache.felix.framework-7.0.5.jar)
+WARNING: Please consider reporting this to the maintainers of class org.apache.felix.framework.util.SecureAction
+WARNING: sun.misc.Unsafe::staticFieldOffset will be removed in a future release
+INFO  HEADLESS Script Paths:
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/aux-events/scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /Users/iphoobis/Applications/ghidra_12.1.4_PUBLIC/Ghidra/Features/PDB/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /private/tmp/claude-501/-Users-iphoobis-Developer-PairFree-Crusher-PLYR-Research/8c53cf65-ade0-4a87-be1d-5aff08112cb9/scratchpad/gs/SG200X-35-Slave-Relay (HeadlessAnalyzer)  
+INFO  Opening project: /private/tmp/claude-501/-Users-iphoobis-Developer-PairFree-Crusher-PLYR-Research/8c53cf65-ade0-4a87-be1d-5aff08112cb9/scratchpad/gs/SG200X-35-Slave-Relay (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /SG200X_Slave_Headset_DFU_v1.0.0.35.decoded.bin (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: ExportContaining.java '/Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/static/q4/key-callers.c' '0x0813f8dc' '0x08141304' '0x08141d84' '0x08141e78' '0x08142714' '0x081429d4' '0x08142ca4' '0x0814c68c'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/aux-events/scripts/ExportContaining.java (HeadlessAnalyzer)  
+INFO  ExportContaining.java> input 0813f8dc entry 0813f814 (created) (GhidraScript)  
+INFO  ExportContaining.java> input 08141304 entry 08141044 (created) (GhidraScript)  
+INFO  ExportContaining.java> input 08141d84 entry 08141d24 (created) (GhidraScript)  
+INFO  ExportContaining.java> input 08141e78 entry 08141dfc (created) (GhidraScript)  
+INFO  ExportContaining.java> input 08142714 entry 081426a0 (created) (GhidraScript)  
+INFO  ExportContaining.java> input 081429d4 entry 08142904 (created) (GhidraScript)  
+INFO  ExportContaining.java> input 08142ca4 entry 08142bd4 (created) (GhidraScript)  
+INFO  ExportContaining.java> input 0814c68c entry NONE (GhidraScript)  
+INFO  REPORT: Discarding changes to the following read-only file: /SG200X_Slave_Headset_DFU_v1.0.0.35.decoded.bin (HeadlessAnalyzer)  

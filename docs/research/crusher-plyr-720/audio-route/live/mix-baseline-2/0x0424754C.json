@@ -1,0 +1,9 @@
+{
+  "events" : [
+
+  ],
+  "query" : "Master read four RAM bytes at 0x0424754C",
+  "reply" : "session failed",
+  "scope" : "One documented state query. No settings, NVKEY writes, or firmware commands.",
+  "status" : "Expected one connected PLYR; found 0"
+}

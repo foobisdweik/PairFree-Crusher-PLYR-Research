@@ -1,0 +1,12 @@
+17:20:34 Watchers ready. Step 1: unplug the 3.5 mm cable from the MacBook.
+17:23:42 Mac default output External Headphones -> CRUSHER PLYR 720 XBOX
+17:23:42 MacBook unplug seen. Step 2: plug the cable into the iPhone (audio playing).
+17:23:43 jack detect 1 -> 0
+17:23:49 jack detect 0 -> 1
+17:23:49 iPhone plug seen by the headset. Listen about 30 s, then unplug from the iPhone.
+17:24:54 jack detect 1 -> 0
+17:24:54 Unplug seen. Step 4: plug the cable back into the MacBook.
+17:24:58 Mac default output CRUSHER PLYR 720 XBOX -> External Headphones
+17:24:58 MacBook plug seen. Recording 20 s more, then done.
+17:24:59 jack detect 0 -> 1
+17:25:18 Test finished.

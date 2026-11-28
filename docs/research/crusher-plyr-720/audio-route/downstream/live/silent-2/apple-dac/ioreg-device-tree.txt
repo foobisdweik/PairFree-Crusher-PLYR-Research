@@ -1,0 +1,417 @@
++-o USB-C to 3.5mm Headphone Jack Adapter@01100000  <class IOUSBHostDevice, id 0x10005d571, registered, matched, active, busy 0 (600 ms), retain 52>
+  | {
+  |   "kUSBSerialNumberString" = "DWH62940CMZ2FN5A7"
+  |   "bDeviceClass" = 239
+  |   "UsbLinkSpeed" = 12000000
+  |   "bDeviceSubClass" = 2
+  |   "iSerialNumber" = 3
+  |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  |   "iProduct" = 2
+  |   "USB Serial Number" = "DWH62940CMZ2FN5A7"
+  |   "USB Vendor Name" = "Apple, Inc."
+  |   "USBSpeed" = 1
+  |   "IOPowerManagement" = {"PowerOverrideOn"=Yes,"CapabilityFlags"=32768,"MaxPowerState"=2,"DevicePowerState"=2,"DriverPowerState"=0,"ChildrenPowerState"=2,"CurrentPowerState"=2}
+  |   "bNumConfigurations" = 3
+  |   "kUSBProductString" = "USB-C to 3.5mm Headphone Jack Adapter"
+  |   "kUSBVendorString" = "Apple, Inc."
+  |   "USB Product Name" = "USB-C to 3.5mm Headphone Jack Adapter"
+  |   "iManufacturer" = 1
+  |   "idVendor" = 1452
+  |   "Device Speed" = 1
+  |   "kUSBCurrentConfiguration" = 3
+  |   "idProduct" = 4362
+  |   "bcdDevice" = 9808
+  |   "UsbDeviceSignature" = <ac050a114457483632393430434d5a32464e354137ef0201010120010220030000010130010230>
+  |   "sessionID" = 5662454332643
+  |   "USB Address" = 1
+  |   "kUSBPreferredConfiguration" = 3
+  |   "IOCFPlugInTypes" = {"9dc7b780-9ec0-11d4-a54f-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  |   "USBPortType" = 5
+  |   "UsbDeviceFunction" = 6
+  |   "bDeviceProtocol" = 1
+  |   "locationID" = 17825792
+  |   "kUSBAddress" = 1
+  |   "bcdUSB" = 513
+  |   "UsbPowerSinkAllocation" = 300
+  |   "bMaxPacketSize0" = 64
+  | }
+  | 
+  +-o AppleUSBHostCompositeDevice  <class AppleUSBHostCompositeDevice, id 0x10005d576, !registered, !matched, active, busy 0, retain 4>
+  |   {
+  |     "IOClass" = "AppleUSBHostCompositeDevice"
+  |     "CFBundleIdentifier" = "com.apple.driver.usb.AppleUSBHostCompositeDevice"
+  |     "IOProviderClass" = "IOUSBHostDevice"
+  |     "IOProbeScore" = 60000
+  |     "IOMatchedAtBoot" = Yes
+  |     "IOMatchCategory" = "IODefaultMatchCategory"
+  |     "bDeviceSubClass" = 2
+  |     "IOPersonalityPublisher" = "com.apple.driver.usb.AppleUSBHostCompositeDevice"
+  |     "bDeviceProtocol" = 1
+  |     "CFBundleIdentifierKernel" = "com.apple.driver.usb.AppleUSBHostCompositeDevice"
+  |     "IOPrimaryDriverTerminateOptions" = Yes
+  |     "bDeviceClass" = 239
+  |   }
+  |   
+  +-o Google Chrome  <class AppleUSBHostDeviceUserClient, id 0x10005d577, !registered, !matched, active, busy 0, retain 7>
+  |   {
+  |     "IOUserClientCreator" = "pid 58630, Google Chrome"
+  |     "IOUserClientDefaultLocking" = Yes
+  |   }
+  |   
+  +-o IOUSBHostInterface@0  <class IOUSBHostInterface, id 0x10005d578, registered, matched, active, busy 0 (113 ms), retain 11>
+  | | {
+  | |   "USBSpeed" = 1
+  | |   "iInterface" = 0
+  | |   "bInterfaceProtocol" = 48
+  | |   "bAlternateSetting" = 0
+  | |   "idProduct" = 4362
+  | |   "bcdDevice" = 9808
+  | |   "USB Product Name" = "USB-C to 3.5mm Headphone Jack Adapter"
+  | |   "locationID" = 17825792
+  | |   "bInterfaceClass" = 1
+  | |   "bInterfaceSubClass" = 1
+  | |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  | |   "UsbExclusiveOwner" = "pid 61150, usbaudiod"
+  | |   "USBPortType" = 5
+  | |   "bConfigurationValue" = 3
+  | |   "bInterfaceNumber" = 0
+  | |   "USB Vendor Name" = "Apple, Inc."
+  | |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  | |   "idVendor" = 1452
+  | |   "bNumEndpoints" = 1
+  | |   "USB Serial Number" = "DWH62940CMZ2FN5A7"
+  | |   "IOGeneralInterest" = "IOCommand is not serializable"
+  | | }
+  | | 
+  | +-o AppleUSBAudioControlNub  <class AppleUSBAudioControlNub, id 0x10005d581, registered, matched, active, busy 0 (1 ms), retain 5>
+  | |   {
+  | |     "IOProbeScore" = 50000
+  | |     "CFBundleIdentifier" = "com.apple.driver.AppleUSBAudio"
+  | |     "IOMatchDefer" = Yes
+  | |     "IOClass" = "AppleUSBAudioControlNub"
+  | |     "IOPersonalityPublisher" = "com.apple.driver.AppleUSBAudio"
+  | |     "IOProviderClass" = "IOUSBHostInterface"
+  | |     "bInterfaceClass" = 1
+  | |     "CFBundleIdentifierKernel" = "com.apple.driver.AppleUSBAudio"
+  | |     "bInterfaceSubClass" = 1
+  | |     "IOMatchedAtBoot" = Yes
+  | |     "IOMatchCategory" = "IODefaultMatchCategory"
+  | |   }
+  | |   
+  | +-o usbaudiod@01100000  <class AppleUSBHostFrameworkInterfaceClient, id 0x10005d584, !registered, !matched, active, busy 0, retain 5>
+  |     {
+  |       "UsbUserClientBufferStatistics" = {"IOSubMemoryDescriptor"=0,"IOBufferMemoryDescriptor"=1,"IOMemoryDescriptor"=47,"IOMemoryMapPreMap"=0,"IOMemoryMapNewMap"=0}
+  |       "locationID" = 17825792
+  |       "UsbUserClientBufferAllocations" = {"Bytes"=6,"Descriptors"=1}
+  |       "IOUserClientCreator" = "pid 61150, usbaudiod"
+  |       "IOUserClientDefaultLocking" = Yes
+  |     }
+  |     
+  +-o IOUSBHostInterface@1  <class IOUSBHostInterface, id 0x10005d579, registered, matched, active, busy 0 (254 ms), retain 10>
+  | | {
+  | |   "USBSpeed" = 1
+  | |   "iInterface" = 0
+  | |   "bInterfaceProtocol" = 48
+  | |   "bAlternateSetting" = 1
+  | |   "idProduct" = 4362
+  | |   "bcdDevice" = 9808
+  | |   "AppleUSBAudioStreamPropertiesReady" = "Yes"
+  | |   "USB Product Name" = "USB-C to 3.5mm Headphone Jack Adapter"
+  | |   "locationID" = 17825792
+  | |   "bInterfaceClass" = 1
+  | |   "bInterfaceSubClass" = 2
+  | |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  | |   "UsbExclusiveOwner" = "pid 61150, usbaudiod"
+  | |   "USBPortType" = 5
+  | |   "bConfigurationValue" = 3
+  | |   "bInterfaceNumber" = 1
+  | |   "USB Vendor Name" = "Apple, Inc."
+  | |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  | |   "idVendor" = 1452
+  | |   "bNumEndpoints" = 1
+  | |   "USB Serial Number" = "DWH62940CMZ2FN5A7"
+  | |   "IOGeneralInterest" = "IOCommand is not serializable"
+  | | }
+  | | 
+  | +-o usbaudiod@01100000  <class AppleUSBHostFrameworkInterfaceClient, id 0x10005d58a, !registered, !matched, active, busy 0, retain 5>
+  |     {
+  |       "UsbUserClientBufferStatistics" = {"IOSubMemoryDescriptor"=0,"IOBufferMemoryDescriptor"=53488,"IOMemoryDescriptor"=0,"IOMemoryMapPreMap"=26744,"IOMemoryMapNewMap"=0}
+  |       "locationID" = 17825792
+  |       "UsbUserClientBufferAllocations" = {"Bytes"=74080,"Descriptors"=9}
+  |       "IOUserClientCreator" = "pid 61150, usbaudiod"
+  |       "IOUserClientDefaultLocking" = Yes
+  |     }
+  |     
+  +-o IOUSBHostInterface@2  <class IOUSBHostInterface, id 0x10005d57a, registered, matched, active, busy 0 (141 ms), retain 11>
+  | | {
+  | |   "USBSpeed" = 1
+  | |   "iInterface" = 0
+  | |   "bInterfaceProtocol" = 0
+  | |   "bAlternateSetting" = 0
+  | |   "idProduct" = 4362
+  | |   "bcdDevice" = 9808
+  | |   "USB Product Name" = "USB-C to 3.5mm Headphone Jack Adapter"
+  | |   "locationID" = 17825792
+  | |   "bInterfaceClass" = 3
+  | |   "bInterfaceSubClass" = 0
+  | |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  | |   "UsbExclusiveOwner" = "AppleUserUSBHostHIDDevice"
+  | |   "USBPortType" = 5
+  | |   "bConfigurationValue" = 3
+  | |   "bInterfaceNumber" = 2
+  | |   "USB Vendor Name" = "Apple, Inc."
+  | |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  | |   "idVendor" = 1452
+  | |   "IODEXTMatchCount" = 1
+  | |   "bNumEndpoints" = 1
+  | |   "USB Serial Number" = "DWH62940CMZ2FN5A7"
+  | | }
+  | | 
+  | +-o AppleUserUSBHostHIDDevice  <class AppleUserHIDDevice, id 0x10005d57e, registered, matched, active, busy 0 (20 ms), retain 23>
+  |   | {
+  |   |   "kOSBundleDextUniqueIdentifier" = <b796d15d9354eae826f370c78da5a69a0107352f2c064353231d0efec890df26>
+  |   |   "DeviceOpenedByEventSystem" = Yes
+  |   |   "PrimaryUsagePage" = 12
+  |   |   "MaxInputReportSize" = 3
+  |   |   "IOUserClientClass" = "IOHIDLibUserClient"
+  |   |   "VersionNumber" = 9808
+  |   |   "VendorID" = 1452
+  |   |   "ReportDescriptor" = <050c0901a10185011500250109cd09e909ea09cf950475018102950c8105c0>
+  |   |   "DebugState" = {}
+  |   |   "kUSBHIDDeviceIdlePolicy" = 2000
+  |   |   "DeviceTypeHint" = "Headset"
+  |   |   "IOUserServerOneProcess" = Yes
+  |   |   "BootProtocol" = 0
+  |   |   "MaxFeatureReportSize" = 1
+  |   |   "Product" = "USB-C to 3.5mm Headphone Jack Adapter"
+  |   |   "SerialNumber" = "DWH62940CMZ2FN5A7"
+  |   |   "Transport" = "USB"
+  |   |   "Elements" = ({"ReportID"=0,"ElementCookie"=1,"CollectionType"=1,"Type"=513,"VariableSize"=0,"Elements"=({"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=12,"Max"=1,"IsArray"=No,"Type"=2,"Size"=1,"Min"=0,"Flags"=2,"ReportID"=1,"Usage"=205,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=6},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=12,"Max"=1,"IsArray"=No,"Type"=2,"Size"=1,"Min"=0,"Flags"=2,"ReportID"=1,"Usage"=233,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=7},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=12,"Max"=1,"IsArray"=No,"Type"=2,"Size"=1,"Min"=0,"Flags"=2,"ReportID"=1,"Usage"=234,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=8},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=12,"Max"=1,"IsArray"=No,"Type"=2,"Size"=1,"Min"=0,"Flags"=2,"ReportID"=1,"Usage"=207,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=9}),"UsagePage"=12,"Usage"=1},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=0,"IsArray"=Yes,"Type"=5,"Size"=0,"Min"=0,"Flags"=0,"ReportID"=0,"Usage"=18446744073709551615,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=0,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=0,"ElementCookie"=3},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=1,"IsArray"=Yes,"Type"=5,"Size"=1,"Min"=0,"Flags"=0,"ReportID"=0,"Usage"=0,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=2},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=0,"IsArray"=Yes,"Type"=5,"Size"=0,"Min"=0,"Flags"=0,"ReportID"=1,"Usage"=18446744073709551615,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=0,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=0,"ElementCookie"=5},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=1,"IsArray"=Yes,"Type"=5,"Size"=1,"Min"=0,"Flags"=0,"ReportID"=1,"Usage"=0,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=4})
+  |   |   "HIDRMDeviceState" = "Unknown"
+  |   |   "IOServiceDEXTEntitlements" = "com.apple.developer.driverkit.family.hid.device"
+  |   |   "IOUserClasses" = ("AppleUserUSBHostHIDDevice","IOUserUSBHostHIDDevice","IOUserHIDDevice","IOHIDDevice","IOService","OSObject")
+  |   |   "Manufacturer" = "Apple, Inc."
+  |   |   "IOUserServerCDHash" = "82a63f03ee616ed49f45f74e65a4a1be0a624775"
+  |   |   "ProductID" = 4362
+  |   |   "RegisterService" = No
+  |   |   "DeviceUsagePairs" = ({"DeviceUsagePage"=12,"DeviceUsage"=1})
+  |   |   "IOPowerManagement" = {"ChildrenPowerState"=3,"CurrentPowerState"=3,"CapabilityFlags"=2,"MaxPowerState"=3}
+  |   |   "IOUserServerName" = "com.apple.driverkit.AppleUserHIDDrivers"
+  |   |   "ReportInterval" = 1000
+  |   |   "InputReportElements" = ({"ReportID"=1,"ElementCookie"=10,"Size"=24,"ReportCount"=1,"Type"=1,"VariableSize"=0,"UsagePage"=0,"ReportSize"=24,"Usage"=0})
+  |   |   "IOMatchedPersonality" = {"IOClass"="AppleUserHIDDevice","CFBundleIdentifier"="com.apple.AppleUserHIDDrivers","IOProviderClass"="IOUSBHostInterface","IOUserServerCDHash"="82a63f03ee616ed49f45f74e65a4a1be0a624775","IOProbeScore"=1,"bInterfaceSubClass"=0,"IOUserServerName"="com.apple.driverkit.AppleUserHIDDrivers","HIDDefaultBehavior"="","kOSBundleDextUniqueIdentifier"=<b796d15d9354eae826f370c78da5a69a0107352f2c064353231d0efec890df26>,"CFBundleIdentifierKernel"="com.apple.iokit.IOHIDFamily","IOUserServerOneProcess"=Yes,"bInterfaceClass"=3,"IOUserClass"="AppleUserUSBHostHIDDevice"}
+  |   |   "CFBundleIdentifier" = "com.apple.AppleUserHIDDrivers"
+  |   |   "MaxOutputReportSize" = 1
+  |   |   "IOCFPlugInTypes" = {"FA12FA38-6F1A-11D4-BA0C-0005028F18D5"="IOHIDFamily.kext/Contents/PlugIns/IOHIDLib.plugin","40A57A4E-26A0-11D8-9295-000A958A2C78"="IOHIDFamily.kext/Contents/PlugIns/IOHIDLib.plugin","7DDEECA8-A7B4-11DA-8A0E-0014519758EF"="IOHIDFamily.kext/Contents/PlugIns/IOHIDLib.plugin"}
+  |   |   "IOProviderClass" = "IOUSBHostInterface"
+  |   |   "IOUserClass" = "AppleUserUSBHostHIDDevice"
+  |   |   "LocationID" = 17825792
+  |   |   "IOReportLegendPublic" = Yes
+  |   |   "IOClass" = "AppleUserHIDDevice"
+  |   |   "CFBundleIdentifierKernel" = "com.apple.iokit.IOHIDFamily"
+  |   |   "PrimaryUsage" = 1
+  |   |   "HIDDefaultBehavior" = ""
+  |   |   "CountryCode" = 0
+  |   |   "RequestTimeout" = 5000000
+  |   |   "bInterfaceSubClass" = 0
+  |   |   "IOMatchCategory" = "IODefaultMatchCategory"
+  |   |   "IOProbeScore" = 50001
+  |   |   "IOReportLegend" = ({"IOReportGroupName"="IOHIDDevice Input Report Errors","IOReportChannels"=((1,4295098369,"Report 1")),"IOReportChannelInfo"={"IOReportChannelUnit"=0},"IOReportSubGroupName"="Input Report IDs"})
+  |   |   "bInterfaceClass" = 3
+  |   |   "HIDDKStart" = Yes
+  |   | }
+  |   | 
+  |   +-o IOHIDInterface  <class IOHIDInterface, id 0x10005d589, registered, matched, active, busy 0 (17 ms), retain 10>
+  |     | {
+  |     |   "Transport" = "USB"
+  |     |   "BootProtocol" = 0
+  |     |   "HIDDefaultBehavior" = ""
+  |     |   "Manufacturer" = "Apple, Inc."
+  |     |   "Product" = "USB-C to 3.5mm Headphone Jack Adapter"
+  |     |   "MaxInputReportSize" = 3
+  |     |   "DeviceUsagePairs" = ({"DeviceUsagePage"=12,"DeviceUsage"=1})
+  |     |   "DebugState" = {"ReleasedBuffers"=0,"ReportAvailableCalls"=0,"ReportAvailableRuns"=0,"CreatedBuffers"=0}
+  |     |   "MaxOutputReportSize" = 1
+  |     |   "ReportDescriptor" = <050c0901a10185011500250109cd09e909ea09cf950475018102950c8105c0>
+  |     |   "CountryCode" = 0
+  |     |   "VendorID" = 1452
+  |     |   "VersionNumber" = 9808
+  |     |   "IOServiceDEXTEntitlements" = ("com.apple.developer.driverkit.transport.hid")
+  |     |   "IODEXTMatchCount" = 1
+  |     |   "PrimaryUsage" = 1
+  |     |   "LocationID" = 17825792
+  |     |   "ProductID" = 4362
+  |     |   "SerialNumber" = "DWH62940CMZ2FN5A7"
+  |     |   "ReportInterval" = 1000
+  |     |   "PrimaryUsagePage" = 12
+  |     |   "DeviceOpenedByEventSystem" = Yes
+  |     |   "MaxFeatureReportSize" = 1
+  |     | }
+  |     | 
+  |     +-o AppleUserHIDEventDriver  <class AppleUserHIDEventService, id 0x10005d58c, registered, matched, active, busy 0 (0 ms), retain 16>
+  |       | {
+  |       |   "kOSBundleDextUniqueIdentifier" = <b796d15d9354eae826f370c78da5a69a0107352f2c064353231d0efec890df26>
+  |       |   "PrimaryUsagePage" = 12
+  |       |   "SensorProperties" = {}
+  |       |   "IOUserClientClass" = "IOHIDEventServiceUserClient"
+  |       |   "VersionNumber" = 9808
+  |       |   "VendorID" = 1452
+  |       |   "DeviceTypeHint" = "Headset"
+  |       |   "SupportedHIDEventMask" = 8
+  |       |   "IOUserServerOneProcess" = Yes
+  |       |   "BootProtocol" = 0
+  |       |   "Product" = "USB-C to 3.5mm Headphone Jack Adapter"
+  |       |   "SerialNumber" = "DWH62940CMZ2FN5A7"
+  |       |   "Transport" = "USB"
+  |       |   "HIDRMDeviceState" = "Unknown"
+  |       |   "IOServiceDEXTEntitlements" = "com.apple.developer.driverkit.family.hid.eventservice"
+  |       |   "IOUserClasses" = ("AppleUserHIDEventDriver","AppleUserHIDEventService","IOUserHIDEventDriver","IOUserHIDEventService","IOHIDEventService","IOService","OSObject")
+  |       |   "Manufacturer" = "Apple, Inc."
+  |       |   "IOUserServerCDHash" = "82a63f03ee616ed49f45f74e65a4a1be0a624775"
+  |       |   "ProductID" = 4362
+  |       |   "DeviceUsagePairs" = ({"DeviceUsagePage"=12,"DeviceUsage"=1})
+  |       |   "RegisterService" = No
+  |       |   "Keyboard" = {"Elements"=({"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=12,"Max"=1,"IsArray"=No,"Type"=2,"Size"=1,"Min"=0,"Flags"=2,"ReportID"=1,"Usage"=205,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=6},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=12,"Max"=1,"IsArray"=No,"Type"=2,"Size"=1,"Min"=0,"Flags"=2,"ReportID"=1,"Usage"=233,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=7},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=12,"Max"=1,"IsArray"=No,"Type"=2,"Size"=1,"Min"=0,"Flags"=2,"ReportID"=1,"Usage"=234,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=8},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=12,"Max"=1,"IsArray"=No,"Type"=2,"Size"=1,"Min"=0,"Flags"=2,"ReportID"=1,"Usage"=207,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=9})}
+  |       |   "IOPowerManagement" = {"CapabilityFlags"=2,"MaxPowerState"=3,"CurrentPowerState"=3}
+  |       |   "IOUserServerName" = "com.apple.driverkit.AppleUserHIDDrivers"
+  |       |   "ReportInterval" = 1000
+  |       |   "VendorIDSource" = 0
+  |       |   "IOMatchedPersonality" = {"IOUserClass"="AppleUserHIDEventDriver","IOProbeScore"=1,"IOUserServerOneProcess"=Yes,"kOSBundleDextUniqueIdentifier"=<b796d15d9354eae826f370c78da5a69a0107352f2c064353231d0efec890df26>,"IOClass"="AppleUserHIDEventService","CFBundleIdentifierKernel"="com.apple.iokit.IOHIDFamily","IOProviderClass"="IOHIDInterface","IOUserServerCDHash"="82a63f03ee616ed49f45f74e65a4a1be0a624775","DeviceUsagePairs"=({"DeviceUsagePage"=1,"DeviceUsage"=1},{"DeviceUsagePage"=1,"DeviceUsage"=2},{"DeviceUsagePage"=1,"DeviceUsage"=5},{"DeviceUsagePage"=1,"DeviceUsage"=4},{"DeviceUsagePage"=11,"DeviceUsage"=1},{"DeviceUsagePage"=65292,"DeviceUsage"=3},{"DeviceUsagePage"=11},{"DeviceUsagePage"=12},{"DeviceUsagePage"=13},{"DeviceUsagePage"=16},{"DeviceUsagePage"=144}),"CFBundleIdentifier"="com.apple.AppleUserHIDDrivers","IOUserServerName"="com.apple.driverkit.AppleUserHIDDrivers"}
+  |       |   "HIDEventServiceProperties" = {"HIDStickyKeysOn"=0,"HIDKeyRepeat"=83333333,"PressCountUsagePairs"=(786637,720929),"TrackpadHorizScroll"=1,"LogLevel"=6,"HIDMouseKeysOptionToggles"=0,"MouseTwoFingerHorizSwipeGesture"=2,"JitterNoClick"=1,"MTGestureConfiguration"={"Version"=1,"Behaviors"=()},"MouseMomentumScroll"=Yes,"PreserveTimestamp"=Yes,"HIDDefaultParameters"=Yes,"UnifiedKeyMapping"=No,"HIDMouseKeysOn"=0,"HIDScrollZoomModifierMask"=262144,"HIDPointerButtonMode"=2,"TrackpadFourFingerVertSwipeGesture"=0,"TrackpadFiveFingerPinchGesture"=0,"version"=1,"UserPreferences"=Yes,"HIDStickyKeysShiftToggles"=0,"USBMouseStopsTrackpad"=0,"HIDFKeyMode"=1,"PalmNoAction When Typing"=1,"HIDStickyKeysDisabled"=0,"Use Panther Settings for W"=0,"TrackpadScroll"=Yes,"HIDKeyboardModifierMappingPairs"=(),"TwofingerNoAction"=1,"TrackpadThreeFingerVertSwipeGesture"=0,"TrackpadPinch"=1,"HIDClickSpace"=(0,0),"PressCountDoublePressTimeout"=600000,"HIDF12EjectDelay"=250,"ActuateDetents"=0,"MTGestureConfigurationOverride"={"Version"=1,"Behaviors"=({"BehaviorID"=1})},"TrackpadThreeFingerHorizSwipeGesture"=2,"HIDUseLinearScalingMouseAcceleration"=0,"MouseVerticalScroll"=Yes,"MouseKeysStopsTrackpad"=0,"MouseButtonDivision"=55,"HIDScrollReset"=Yes,"TrackpadRightClick"=Yes,"HIDSlowKeysDelay"=0,"TrackpadCornerSecondaryClick"=0,"HIDSubinterfaceID"=198,"LastActivityTimestamp"=6982949313406,"SecondClickThreshold"=2,"EjectDelay"=0,"AppKitActuateWithID"=15,"MouseButtonMode"="OneButton","MouseOneFingerDoubleTapGesture"=0,"TrackpadThreeFingerTapGesture"=0,"TrackpadFourFingerHorizSwipeGesture"=2,"MouseHorizontalScroll"=Yes,"OutsidezoneNoAction When Typing"=1,"TrackpadRotate"=1,"Dragging"=No,"TrackpadTwoFingerDoubleTapGesture"=0,"MouseTwoFingerDoubleTapGesture"=3,"HIDMouseScrollAcceleration"=20480,"HIDScrollAcceleration"=20480,"HIDMouseAcceleration"=32768,"PressCountTriplePressTimeout"=1000000,"FirstClickThreshold"=2,"TrackpadMomentumScroll"=Yes,"JitterNoMove"=1,"TrackpadThreeFingerDrag"=No,"HIDTrackpadAcceleration"=56301,"ForceSuppressed"=Yes,"LongPressTimeout"=1300000,"Trackpad Jitter Milliseconds"=192,"HIDClickTime"=500000000,"HIDTrackpadScrollAcceleration"=20480,"HIDInitialKeyRepeat"=500000000,"TrackpadFourFingerPinchGesture"=0,"Clicking"=Yes,"TrackpadTwoFingerFromRightEdgeSwipeGesture"=0,"FlipLeftAndRightEdgeGestures"=No,"TrackpadHandResting"=Yes,"DragLock"=0,"DeviceOpenedByEventSystem"=Yes,"BatchInterval"=1,"HIDPointerAcceleration"=45056,"NotificationCenterGestureMode"={"ClientPID"=10121,"AlwaysGenerateNotificationCenterGesture"=No},"PalmNoAction Permanent"=1,"PressCountTrackingEnabled"=Yes}
+  |       |   "CFBundleIdentifier" = "com.apple.AppleUserHIDDrivers"
+  |       |   "IOCFPlugInTypes" = {"7DDEECA8-A7B4-11DA-8A0E-0014519758EF"="IOHIDFamily.kext/Contents/PlugIns/IOHIDLib.plugin","FA12FA38-6F1A-11D4-BA0C-0005028F18D5"="IOHIDFamily.kext/Contents/PlugIns/IOHIDLib.plugin"}
+  |       |   "IOProviderClass" = "IOHIDInterface"
+  |       |   "IOUserClass" = "AppleUserHIDEventDriver"
+  |       |   "SupportedKeyboardUsagePairs" = (51539607757,51539607785,51539607786,51539607759)
+  |       |   "LocationID" = 17825792
+  |       |   "CFBundleIdentifierKernel" = "com.apple.iokit.IOHIDFamily"
+  |       |   "IOClass" = "AppleUserHIDEventService"
+  |       |   "PrimaryUsage" = 1
+  |       |   "CountryCode" = 0
+  |       |   "HIDServiceSupport" = Yes
+  |       |   "SensorPropertySupported" = 0
+  |       |   "IOMatchCategory" = "IODefaultMatchCategory"
+  |       |   "StandardType" = 0
+  |       |   "IOProbeScore" = 1151
+  |       |   "IOGeneralInterest" = "IOCommand is not serializable"
+  |       |   "HIDDKStart" = Yes
+  |       | }
+  |       | 
+  |       +-o IOHIDEventServiceUserClient  <class IOHIDEventServiceUserClient, id 0x10005d593, !registered, !matched, active, busy 0, retain 6>
+  |           {
+  |             "IOUserClientDefaultLockingSetProperties" = Yes
+  |             "IOUserClientDefaultLocking" = Yes
+  |             "IOUserClientCreator" = "pid 190, WindowServer"
+  |             "IOUserClientDefaultLockingSingleThreadExternalMethod" = No
+  |             "IOUserClientEntitlements" = No
+  |             "DebugState" = {"EventQueue"={"NoFullMsg"=0,"tail"=0,"NotificationForce"=0,"NotificationCount"=0,"head"=0}}
+  |           }
+  |           
+  +-o IOUSBHostInterface@3  <class IOUSBHostInterface, id 0x10005d57b, registered, matched, active, busy 0 (140 ms), retain 11>
+  | | {
+  | |   "USBSpeed" = 1
+  | |   "iInterface" = 0
+  | |   "bInterfaceProtocol" = 0
+  | |   "bAlternateSetting" = 0
+  | |   "idProduct" = 4362
+  | |   "bcdDevice" = 9808
+  | |   "USB Product Name" = "USB-C to 3.5mm Headphone Jack Adapter"
+  | |   "locationID" = 17825792
+  | |   "bInterfaceClass" = 3
+  | |   "bInterfaceSubClass" = 0
+  | |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  | |   "UsbExclusiveOwner" = "AppleUserUSBHostHIDDevice"
+  | |   "USBPortType" = 5
+  | |   "bConfigurationValue" = 3
+  | |   "bInterfaceNumber" = 3
+  | |   "USB Vendor Name" = "Apple, Inc."
+  | |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  | |   "idVendor" = 1452
+  | |   "IODEXTMatchCount" = 1
+  | |   "bNumEndpoints" = 1
+  | |   "USB Serial Number" = "DWH62940CMZ2FN5A7"
+  | | }
+  | | 
+  | +-o AppleUserUSBHostHIDDevice  <class AppleUserHIDDevice, id 0x10005d582, registered, matched, active, busy 0 (6 ms), retain 21>
+  |   | {
+  |   |   "kOSBundleDextUniqueIdentifier" = <b796d15d9354eae826f370c78da5a69a0107352f2c064353231d0efec890df26>
+  |   |   "PrimaryUsagePage" = 65280
+  |   |   "MaxInputReportSize" = 64
+  |   |   "IOUserClientClass" = "IOHIDLibUserClient"
+  |   |   "VersionNumber" = 9808
+  |   |   "VendorID" = 1452
+  |   |   "ReportDescriptor" = <0600ff0901a101850119012901150026ff007508953f9102850219012901150026ff007508953f8102c0>
+  |   |   "DebugState" = {}
+  |   |   "kUSBHIDDeviceIdlePolicy" = 2000
+  |   |   "IOUserServerOneProcess" = Yes
+  |   |   "BootProtocol" = 0
+  |   |   "MaxFeatureReportSize" = 1
+  |   |   "Product" = "USB-C to 3.5mm Headphone Jack Adapter"
+  |   |   "SerialNumber" = "DWH62940CMZ2FN5A7"
+  |   |   "Transport" = "USB"
+  |   |   "Elements" = ({"ReportID"=0,"ElementCookie"=1,"CollectionType"=1,"Type"=513,"VariableSize"=0,"Elements"=({"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=65280,"Max"=255,"IsArray"=No,"Type"=1,"Size"=8,"Min"=0,"Flags"=2,"ReportID"=2,"Usage"=1,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=8,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=255,"ElementCookie"=8},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=65280,"Max"=255,"IsArray"=No,"Type"=129,"Size"=8,"Min"=0,"Flags"=2,"ReportID"=1,"Usage"=1,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=8,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=255,"ElementCookie"=9}),"UsagePage"=65280,"Usage"=1},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=0,"IsArray"=Yes,"Type"=5,"Size"=0,"Min"=0,"Flags"=0,"ReportID"=0,"Usage"=18446744073709551615,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=0,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=0,"ElementCookie"=3},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=1,"IsArray"=Yes,"Type"=5,"Size"=1,"Min"=0,"Flags"=0,"ReportID"=0,"Usage"=0,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=2},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=0,"IsArray"=Yes,"Type"=5,"Size"=0,"Min"=0,"Flags"=0,"ReportID"=1,"Usage"=18446744073709551615,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=0,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=0,"ElementCookie"=5},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=1,"IsArray"=Yes,"Type"=5,"Size"=1,"Min"=0,"Flags"=0,"ReportID"=1,"Usage"=0,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=4},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=0,"IsArray"=Yes,"Type"=5,"Size"=0,"Min"=0,"Flags"=0,"ReportID"=2,"Usage"=18446744073709551615,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=0,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=0,"ElementCookie"=7},{"VariableSize"=0,"UnitExponent"=0,"IsRelative"=No,"UsagePage"=0,"Max"=1,"IsArray"=Yes,"Type"=5,"Size"=1,"Min"=0,"Flags"=0,"ReportID"=2,"Usage"=0,"ReportCount"=1,"Unit"=0,"HasNullState"=No,"ReportSize"=1,"HasPreferredState"=Yes,"IsNonLinear"=No,"ScaledMin"=0,"IsWrapping"=No,"ScaledMax"=1,"ElementCookie"=6})
+  |   |   "IOServiceDEXTEntitlements" = "com.apple.developer.driverkit.family.hid.device"
+  |   |   "IOUserClasses" = ("AppleUserUSBHostHIDDevice","IOUserUSBHostHIDDevice","IOUserHIDDevice","IOHIDDevice","IOService","OSObject")
+  |   |   "Manufacturer" = "Apple, Inc."
+  |   |   "IOUserServerCDHash" = "82a63f03ee616ed49f45f74e65a4a1be0a624775"
+  |   |   "ProductID" = 4362
+  |   |   "RegisterService" = No
+  |   |   "DeviceUsagePairs" = ({"DeviceUsagePage"=65280,"DeviceUsage"=1})
+  |   |   "IOPowerManagement" = {"CapabilityFlags"=2,"MaxPowerState"=3,"CurrentPowerState"=3}
+  |   |   "IOUserServerName" = "com.apple.driverkit.AppleUserHIDDrivers"
+  |   |   "ReportInterval" = 1000
+  |   |   "InputReportElements" = ({"ReportID"=1,"ElementCookie"=10,"Size"=8,"ReportCount"=1,"Type"=1,"VariableSize"=0,"UsagePage"=0,"ReportSize"=8,"Usage"=0},{"ReportID"=2,"ElementCookie"=11,"Size"=512,"ReportCount"=1,"Type"=1,"VariableSize"=0,"UsagePage"=0,"ReportSize"=512,"Usage"=0})
+  |   |   "IOMatchedPersonality" = {"IOClass"="AppleUserHIDDevice","CFBundleIdentifier"="com.apple.AppleUserHIDDrivers","IOProviderClass"="IOUSBHostInterface","IOUserServerCDHash"="82a63f03ee616ed49f45f74e65a4a1be0a624775","IOProbeScore"=1,"bInterfaceSubClass"=0,"IOUserServerName"="com.apple.driverkit.AppleUserHIDDrivers","HIDDefaultBehavior"="","kOSBundleDextUniqueIdentifier"=<b796d15d9354eae826f370c78da5a69a0107352f2c064353231d0efec890df26>,"CFBundleIdentifierKernel"="com.apple.iokit.IOHIDFamily","IOUserServerOneProcess"=Yes,"bInterfaceClass"=3,"IOUserClass"="AppleUserUSBHostHIDDevice"}
+  |   |   "CFBundleIdentifier" = "com.apple.AppleUserHIDDrivers"
+  |   |   "MaxOutputReportSize" = 64
+  |   |   "IOCFPlugInTypes" = {"FA12FA38-6F1A-11D4-BA0C-0005028F18D5"="IOHIDFamily.kext/Contents/PlugIns/IOHIDLib.plugin","40A57A4E-26A0-11D8-9295-000A958A2C78"="IOHIDFamily.kext/Contents/PlugIns/IOHIDLib.plugin","7DDEECA8-A7B4-11DA-8A0E-0014519758EF"="IOHIDFamily.kext/Contents/PlugIns/IOHIDLib.plugin"}
+  |   |   "IOProviderClass" = "IOUSBHostInterface"
+  |   |   "IOUserClass" = "AppleUserUSBHostHIDDevice"
+  |   |   "LocationID" = 17825792
+  |   |   "IOReportLegendPublic" = Yes
+  |   |   "IOClass" = "AppleUserHIDDevice"
+  |   |   "CFBundleIdentifierKernel" = "com.apple.iokit.IOHIDFamily"
+  |   |   "PrimaryUsage" = 1
+  |   |   "HIDDefaultBehavior" = ""
+  |   |   "CountryCode" = 0
+  |   |   "RequestTimeout" = 5000000
+  |   |   "bInterfaceSubClass" = 0
+  |   |   "IOMatchCategory" = "IODefaultMatchCategory"
+  |   |   "IOProbeScore" = 50001
+  |   |   "IOReportLegend" = ({"IOReportGroupName"="IOHIDDevice Input Report Errors","IOReportChannels"=((1,4295098369,"Report 1"),(2,4295098369,"Report 2")),"IOReportChannelInfo"={"IOReportChannelUnit"=0},"IOReportSubGroupName"="Input Report IDs"})
+  |   |   "bInterfaceClass" = 3
+  |   |   "HIDDKStart" = Yes
+  |   | }
+  |   | 
+  |   +-o IOHIDInterface  <class IOHIDInterface, id 0x10005d590, registered, matched, active, busy 0 (3 ms), retain 6>
+  |       {
+  |         "Transport" = "USB"
+  |         "BootProtocol" = 0
+  |         "HIDDefaultBehavior" = ""
+  |         "Manufacturer" = "Apple, Inc."
+  |         "Product" = "USB-C to 3.5mm Headphone Jack Adapter"
+  |         "MaxInputReportSize" = 64
+  |         "DeviceUsagePairs" = ({"DeviceUsagePage"=65280,"DeviceUsage"=1})
+  |         "DebugState" = {"ReleasedBuffers"=0,"ReportAvailableCalls"=0,"ReportAvailableRuns"=0,"CreatedBuffers"=0}
+  |         "MaxOutputReportSize" = 64
+  |         "ReportDescriptor" = <0600ff0901a101850119012901150026ff007508953f9102850219012901150026ff007508953f8102c0>
+  |         "CountryCode" = 0
+  |         "VendorID" = 1452
+  |         "VersionNumber" = 9808
+  |         "IOServiceDEXTEntitlements" = ("com.apple.developer.driverkit.transport.hid")
+  |         "PrimaryUsage" = 1
+  |         "LocationID" = 17825792
+  |         "ProductID" = 4362
+  |         "SerialNumber" = "DWH62940CMZ2FN5A7"
+  |         "ReportInterval" = 1000
+  |         "PrimaryUsagePage" = 65280
+  |         "MaxFeatureReportSize" = 1
+  |       }
+  |       
+  +-o ChatGPT  <class AppleUSBHostDeviceUserClient, id 0x10005d594, !registered, !matched, active, busy 0, retain 7>
+      {
+        "IOUserClientCreator" = "pid 13185, ChatGPT"
+        "IOUserClientDefaultLocking" = Yes
+      }
+      
+

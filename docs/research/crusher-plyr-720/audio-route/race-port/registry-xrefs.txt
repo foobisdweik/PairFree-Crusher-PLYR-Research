@@ -1,0 +1,13 @@
+# target | from | type | function_entry function_name
+
+## target 0423bdac
+0423bdac | 081f3fdc | literal | none none
+0423bdac | 081f4164 | literal | none none
+
+## target 0423bdad (Thumb bit)
+
+## target 0423bd0c
+0423bd0c | 081f3fe0 | literal | none none
+0423bd0c | 081f4168 | literal | none none
+
+## target 0423bd0d (Thumb bit)

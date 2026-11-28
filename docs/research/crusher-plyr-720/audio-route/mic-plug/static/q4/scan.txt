@@ -1,0 +1,32 @@
+== a. 0x110F sites ==
+literal 0x0000110F at 0x081F2424
+MOVW r3,#0x110F at 0x080ECC6E
+MOVW r1,#0x110F at 0x080F8090
+MOVW r0,#0x110F at 0x080F811C
+
+== b. CMP Rn,#0x23 then CMP #0x0A or TBB/TBH within 64 bytes ==
+CMP r1,#0x23 at 0x0806ED16 ; CMP r0,#0x0A at 0x0806ED54
+CMP r3,#0x23 at 0x0814316A ; TBB/TBH at 0x08143176
+pair count: 2
+
+== c. BL calls to known Slave functions ==
+BL at 0x080EDE08 -> 0x080F8038 (extra arg)
+BL at 0x080EDEC2 -> 0x080F8038 (extra arg)
+BL at 0x080EDF8A -> 0x080F8038 (extra arg)
+BL at 0x080EE0DC -> 0x080F8038 (extra arg)
+BL at 0x080F16E4 -> 0x080F8038 (extra arg)
+BL at 0x080F18CE -> 0x080F8038 (extra arg)
+BL at 0x080F3256 -> 0x080F8038 (extra arg)
+BL at 0x080F331C -> 0x080F8038 (extra arg)
+BL at 0x080F3420 -> 0x080F8038 (extra arg)
+BL at 0x080F56EC -> 0x080F8038 (extra arg)
+BL at 0x080F7D7C -> 0x080F8038 (extra arg)
+BL at 0x080F820E -> 0x080F8114 (extra arg)
+BL at 0x0811CFBC -> 0x080F8038 (extra arg)
+BL at 0x0811D04C -> 0x080F8038 (extra arg)
+BL at 0x08139100 -> 0x080F8038 (extra arg)
+BL at 0x0813966A -> 0x080F8038 (extra arg)
+BL at 0x081421FA -> 0x08127984 (Slave gain setter)
+BL at 0x08143130 -> 0x080F8038 (extra arg)
+BL at 0x08146C1E -> 0x080F8038 (extra arg)
+BL at 0x08146E3E -> 0x080F8038 (extra arg)

@@ -1,0 +1,351 @@
+0x080EF3EC  Sidetone_timer
+0x080F1DB0  TRIGGER_A2DP_PROCSESS_TIMER
+0x080F1DE8  ../../../../../middleware/airoha/dspfw/port/chip/ab158x/src/dsp_scenario.c
+0x080F2198  audio_i2s_output_simultaneously, enable:%x
+0x080F2330  HWSRC
+0x080F2336  HWSRC_DEBUG
+0x080F28AC  [g_vp_memptr]g_vp_memptr is NULL!
+0x080F28CE  ../../../../../middleware/airoha/dspfw/port/chip/ab158x/src/dsp_upper_layer/dsp_stream_task.c
+0x080F2A0C  full_adapt_anc
+0x080F2E98  strm_a2dp
+0x080F358A  dynamic_vector
+0x080F36FA  ../../../../../project/ab15xx/apps/dsp0_headset_ref_design/src/syscalls.c
+0x080FD589  .dynamic
+0x08100BBD  .dynamic
+0x08102271  .dynamic
+0x08103925  .dynamic
+0x081056A9  .dynamic
+0x08108EC5  .dynamic
+0x0810BDF1  .dynamic
+0x08115687  DaulMIC_power_Coef_READBACK:0x%x 
+0x081173E9  .dynamic
+0x081181C1  .dynamic
+0x081631B5  .dynamic
+0x0816514D  .dynamic
+0x081685D1  .dynamic
+0x08169A19  .dynamic
+0x0817D53D  .dynamic
+0x0817EF59  .dynamic
+0x08180CDD  .dynamic
+0x08183329  .dynamic
+0x08183590  [Full Adapt ANC]FIR while timeout
+0x081835B2  hal_anc_set_fir_biquad_coef
+0x081835CE  hal_anc_set_fir_biquad_coef_2ch
+0x081835EE  hal_anc_get_fir_biquad_coef
+0x081836C0  [ADAP_PT][53debug] ADAP_PT occupied omix_R, switch back, ANC_OMIX_IIR_FF_AS_OMIX_FF_R %d
+0x08183719  [M:anc] Warning!! type switch while ramping
+0x08183745  ../../../../../../..//middleware/airoha/dspfw/anc_protected/port/chip/ab158x/src/anc_control.c:694 0
+0x081837AA  anc_get_device_by_mic_enum
+0x081837C5  [WND_SMOOTH_RAMP]extend_ramp_mask 0x%x, %d, anc_type 0x%x, ramp_mode %d
+0x081839E2  [ADAP_PT] g_anc_adaptive_pt_switch_omix %d, iir1_current_gain_value(%d) 0x%x, fir1_current_gain_value(%d) 0x%x
+0x08183AB1  ANC_timer
+0x08183B7F  [HWSRC_CLK_SKEW][%d] RCDC:%d %d(ppm), PCDC:%d, ECDC:%d, HWSRC(est.):%d
+0x08183C8F  ../../../..//middleware/airoha/dspalg/clk_skew_protected/src/clk_skew_protect.c:223 0 && "[CLK_SKEW] Get null fs"
+0x08183D1E  [LTCS] Change of drift,THD:0x%x SNK ASI:0x%x, sample_size:%d, fs_src:%d, fs_snk:%d
+0x082F3DFE  [exception]:WDT reset config as PMIC mode
+0x082F3FF5  PUPSRC
+0x082F4050  VPA PG
+0x082F4310  NBW of {%s, %s} cannot be cancelled because it is being written.
+0x082F4526  AUDIO Microphone
+0x082F45EF  Skullcandy, Inc.
+0x082F4713  AT+USB_INIT
+0x082F5383  No-Pull
+0x082F57D0  NO_PULL 
+0x082F5E99  AT+EGPIO=GPIO_SET_PULL
+0x082F642E  AT+EPMUREG=MICBIASON,
+0x082F6444  AT+EPMUREG=MICBIASOFF,
+0x082F65AA  AT+EPMUREG=VPA,
+0x082F6804  AT+SM=PWR,AUDIO_ANC,0
+0x082F6830  AT+SM=PWR,AUDIO_ANC,1
+0x082F6E62  AT+EAUDIO=CHANGE_HWIO_MIC_TYPE_SELECT
+0x082F6E8C  AT+EAUDIO=RECORD
+0x082F6EE0  AT+EAUDIO=MULTIMIC_SEL
+0x082F6F0B  AT+EAUDIO=MULTIMIC_RESET
+0x082F6F87  AT+EAUDIO=AUD_SET_MIC_CHANNEL,
+0x082F6FD9  AT+EAUDIO=AUD_SET_SIDETONE,
+0x082F6FFC  TEMPORARY_SIDETONE_VOLUME
+0x082F701D  SIDETONE_ON_DELAY_TIME
+0x082F7071  AT+EAUDIO=VP_TEST_OFF
+0x082F7087  AT+EAUDIO=VP_TEST_ON
+0x082F7160  AT+EAUDIO=SET_DETACHABLE_MIC
+0x082F717D  AT+EAUDIO=SET_DETACHABLE_ULL_LE
+0x082F7301  AT+EAUDIO=SW_SWAP_R_MIC
+0x082F7319  AT+EAUDIO=SW_SWAP_L_MIC
+0x082F7331  AT+EAUDIO=SW_SWAP_3rd_MIC
+0x082F73DB  AT+EAUDIO=ANC_SET_RAMP_CAP
+0x082F73F6  AT+EAUDIO=ANC_
+0x082F754A  AT+EAUDIO=A2DPRELAY
+0x082F76F9  AT+EAUDIO=HFP_VAD_SET
+0x082F8637  AT Ehanced
+0x082F97F2  establish_air_cis
+0x082F9804  disconnect_air_cis
+0x082F9836  unmute_air_cis
+0x082F98EF  ULLV3
+0x082F98F5  ULLV2
+0x082F990E  AT+BTULL
+0x082F9958  mic_user_ull_ul
+0x082FA292  [A2DP]
+0x082FA352  BTHFP
+0x082FA39B  BTA2DP
+0x082FAF07  [SINK][ATCI] string:%s
+0x082FAFBA  EHFP
+0x082FAFBF  DHFP
+0x082FB01A  GET_SINK_LATENCY
+0x082FB175  MICVUP
+0x082FB17C  MICVDN
+0x082FB183  MICVMAX
+0x082FB18B  MICVMIN
+0x082FB1DC  SET_SINK_LATENCY,
+0x082FB1EE  SET_A2DP_MTU,
+0x082FB275  AT+BTSINKIT
+0x082FB281  bt_sink_srv_cmd_copy_str_to_addr
+0x082FB2A2  bt_sink_srv_cmd_entry
+0x082FB2B8  bt_sink_srv_atci_get_music_state
+0x082FB2D9  sink_music
+0x082FB2E4  sink_srv
+0x082FB412  BT_HFP_SLC_CONNECTING_IND
+0x082FB42C  BT_HFP_SLC_CONNECTED_IND
+0x082FB445  BT_HFP_CONNECT_REQUEST_IND
+0x082FB460  BT_HFP_DISCONNECT_IND
+0x082FB476  BT_HFP_AUDIO_CONNECT_IND
+0x082FB48F  BT_HFP_AUDIO_DISCONNECT_IND
+0x082FB4AB  BT_HFP_BRSF_FEATURES_IND
+0x082FB4C4  BT_HFP_CALL_HOLD_FEATURES_IND
+0x082FB4E2  BT_HFP_CIEV_CALL_SETUP_IND
+0x082FB4FD  BT_HFP_CIEV_CALL_IND
+0x082FB512  BT_HFP_CIEV_CALL_HOLD_IND
+0x082FB52C  BT_HFP_CIEV_SERVICE_IND
+0x082FB544  BT_HFP_CIEV_SIGNAL_IND
+0x082FB55B  BT_HFP_CIEV_ROAMING_IND
+0x082FB573  BT_HFP_CIEV_BATTCHG_IND
+0x082FB58B  BT_HFP_RING_IND
+0x082FB59B  BT_HFP_CALL_WAITING_IND
+0x082FB5B3  BT_HFP_CALLER_ID_IND
+0x082FB5C8  BT_HFP_CURRENT_CALLS_IND
+0x082FB5E1  BT_HFP_VOICE_RECOGNITION_IND
+0x082FB5FE  BT_HFP_VOLUME_SYNC_SPEAKER_GAIN_IND
+0x082FB622  BT_HFP_VOLUME_SYNC_MIC_GAIN_IND
+0x082FB642  BT_HFP_IN_BAND_RING_IND
+0x082FB65A  BT_HFP_ACTION_CMD_CNF
+0x082FB670  BT_HFP_AUDIO_STATUS_CHANGE_IND
+0x082FB68F  BT_HFP_CUSTOM_COMMAND_RESULT_IND
+0x082FB6B0  BT_HFP_BIND_FEATURE_IND
+0x082FB6C8  BT_HFP_HF_INDICATORS_ENABLE_IND
+0x082FB6E8  bt_sink_srv_hf_call_state_change
+0x082FB709  bt_sink_srv_hf_common_callback
+0x082FBA1F  mic_user_hfp_dual_chip
+0x082FC12A  anc_MP
+0x082FC16C  BT_A2DP_CODEC
+0x082FC181  BT_HFP_CODEC
+0x082FC1AF  record
+0x082FC1CD  AudSrc
+0x082FDC02  MIMI: ### MIMI SET PRESET -- PAYLOAD IS NULL
+0x082FDC2F  MIMI: ### MIMI SET PRESET -- ID IS NULL
+0x082FDD32  MIMI: ### MIMI GET USER_ID -- USER_ID IS NULL
+0x082FDD60  MIMI: ### MIMI SET USER_ID -- USER_ID IS NULL
+0x082FE5B7  HFPONLY
+0x082FE5BF  A2DPSTANDBY
+0x082FE5D7  line_in
+0x082FE5DF  usb_in
+0x082FE630  AIRCIS_INACTIVE
+0x082FE640  AT+LEULL
+0x082FE685  Sink Status: 
+0x082FE823  HFP 
+0x082FE828  A2DP 
+0x082FE9AA  Airoha Headset Gaming ULL2
+0x082FE9DF  Airoha Wireless Mic TX
+0x082FEA37  Airoha Headset MIC_192K_1CH
+0x082FEC5A  AT+LINE_IN_DET
+0x082FEC69  AT+LINE_IN_VOL
+0x082FF245  LINE_IN - ON
+0x082FF252  LINE_IN - OFF
+0x082FF2A8  GET_LINE_IN
+0x082FF302  AT+MIC_DET
+0x082FF336  line_out
+0x082FF33F  usb_out
+0x08306D9B  SkullCandy
+0x08309AB9  CANCEL
+0x08309ADD  AT+BLECANCELCONN
+0x08309B40  AT+HFPCODEC
+0x08309B7F  Skullcandy, Inc.
+0x08309C9B  [../../../../kernel/service_protected/syslog/src/syslog_version_2_variant.c
+0x08309F3D  syslog_filter_buf != NULL
+0x0830C236  ../../../../kernel/service_protected/swla/src/swla.c
+0x0830C2AC  [[ULL]]
+0x0830C2B4  bt_ull_le_air_cis_connection_malloc
+0x0830C2D8  bt_ull_le_air_cis_connection_free
+0x0830C2FA  bt_ull_le_set_air_cig_parameters
+0x0830C31B  bt_ull_le_create_air_cis
+0x0830C334  bt_ull_le_set_air_cig_params_table
+0x0830C73E  [ATT] channel is null!
+0x0830C9BD  bt_gatt_over_bredr_connect_with_dynamic_channel
+0x0830CCB7  bt_gap_cancel_pending_operation
+0x0830CDC4  bt_gap_cancel_auth
+0x0830D497  bt_timer_cancel
+0x0830D7DC  [I][HFP]
+0x0830D7EC  [HFP] parse at command, value: (%d, %c)
+0x0830D814  ../../../../../../middleware/airoha/hummingbird_profiles/src/hfp/src/bt_hfp_at_parser.c
+0x0830D86C  [HFP] parse at string, %s
+0x0830D8F7  bt_hfp_gen_at_cmd
+0x0830DDB8  bt_hfp_util_alloc_channel
+0x0830DDD2  bt_hfp_util_free_channel
+0x0830DDEB  bt_hfp_alloc_connection
+0x0830DE03  bt_hfp_free_connection
+0x0830DF14  [hfp_lib_vern]2024/07/17 11:06:59 +0800
+0x0830DF3C  [hfp_lib_vern]commit 3b204a0a867ac04bba1fac2a82174acd8b81528a
+0x0830E0C6  bt_a2dp_allocate_memory
+0x0830E0DE  bt_a2dp_remove_a2dp_node
+0x0830E146  Advanced Audio
+0x0830E1F4  [a2dp_lib_vern]2024/07/17 13:03:44 +0800
+0x0830E21D  [a2dp_lib_vern]commit 3b204a0a867ac04bba1fac2a82174acd8b81528a
+0x0830E8F6  src/HW_ll_lc.c
+0x0830E918  src/bt_os_manager/bt_os_manager.c
+0x0830E9A3  src/bt_os_manager/bt_memory.c
+0x0830E9DC  src/bt_os_manager/bt_pka_memory.c
+0x0830E9FE  src/DM2L/DM2L_Command/DM2L_LM_Command.c
+0x0830EA26  src/DM2L/DM2L_Command/DM2L_LL_Command.c
+0x0830EEA0  src/DM2L/DM2L_Event/DM2L_LeMsgEvent.c
+0x0830EEC6  src/DM2L/DM2L_Event/DM2L_LmMsgEvent.c
+0x0830EEEC  ./src/LC/LC_LtAddrCtl.h
+0x0830EF35  src/DM2L/DM2L_Event/DM2L_LM_CmdComplEvent.c
+0x0830EF61  src/DM2L/DM2L_Event/DM2L_LmpEvent.c
+0x0830EF85  src/DM2L/DM2L_Event/DM2L_BbAckEvent.c
+0x0830EFAB  src/DM2L/DM2L_Event/DM2L_LL_CmdComplEvent.c
+0x0830EFD7  src/DM2L/DM2L_Event/DM2L_LlcpEvent.c
+0x0830F0B5  src/DM2L/DM2L_Event/DM2L_GeneralEvt.c
+0x0830F0DB  src/DM2L/HCI_CMD_EVT/DM2L_HciLinkCtrlCmd.c
+0x0830F106  src/DM2L/HCI_CMD_EVT/DM2L_HciCtrlBbCmd.c
+0x0830F12F  src/DM2L/HCI_CMD_EVT/DM2L_HciStatusParaCmd.c
+0x0830F170  src/DM2L/HCI_CMD_EVT/DM2L_HciLeCtrlCmd.c
+0x0830F199  src/DM2L/HCI_CMD_EVT/DM2L_HciCommand.c
+0x0830F202  src/DM2L/HCI_CMD_EVT/DM2L_HciEvent.c
+0x0830F898  src/DM2L/HCI_VCMD_VEVT/DM2L_HciAwsVCmd.c
+0x0830F8C1  src/DM2L/HCI_VCMD_VEVT/DM2L_HciAudioVCmd.c
+0x0830F8EC  src/DM2L/HCI_VCMD_VEVT/DM2L_HciRFTestControlVCmd.c
+0x0830F91F  src/DM2L/LL/LL.c
+0x0830F94A  4src/DM2L/LL/LL_Advertising.c
+0x0830F968  src/DM2L/LL/LL_InfoExchange.c
+0x0830F986  src/DM2L/LL/LL_Initiating.c
+0x0830F9A2  src/DM2L/LL/LL_Scanning.c
+0x0830F9C5  src/DM2L/LL/LL_Encryption.c
+0x0830F9E1  src/DM2L/LL/LL_CollisionHandle.c
+0x0830FC24  src/DM2L/LL/LL_ConnParaUpdate.c
+0x0830FC44  src/DM2L/LL/LL_ChannelUpdate.c
+0x0830FC63  src/DM2L/LL/LL_Detach.c
+0x0830FC9B  src/DM2L/LL/LL_Phy_Upd.c
+0x0830FCB8  src/DM2L/LL/LL_DataLenUpdate.c
+0x0830FCD7  src/DM2L/LL/LL_CIS.c
+0x0830FCEC  src/DM2L/LL/LL_CIS.h
+0x0830FD01  src/DM2L/LL/LL_BIS.c
+0x0830FD16  src/DM2L/LL/LL_PerAdvSyncTransfer.c
+0x0830FD3A  src/DM2L/LL/LL_ChannelClassification.c
+0x0830FD61  src/DM2L/LL/LL_PowerCtrl.c
+0x0830FD86  src/DM2L/LL/LL_ISO.c
+0x0830FD9B  src/DM2L/LL/LL_AirCIS.c
+0x0830FDC5  src/DM2L/LM/LM.c
+0x0830FDD6  src/DM2L/LM/LM_InfoExchange.c
+0x0830FDF4  src/DM2L/LM/LM_AclConnEstablishment.c
+0x0830FE1A  src/DM2L/LM/LM_TestMode.c
+0x0830FE34  src/DM2L/LM/LM_PktInfo.c
+0x0830FE4D  src/DM2L/LM/LM_OperationMode.c
+0x0830FE6C  src/DM2L/LM/LM_AcluCtl.c
+0x0830FE85  src/DM2L/LM/LM_Sco.c
+0x0830FEA5  src/DM2L/LM/LM_Inquiry.c
+0x0830FEBE  src/DM2L/LM/LM_Security.c
+0x083103F5  src/DM2L/LM/LM_Disconnection.c
+0x08310414  src/DM2L/LM/LM_RoleSwitch.c
+0x08310430  src/DM2L/LM/LM_AFH.c
+0x08310445  src/DM2L/LM/LM_SupTO.c
+0x0831045C  src/DM2L/LM/LM_PowerControl.c
+0x0831047A  src/DM2L/LM/LM_CollisionHandle.c
+0x08310524  src/DM2L/LM/LM_AwsMce.c
+0x0831053C  src/DM2L/DM2L.c
+0x08310554  src/DM2L/DM2L_LinkSchCtl.c
+0x0831056F  src/DM2L/DM2L_Ipc.c
+0x08310583  src/DM2L/DM2L_ConnHdl.c
+0x0831059B  src/DM2L/DM2L_HciAclData.c
+0x083105B6  src/DM2L/DM2L_AdvReport.c
+0x083105D0  src/DM2L/DM2L_MsgCheck.c
+0x083105E9  src/DM2L/DM2L_ProcedTransProc_Ctl.c
+0x08310611  src/DM2L/DM2L_TransactionProcess.c
+0x08310BEC  src/DM2L/DM2L_OLinkManager.c
+0x08310C28  src/DM2L/DM2L_Aws.c
+0x08310C3C  [SCO] Ignore DM2L recv IF_SCO_REMOVE due to eSCO already remove
+0x08310C7C  src/DM2L/DM2L_GeneralChannelSelection.c
+0x08310CE7  !#src/LC/bb/Bb_lt.c
+0x08310CFB  src/LC/bb/Bb_tsvr.c
+0x08310D0F  src/LC/link/Physical_Link.c
+0x08310D2B  src/LC/link/LC_MediaGroupPredictPolicy.c
+0x08310D54  src/LC/sched/LC_LinkPriority.c
+0x08310D73  src/LC/sched/LC_LinkSched.c
+0x08310D8F  $$[A2DP] default_bt_a2dp_sink_vendor_frame_size_parser, left empty
+0x08310DD2  src/LC/tsvr/arqn/LC_ArqCtl.c
+0x08310DEF  $$[A2DP] default_bt_a2dp_sink_vendor_audio_payload_parser, left empty
+0x08310E35  src/LC/tsvr/frame/LC_PageScan.c
+0x08310E55  src/LC/tsvr/frame/LC_Connection.c
+0x08310E77  src/LC/tsvr/frame/LC_NewConnection.c
+0x08310E9C  src/LC/tsvr/frame/LC_Esco.c
+0x08310EB8  src/LC/tsvr/frame/LC_Sco.c
+0x08310ED3  src/LC/tsvr/frame/LC_LE_Advertising.c
+0x08310EF9  src/LC/tsvr/frame/LC_LE_Scanning.c
+0x08310F1C  src/LC/tsvr/frame/LC_LE_PeriodicSync.c
+0x08310F43  src/LC/tsvr/frame/LC_LE_Initiating.c
+0x08310F68  src/LC/tsvr/frame/LC_LE_Connection.c
+0x08310F8D  src/LC/tsvr/frame/LC_LE_ISO.c
+0x08310FC2  ~~~}}}|||{{{{zzzysrc/LC/tsvr/frame/LC_AwsConnection.c
+0x08311018  src/LC/tsvr/frame/LC_AwsEsco.c
+0x08311037  src/LC/tsvr/frame/LC_RHO.c
+0x08311070  src/LC/tsvr/frame/LC_AwsSco.c
+0x0831108E  src/LC/tsvr/frame/LC_LE_ISO_AirCis.c
+0x083110B3  src/LC/tsvr/LC_DirectTestmode.c
+0x083110D3  src/LC/LC.c
+0x083110DF  src/LC/LC_BtClock.c
+0x083110F3  src/LC/LC_RxBuf.c
+0x08311105  src/LC/LC_Ipc.c
+0x08311115  src/LC/LC_CmdProc.c
+0x083113E4  src/LC/LC_LinkCtrl.c
+0x083113F9  src/LC/LC_ReqCmd.c
+0x0831140C  src/LC/LC_LE_ReqCmd.c
+0x08311422  src/LC/LC_LE_AdvChInit.h
+0x0831143B  src/LC/LC_LE_ExtAdvHeader.c
+0x08311457  src/LC/LC_LE_ISO_Utility.c
+0x08311472  src/LC/LC_EventGen.c
+0x08311487  src/LC/LC_TxBufCtl.c
+0x08311513  src/LC/LC_Labtest_ReqCmd.c
+0x0831152E  src/LC/LC_AudioCtl.c
+0x08311543  src/LC/LC_LE_LinkCtrl.c
+0x0831155B  src/LC/LC_LE_Privacy.c
+0x08311572  src/LC/LC_AwsIfGen.c
+0x08311587  src/LC/LC_PPEC.c
+0x08311598  [pikachu_lib_vern][Build/ab158x/ULL_G2_AWS_LEAUDIO_EMP]2024/07/31 12:21:09
+0x083145FB  ../../../../../../middleware/airoha/audio/anc_control_protected/common/src/anc_control.c
+0x08314654  [ANC_API]Not allow control sequence.
+0x083147A3  SIDETONE_ON
+0x083147AF  SIDETONE_OFF
+0x083147BC  SIDETONE_GAIN,
+0x08314858  [ANC][ATCI]SET_WND_RAMP_TIME input parameter error, sscanf_ret %d
+0x083148ED  [ANC_SDM]ANC_CASCADE_SDM_TEST, input_sel %ld, output_sel %ld
+0x0831492A  audio_common_ANC_handler RESUME.(%d)(%d)(0x%x)(0x%x)
+0x0831495F  audio_common_ANC_handler SUSPEND.
+0x08314981  SidetoneTimer
+0x08315300  audio_anc_control_set_ramp_capability_into_flash
+0x08315331  audio_anc_control_get_ramp_capability_from_flash
+0x08315382  !AB1562ab1565Ab1568WidebandANC!.USB Data
+0x083153AF  ../../../../middleware/airoha/ms_gip_protected/src/core/gip_core.c
+0x08315875  ../../../../middleware/airoha/ms_gip_protected/src/core/gip_core_data_handler.c
+0x08315950  ../../../../middleware/airoha/ms_gip_protected/src/core/gip_peripheral_device_handler.c
+0x083159D2  (0 && "[GIP] callback is NULL")
+0x08315BEA  ../../../../middleware/airoha/ms_gip_protected/src/message/gip_set_device_state.c
+0x08315C78  ../../../../middleware/airoha/ms_gip_protected/src/message/gip_secure.c
+0x08315FA9  ../../../../middleware/airoha/ms_gip_protected/src/message/gip_customer_message.c
+0x08316015  ../../../../middleware/airoha/ms_gip_protected/src/secure/pscc_app.c
+0x083161C0  ../../../../middleware/airoha/ms_gip_protected/src/secure/pscc_transaction.c
+0x08316475  ../../../../middleware/airoha/ms_gip_protected/src/secure/pscc_core.c
+0x083164D1  (0 && "[GIP] audio control callback is NULL")
+0x083164FF  ../../../../middleware/airoha/ms_gip_protected/src/audio/gip_audio.c
+0x0831E818  AirohaWFBANC
+0x0834832C  019_SIDETONE_MODE.mp3
+0x08348914  vpConfig.bin
+0x0836E1D3  Recorded on 11/4/2024 in Edison.TENC
+0x083722E7  Recorded on 11/4/2024 in Edison.TENC
+0x0838A353  (null)

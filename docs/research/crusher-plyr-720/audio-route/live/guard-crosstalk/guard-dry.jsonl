@@ -1,0 +1,4 @@
+{"dry_run":true,"interval":3,"kind":"start","time":"2026-11-14T03:21:18-08:00"}
+{"kind":"connected","time":"2026-11-14T03:21:19-08:00"}
+{"aux_jack":1,"dongle_link":0,"kind":"state","line_in_gain":0,"ratio":10,"time":"2026-11-14T03:21:20-08:00"}
+{"kind":"end","time":"2026-11-14T03:21:50-08:00"}

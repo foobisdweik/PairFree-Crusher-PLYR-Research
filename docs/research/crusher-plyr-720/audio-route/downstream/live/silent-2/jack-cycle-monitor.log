@@ -1,0 +1,1116 @@
+{"kind":"connected","time":1794461216.001822}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461216.5834532}
+{"kind":"monitor_ready","time":1794461216.5836182}
+{"error":"none","hex":"055c0300033101","kind":"notification","time":1794461216.5863218}
+{"error":"none","kind":"write_ack","time":1794461216.635869}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461216.6376948}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461216.6924491}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461219.588644}
+{"error":"none","kind":"write_ack","time":1794461219.627074}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461219.629509}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461219.658711}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461222.5886102}
+{"error":"none","kind":"write_ack","time":1794461222.631165}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461222.633287}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461222.6626849}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461225.5885429}
+{"error":"none","kind":"write_ack","time":1794461225.6293321}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461225.6306381}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461225.6603861}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461228.588552}
+{"error":"none","kind":"write_ack","time":1794461228.6546922}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461228.6556869}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461228.686017}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461231.5885701}
+{"error":"none","kind":"write_ack","time":1794461231.733438}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461231.739011}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461231.768436}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461234.590317}
+{"error":"none","kind":"write_ack","time":1794461234.627193}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461234.629626}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461234.7092509}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461237.588567}
+{"error":"none","kind":"write_ack","time":1794461237.6232471}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461237.62567}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461237.6548529}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461240.5887179}
+{"error":"none","kind":"write_ack","time":1794461240.638423}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461240.6410179}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461240.7564659}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461243.588593}
+{"error":"none","kind":"write_ack","time":1794461243.655463}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461243.6569541}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461243.6883399}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461246.588582}
+{"error":"none","kind":"write_ack","time":1794461246.679812}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461246.6820269}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461246.71505}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461249.588583}
+{"error":"none","kind":"write_ack","time":1794461249.629622}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461249.631928}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461249.663604}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461252.5885201}
+{"error":"none","kind":"write_ack","time":1794461252.6204}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461252.6207361}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461252.6514521}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461255.5880818}
+{"error":"none","kind":"write_ack","time":1794461255.7801561}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461255.784091}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461255.8109851}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461258.5879822}
+{"error":"none","kind":"write_ack","time":1794461258.627115}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461258.627321}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461258.6571751}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461261.5889101}
+{"error":"none","kind":"write_ack","time":1794461261.6399031}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461261.641917}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461261.671025}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461264.588038}
+{"error":"none","kind":"write_ack","time":1794461264.6210032}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461264.621207}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461264.6522031}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461267.58795}
+{"error":"none","kind":"write_ack","time":1794461267.6404219}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461267.6431642}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461267.6432791}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461270.5879641}
+{"error":"none","kind":"write_ack","time":1794461270.6209059}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461270.621628}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461270.756669}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461273.5879469}
+{"error":"none","kind":"write_ack","time":1794461273.6281981}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461273.6316619}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461273.659611}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461276.588028}
+{"error":"none","kind":"write_ack","time":1794461276.6682401}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461276.668551}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461276.6960449}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461279.588002}
+{"error":"none","kind":"write_ack","time":1794461279.6846709}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461279.686985}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461279.6871769}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461282.587991}
+{"error":"none","kind":"write_ack","time":1794461282.67663}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461282.677176}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461282.6773338}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461285.587893}
+{"error":"none","kind":"write_ack","time":1794461285.6834989}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461285.6863}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461285.6863909}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461288.5879679}
+{"error":"none","kind":"write_ack","time":1794461288.6545038}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461288.6594141}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461288.693254}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461291.587929}
+{"error":"none","kind":"write_ack","time":1794461291.6436059}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461291.6677179}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461291.6680479}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461294.5879021}
+{"error":"none","kind":"write_ack","time":1794461294.6188068}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461294.6189229}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461294.651726}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461297.58797}
+{"error":"none","kind":"write_ack","time":1794461297.632364}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461297.633203}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461297.662293}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461300.587889}
+{"error":"none","kind":"write_ack","time":1794461300.7280641}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461300.7561212}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461300.7580571}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461303.587868}
+{"error":"none","kind":"write_ack","time":1794461303.6381259}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461303.661608}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461303.6618891}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461306.5880442}
+{"error":"none","kind":"write_ack","time":1794461306.7836981}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461306.80055}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461306.8006768}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461309.587867}
+{"error":"none","kind":"write_ack","time":1794461309.685586}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461309.6879449}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461309.724016}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461312.5914679}
+{"error":"none","kind":"write_ack","time":1794461312.6257792}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461312.626019}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461312.6588879}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461315.5879281}
+{"error":"none","kind":"write_ack","time":1794461315.641453}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461315.641722}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461315.6769261}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461318.587841}
+{"error":"none","kind":"write_ack","time":1794461318.6295791}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461318.62975}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461318.659899}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461321.5879331}
+{"error":"none","kind":"write_ack","time":1794461321.635735}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461321.638474}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461321.643153}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461324.5880718}
+{"error":"none","kind":"write_ack","time":1794461324.682235}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461324.6831079}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461324.7119498}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461327.5879359}
+{"error":"none","kind":"write_ack","time":1794461327.6244049}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461327.627003}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461327.6571231}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461330.587831}
+{"error":"none","kind":"write_ack","time":1794461330.7311978}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461330.7334321}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461330.7335041}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461333.587858}
+{"error":"none","kind":"write_ack","time":1794461333.618113}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461333.618238}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461333.6672101}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461336.589278}
+{"error":"none","kind":"write_ack","time":1794461336.6259589}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461336.628207}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461336.6617689}
+{"hex":"055a1000010d0002055a08008016000084762404","kind":"request","time":1794461339.587893}
+{"error":"none","kind":"write_ack","time":1794461339.627861}
+{"error":"none","hex":"055b0300010d00","kind":"notification","time":1794461339.629952}
+{"error":"none","hex":"055d1500010d0002055b0d0080160000008476240400010000","kind":"notification","time":1794461339.65921}
+{
+  "events" : [
+    {
+      "kind" : "connected",
+      "time" : 1794461216.001822
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461216.5834532
+    },
+    {
+      "kind" : "monitor_ready",
+      "time" : 1794461216.5836182
+    },
+    {
+      "error" : "none",
+      "hex" : "055c0300033101",
+      "kind" : "notification",
+      "time" : 1794461216.5863218
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461216.635869
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461216.6376948
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461216.6924491
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461219.588644
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461219.627074
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461219.629509
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461219.658711
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461222.5886102
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461222.631165
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461222.633287
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461222.6626849
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461225.5885429
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461225.6293321
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461225.6306381
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461225.6603861
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461228.588552
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461228.6546922
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461228.6556869
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461228.686017
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461231.5885701
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461231.733438
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461231.739011
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461231.768436
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461234.590317
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461234.627193
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461234.629626
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461234.7092509
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461237.588567
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461237.6232471
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461237.62567
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461237.6548529
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461240.5887179
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461240.638423
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461240.6410179
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461240.7564659
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461243.588593
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461243.655463
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461243.6569541
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461243.6883399
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461246.588582
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461246.679812
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461246.6820269
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461246.71505
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461249.588583
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461249.629622
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461249.631928
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461249.663604
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461252.5885201
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461252.6204
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461252.6207361
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461252.6514521
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461255.5880818
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461255.7801561
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461255.784091
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461255.8109851
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461258.5879822
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461258.627115
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461258.627321
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461258.6571751
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461261.5889101
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461261.6399031
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461261.641917
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461261.671025
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461264.588038
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461264.6210032
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461264.621207
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461264.6522031
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461267.58795
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461267.6404219
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461267.6431642
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461267.6432791
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461270.5879641
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461270.6209059
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461270.621628
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461270.756669
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461273.5879469
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461273.6281981
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461273.6316619
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461273.659611
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461276.588028
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461276.6682401
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461276.668551
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461276.6960449
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461279.588002
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461279.6846709
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461279.686985
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461279.6871769
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461282.587991
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461282.67663
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461282.677176
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461282.6773338
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461285.587893
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461285.6834989
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461285.6863
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461285.6863909
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461288.5879679
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461288.6545038
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461288.6594141
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461288.693254
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461291.587929
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461291.6436059
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461291.6677179
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461291.6680479
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461294.5879021
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461294.6188068
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461294.6189229
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461294.651726
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461297.58797
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461297.632364
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461297.633203
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461297.662293
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461300.587889
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461300.7280641
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461300.7561212
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461300.7580571
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461303.587868
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461303.6381259
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461303.661608
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461303.6618891
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461306.5880442
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461306.7836981
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461306.80055
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461306.8006768
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461309.587867
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461309.685586
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461309.6879449
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461309.724016
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461312.5914679
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461312.6257792
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461312.626019
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461312.6588879
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461315.5879281
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461315.641453
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461315.641722
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461315.6769261
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461318.587841
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461318.6295791
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461318.62975
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461318.659899
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461321.5879331
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461321.635735
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461321.638474
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461321.643153
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461324.5880718
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461324.682235
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461324.6831079
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461324.7119498
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461327.5879359
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461327.6244049
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461327.627003
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461327.6571231
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461330.587831
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461330.7311978
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461330.7334321
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461330.7335041
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461333.587858
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461333.618113
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461333.618238
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461333.6672101
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461336.589278
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461336.6259589
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461336.628207
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461336.6617689
+    },
+    {
+      "hex" : "055a1000010d0002055a08008016000084762404",
+      "kind" : "request",
+      "time" : 1794461339.587893
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461339.627861
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461339.629952
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d0080160000008476240400010000",
+      "kind" : "notification",
+      "time" : 1794461339.65921
+    }
+  ],
+  "query" : "RELAY_RACE 0x0200 READ_ADDRESS four bytes at 0x04247684",
+  "scope" : "Repeated read-only queries to one known Master RAM block. No memory writes, settings, or firmware commands.",
+  "status" : "monitor completed"
+}

@@ -1,0 +1,295 @@
+# Master v1.0.0.35 Crusher level path (llvm-objdump Thumb listing via scripts/thumb_dis.py)
+
+## 0x0824A308 Crusher gate setter
+0824a308: ldr	r2, [pc, #0x8]          @ 0x824a314 = 0x420f4a0
+0824a30a: strb	r0, [r2]
+0824a30c: cbnz	r0, 0x824a312
+0824a30e: b.w	0x824ccb8
+0824a312: bx	lr
+0824a314: <unknown>
+
+## 0x0824A658 case 2CD2 (caller 0x0824B56E)
+0824a658: push	{r4, r5, lr}
+0824a65a: ldrh	r3, [r0]
+0824a65c: mov	r5, r1
+0824a65e: sub	sp, #0x24
+0824a660: cmp	r3, #0x0
+0824a662: beq.w	0x824a79e
+0824a666: sub.w	r2, r3, #0x2cc0
+0824a66a: subs	r2, #0x12
+0824a66c: cmp	r2, #0x7
+0824a66e: bhi.w	0x824a798
+0824a672: tbb	[pc, r2]
+0824a676: asrs	r4, r0, #0xc
+0824a678: add	r3, r4
+0824a67a: ldrsh	r3, [r2, r1]
+0824a67c: strh	r0, [r5, #0x12]
+0824a67e: ldrb	r3, [r0, #0x2]
+0824a680: subs	r3, #0x0
+0824a682: it	ne
+0824a684: movne	r3, #0x1
+0824a686: mov	r0, r3
+0824a688: str	r3, [sp, #0x14]
+0824a68a: bl	0x824a308
+0824a68e: movs	r2, #0x1
+0824a690: ldr	r3, [sp, #0x14]
+0824a692: ldr	r1, [pc, #0x110]        @ 0x824a7a4 = 0x60e0f1f
+0824a694: ldr	r0, [pc, #0x110]        @ 0x824a7a8 = 0x83171ec
+0824a696: bl	0x82ee038
+0824a69a: b	0x824a6b8
+
+## dispatcher 0x0824A870 group 1 event 0x89 case
+0824ae66: ldrb	r3, [r4, #0x4]
+0824ae68: movs	r2, #0x2
+0824ae6a: str	r3, [sp]
+0824ae6c: ldr	r3, [r4]
+0824ae6e: ldr	r1, [pc, #0x1f8]        @ 0x824b06a = 0xf4a0060e
+0824ae70: ldr	r0, [pc, #0x1dc]        @ 0x824b04e = 0x71ec060e
+0824ae72: bl	0x82ee038
+0824ae76: ldr	r3, [pc, #0x1f4]        @ 0x824b06e = 0xf49c0420
+0824ae78: ldrb	r3, [r3]
+0824ae7a: cmp	r3, #0x0
+0824ae7c: beq	0x824adce
+0824ae7e: ldr	r0, [r4]
+0824ae80: uxtb	r0, r0
+0824ae82: bl	0x824ccb8
+0824ae86: ldrb	r3, [r4, #0x4]
+0824ae88: cmp	r3, #0x0
+0824ae8a: beq	0x824adce
+0824ae8c: ldr	r0, [r4]
+0824ae8e: movs	r4, #0x0
+0824ae90: uxtb	r0, r0
+0824ae92: bl	0x824019e
+0824ae96: b	0x824a8b2
+
+## group 1 word jump table 0x0824AB4C (index = event - 0x4C)
+0x84 -> 0x824ae53
+0x89 -> 0x824ae67
+
+## 0x0824CC38 ramp test, 0x0824CC5C level setter, 0x0824CCB8 thunk, 0x0824CCBC getter
+0824cc38: ldr	r3, [pc, #0x18]         @ 0x824cc54 = 0x420f4b0
+0824cc3a: ldr	r2, [pc, #0x1c]         @ 0x824cc58 = 0x420f4b1
+0824cc3c: ldrb	r3, [r3]
+0824cc3e: ldrb	r0, [r2]
+0824cc40: cmp	r3, r0
+0824cc42: bhs	0x824cc50
+0824cc44: subs	r0, r0, r3
+0824cc46: cmp	r0, #0x31
+0824cc48: ite	le
+0824cc4a: movle	r0, #0x0
+0824cc4c: movgt	r0, #0x1
+0824cc4e: bx	lr
+0824cc50: movs	r0, #0x0
+0824cc52: bx	lr
+0824cc54: <unknown>
+0824cc58: <unknown>
+0824cc5c: push	{r0, r1, r2, r4, r5, lr}
+0824cc5e: ldr	r5, [pc, #0x44]         @ 0x824cca4 = 0x4247c38
+0824cc60: ldr	r4, [pc, #0x44]         @ 0x824cca8 = 0x420f4b1
+0824cc62: ldr	r3, [r5]
+0824cc64: strb	r0, [r4]
+0824cc66: cbnz	r3, 0x824cc78
+0824cc68: ldr	r2, [pc, #0x40]         @ 0x824ccac = 0x824cbe1
+0824cc6a: movs	r1, #0x64
+0824cc6c: str	r2, [sp]
+0824cc6e: ldr	r0, [pc, #0x40]         @ 0x824ccb0 = 0x82ff426
+0824cc70: mov	r2, r3
+0824cc72: bl	0x82edf08
+0824cc76: str	r0, [r5]
+0824cc78: bl	0x824cc38
+0824cc7c: cbz	r0, 0x824cc98
+0824cc7e: movs	r0, #0x0
+0824cc80: bl	0x824cbe0
+0824cc84: movs	r3, #0x0
+0824cc86: movs	r1, #0xf
+0824cc88: str	r3, [sp]
+0824cc8a: movs	r0, #0x23
+0824cc8c: movs	r3, #0x1
+0824cc8e: ldr	r2, [pc, #0x18]         @ 0x824cca8 = 0x420f4b1
+0824cc90: bl	0x823e550
+0824cc94: add	sp, #0xc
+0824cc96: pop	{r4, r5, pc}
+0824cc98: ldrb	r0, [r4]
+0824cc9a: ldr	r3, [pc, #0x18]         @ 0x824ccb4 = 0x420f4b0
+0824cc9c: strb	r0, [r3]
+0824cc9e: bl	0x824d104
+0824cca2: b	0x824cc84
+0824cca4: ldrb	r0, [r7, #0x10]
+0824cca6: lsls	r4, r4, #0x10
+0824cca8: <unknown>
+0824ccac: ldm	r3!, {r0, r5, r6, r7}
+0824ccae: lsrs	r4, r4, #0x20
+0824ccb0: bic	r8, r6, #0xaf0000
+0824ccb4: <unknown>
+0824ccb8: b.w	0x824cc5c
+0824ccbc: ldr	r3, [pc, #0x4]          @ 0x824ccc4 = 0x420f4b0
+0824ccbe: ldrb	r0, [r3]
+0824ccc0: bx	lr
+0824ccc2: nop
+0824ccc4: <unknown>
+
+## RACE 0x0000-0x0003 handler 0x0824C114, id 3 subs
+0824c2b0: ldrb	r3, [r5, #0x6]
+0824c2b2: cmp	r3, #0x4
+0824c2b4: bhi	0x824c334
+0824c2b6: tbb	[pc, r3]
+0824c2ba: asrs	r3, r0, #0xc
+0824c2bc: ldr	r4, [pc, #0x90]         @ 0x824c350 = 0x4623e74a
+0824c2be: movs	r5, r6
+0824c2c0: mov	r3, r4
+0824c2c2: movs	r2, #0x2
+0824c2c4: movs	r1, #0x3
+0824c2c6: movs	r0, #0x5b
+0824c2c8: bl	0x81f3f28
+0824c2cc: mov	r4, r0
+0824c2ce: cmp	r0, #0x0
+0824c2d0: beq.w	0x824c164
+0824c2d4: movs	r3, #0x0
+0824c2d6: strb	r3, [r0]
+0824c2d8: bl	0x824ccbc
+0824c2dc: strb	r0, [r4, #0x1]
+0824c2de: b	0x824c164
+0824c2e0: mov	r3, r4
+0824c2e2: movs	r2, #0x1
+0824c2e4: movs	r1, #0x3
+0824c2e6: movs	r0, #0x5b
+0824c2e8: bl	0x81f3f28
+0824c2ec: mov	r4, r0
+0824c2ee: cmp	r0, #0x0
+0824c2f0: beq.w	0x824c164
+0824c2f4: ldrb	r0, [r5, #0x7]
+0824c2f6: cmp	r0, #0x64
+0824c2f8: it	hs
+0824c2fa: movhs	r0, #0x64
+0824c2fc: bl	0x824ccb8
+0824c300: b	0x824c1e8
+0824c302: mov	r3, r4
+0824c304: movs	r2, #0x1
+0824c306: movs	r1, #0x3
+0824c308: movs	r0, #0x5b
+0824c30a: bl	0x81f3f28
+0824c30e: mov	r4, r0
+0824c310: cmp	r0, #0x0
+0824c312: beq.w	0x824c164
+0824c316: ldrb	r0, [r5, #0x7]
+0824c318: subs	r0, #0x0
+0824c31a: it	ne
+0824c31c: movne	r0, #0x1
+0824c31e: bl	0x824a308
+0824c322: b	0x824c1e8
+0824c324: mov	r3, r4
+0824c326: movs	r2, #0x1
+0824c328: movs	r1, #0x3
+0824c32a: movs	r0, #0x5b
+0824c32c: bl	0x81f3f28
+0824c330: mov	r4, r0
+0824c332: cbnz	r0, 0x824c338
+0824c334: movs	r4, #0x0
+0824c336: b	0x824c164
+0824c338: adds	r5, #0x7
+0824c33a: movs	r1, #0x14
+0824c33c: mov	r0, r5
+0824c33e: bl	0x824d0cc
+0824c342: cbz	r0, 0x824c372
+0824c344: movs	r2, #0x14
+0824c346: mov	r1, r5
+0824c348: movw	r0, #0xf5fd
+0824c34c: bl	0x81c6324
+0824c350: b	0x824c1e8
+0824c352: mov	r3, r4
+0824c354: movs	r2, #0x15
+0824c356: movs	r1, #0x3
+0824c358: movs	r0, #0x5b
+0824c35a: bl	0x81f3f28
+0824c35e: mov	r4, r0
+0824c360: cmp	r0, #0x0
+0824c362: beq	0x824c334
+0824c364: movs	r1, #0x14
+0824c366: adds	r0, #0x1
+0824c368: bl	0x824d0e8
+0824c36c: cmp	r0, #0x0
+0824c36e: bne.w	0x824c1e8
+
+## id 3 sub tbb at 0x0824C2B6
+[(0, '0x824c2c0'), (1, '0x824c2e0'), (2, '0x824c302'), (3, '0x824c352'), (4, '0x824c324')]
+
+## RACE 2CD1 get, 2CD0 set, 2CD2 gate (handler 0x0824C864)
+0824c89c: ldrb	r0, [r5]
+0824c89e: movs	r3, #0x2
+0824c8a0: str	r4, [sp]
+0824c8a2: movw	r2, #0x2cd1
+0824c8a6: movs	r1, #0x5b
+0824c8a8: lsrs	r0, r0, #0x4
+0824c8aa: bl	0x81f3f5e
+0824c8ae: mov	r4, r0
+0824c8b0: cbz	r0, 0x824c8bc
+0824c8b2: movs	r3, #0x0
+0824c8b4: strb	r3, [r0]
+0824c8b6: bl	0x824ccbc
+0824c8ba: strb	r0, [r4, #0x1]
+0824c8bc: mov	r0, r4
+0824c8be: add	sp, #0x10
+0824c8c0: pop	{r4, r5, r6, pc}
+0824c8c2: movs	r0, #0x5
+0824c8c4: bl	0x82ee408
+0824c8c8: ldrb	r3, [r5, #0x6]
+0824c8ca: movs	r6, #0x0
+0824c8cc: str	r3, [r0]
+0824c8ce: movs	r3, #0x5
+0824c8d0: strb	r6, [r0, #0x4]
+0824c8d2: movs	r2, #0x1
+0824c8d4: strd	r0, r3, [sp]
+0824c8d8: movs	r1, #0x3
+0824c8da: movs	r3, #0x89
+0824c8dc: mov	r0, r6
+0824c8de: strd	r6, r6, [sp, #8]
+0824c8e2: bl	0x823181c
+0824c8e6: movs	r3, #0x1
+0824c8e8: movw	r2, #0x2cd0
+0824c8ec: ldrb	r0, [r5]
+0824c8ee: str	r4, [sp]
+0824c8f0: movs	r1, #0x5b
+0824c8f2: lsrs	r0, r0, #0x4
+0824c8f4: bl	0x81f3f5e
+0824c8f8: mov	r4, r0
+0824c8fa: cmp	r0, #0x0
+0824c8fc: beq	0x824c8bc
+0824c8fe: strb	r6, [r4]
+0824c900: b	0x824c8bc
+0824c902: ldrb	r0, [r5, #0x6]
+0824c904: subs	r0, #0x0
+0824c906: it	ne
+0824c908: movne	r0, #0x1
+0824c90a: bl	0x824a308
+0824c90e: movs	r3, #0x1
+0824c910: movw	r2, #0x2cd2
+0824c914: ldrb	r0, [r5]
+0824c916: str	r4, [sp]
+0824c918: movs	r1, #0x5b
+0824c91a: lsrs	r0, r0, #0x4
+0824c91c: bl	0x81f3f5e
+0824c920: mov	r4, r0
+0824c922: b	0x824c97e
+
+## 2CDx tbh at 0x0824C884
+[('0x2cd0', '0x824c8c2'), ('0x2cd1', '0x824c89c'), ('0x2cd2', '0x824c902'), ('0x2cd3', '0x824c924'), ('0x2cd4', '0x824c986'), ('0x2cd5', '0x824c9cc'), ('0x2cd6', '0x824c9fe'), ('0x2cd7', '0x824ca48'), ('0x2cd8', '0x824ca66'), ('0x2cd9', '0x824ca96')]
+
+## 0x0824019E dial notify as 2CD0
+0824019e: movs	r3, #0x0
+082401a0: push	{r0, r1, r2, lr}
+082401a2: movs	r2, #0x2
+082401a4: strb.w	r0, [sp, #0x5]
+082401a8: add	r1, sp, #0x4
+082401aa: movw	r0, #0x2cd0
+082401ae: strb.w	r3, [sp, #0x4]
+082401b2: bl	0x8240074
+082401b6: add	sp, #0xc
+082401b8: ldr	pc, [sp], #4
+
+## direct callers (scripts/bl_scan.py)
+0x824cc5c calls ['0x824ccb8/b.w'] lits []
+0x824ccb8 calls ['0x824a30e/b.w', '0x824ae82/bl', '0x824c2fc/bl'] lits []
+0x824a308 calls ['0x824a68a/bl', '0x824c31e/bl', '0x824c90a/bl'] lits []
+0x824cbe0 calls ['0x824cc80/bl'] lits ['0x824ccac']
+0x824d104 calls ['0x824cbfc/bl', '0x824cc9e/bl'] lits []
+0x824019e calls ['0x824ae92/bl'] lits []

@@ -1,0 +1,29 @@
+{"kind":"baseline","state":{"default_in":"CRUSHER PLYR 720 XBOX","default_out":"External Headphones","dev[CRUSHER PLYR 720 XBOX].alive":"1","dev[CRUSHER PLYR 720 XBOX].in_ch":"0","dev[CRUSHER PLYR 720 XBOX].in_jack":"99","dev[CRUSHER PLYR 720 XBOX].in_source":"","dev[CRUSHER PLYR 720 XBOX].out_ch":"2","dev[CRUSHER PLYR 720 XBOX].out_jack":"99","dev[CRUSHER PLYR 720 XBOX].out_source":"","dev[CRUSHER PLYR 720 XBOX].running":"0","dev[CRUSHER PLYR 720 XBOX].transport":"blue","dev[External Headphones].alive":"1","dev[External Headphones].in_ch":"0","dev[External Headphones].in_jack":"99","dev[External Headphones].in_source":"","dev[External Headphones].out_ch":"2","dev[External Headphones].out_jack":"99","dev[External Headphones].out_source":"External Headphones","dev[External Headphones].running":"0","dev[External Headphones].transport":"bltn","dev[MacBook Pro Microphone].alive":"1","dev[MacBook Pro Microphone].in_ch":"1","dev[MacBook Pro Microphone].in_jack":"99","dev[MacBook Pro Microphone].in_source":"MacBook Pro Microphone","dev[MacBook Pro Microphone].out_ch":"0","dev[MacBook Pro Microphone].out_jack":"99","dev[MacBook Pro Microphone].out_source":"","dev[MacBook Pro Microphone].running":"0","dev[MacBook Pro Microphone].transport":"bltn","dev[MacBook Pro Speakers].alive":"1","dev[MacBook Pro Speakers].in_ch":"0","dev[MacBook Pro Speakers].in_jack":"99","dev[MacBook Pro Speakers].in_source":"","dev[MacBook Pro Speakers].out_ch":"2","dev[MacBook Pro Speakers].out_jack":"99","dev[MacBook Pro Speakers].out_source":"MacBook Pro Speakers","dev[MacBook Pro Speakers].running":"0","dev[MacBook Pro Speakers].transport":"bltn"},"t":0.14199999999999999}
+{"from":"0","key":"dev[External Headphones].running","kind":"change","t":0.65700000000000003,"to":"1"}
+{"from":"1","key":"dev[External Headphones].running","kind":"change","t":2.1949999999999998,"to":"0"}
+{"from":"External Headphones","key":"default_out","kind":"change","t":30.094000000000001,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"1","key":"dev[External Headphones].alive","kind":"change","t":30.094000000000001,"to":"(none)"}
+{"from":"0","key":"dev[External Headphones].in_ch","kind":"change","t":30.094000000000001,"to":"(none)"}
+{"from":"99","key":"dev[External Headphones].in_jack","kind":"change","t":30.094000000000001,"to":"(none)"}
+{"from":"","key":"dev[External Headphones].in_source","kind":"change","t":30.094000000000001,"to":"(none)"}
+{"from":"2","key":"dev[External Headphones].out_ch","kind":"change","t":30.094000000000001,"to":"(none)"}
+{"from":"99","key":"dev[External Headphones].out_jack","kind":"change","t":30.094000000000001,"to":"(none)"}
+{"from":"External Headphones","key":"dev[External Headphones].out_source","kind":"change","t":30.094000000000001,"to":"(none)"}
+{"from":"0","key":"dev[External Headphones].running","kind":"change","t":30.094000000000001,"to":"(none)"}
+{"from":"bltn","key":"dev[External Headphones].transport","kind":"change","t":30.094000000000001,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":30.869,"to":"1"}
+{"from":"1","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":32.417999999999999,"to":"0"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":41.697000000000003,"to":"1"}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_out","kind":"change","t":84.965999999999994,"to":"External Headphones"}
+{"from":"1","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":85.225999999999999,"to":"0"}
+{"from":"(none)","key":"dev[External Headphones].alive","kind":"change","t":85.225999999999999,"to":"1"}
+{"from":"(none)","key":"dev[External Headphones].in_ch","kind":"change","t":85.225999999999999,"to":"0"}
+{"from":"(none)","key":"dev[External Headphones].in_jack","kind":"change","t":85.225999999999999,"to":"99"}
+{"from":"(none)","key":"dev[External Headphones].in_source","kind":"change","t":85.225999999999999,"to":""}
+{"from":"(none)","key":"dev[External Headphones].out_ch","kind":"change","t":85.225999999999999,"to":"2"}
+{"from":"(none)","key":"dev[External Headphones].out_jack","kind":"change","t":85.225999999999999,"to":"99"}
+{"from":"(none)","key":"dev[External Headphones].out_source","kind":"change","t":85.225999999999999,"to":"External Headphones"}
+{"from":"(none)","key":"dev[External Headphones].running","kind":"change","t":85.225999999999999,"to":"0"}
+{"from":"(none)","key":"dev[External Headphones].transport","kind":"change","t":85.225999999999999,"to":"bltn"}
+{"from":"0","key":"dev[External Headphones].running","kind":"change","t":85.734999999999999,"to":"1"}
+{"from":"1","key":"dev[External Headphones].running","kind":"change","t":87.286000000000001,"to":"0"}

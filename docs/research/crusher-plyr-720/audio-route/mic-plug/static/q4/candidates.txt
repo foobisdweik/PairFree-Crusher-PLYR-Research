@@ -1,0 +1,38 @@
+080ecc34: 0x23 compares=0, 10/0xa compares=0
+080f8038: 0x23 compares=0, 10/0xa compares=0
+080f8114: 0x23 compares=0, 10/0xa compares=0
+0806ecdc: 0x23 compares=0, 10/0xa compares=0
+0806ed1e: 0x23 compares=0, 10/0xa compares=0
+08143144: 0x23 compares=1, 10/0xa compares=1
+CANDIDATE 08143144 (lines relative to block start in containing.c)
+    24:   if (*param_2 != 0x23) {
+    67:   case 10:
+  --- context of case 10:
+      func_0x081430ee(1,0x66,auStack_14,4,0);
+      func_0x081e75f8(_DAT_0814334c,uRam08143354,2,uStack_18,auStack_14[0]);
+      func_0x0814d234();
+      break;
+    default:
+      goto LAB_081432ce;
+    case 10:
+      func_0x081e75f8(_DAT_0814334c,uRam08143358,1,(char)param_2[3]);
+      func_0x0814bbd0((char)param_2[3]);
+      break;
+08141dfc: 0x23 compares=3, 10/0xa compares=2
+CANDIDATE 08141dfc (lines relative to block start in containing.c)
+    59:     if (uVar9 == 0x23) {
+    61:       bVar12 = uVar9 != 0x23;
+    68:       if (uVar9 != 0x23) {
+    98:         func_0x08148644(iVar11,uVar9 != 10,&uStack_20,4);
+   104:       if (uVar9 != 10) {
+  --- context of case 10:
+        func_0x08113194();
+        iVar11 = func_0x08115678();
+        if ((iVar11 != 0xffff) &&
+           ((iVar7 = func_0x08148638(), iVar7 != 0 || (iVar7 = func_0x0814863e(iVar11), iVar7 != 0))))
+        {
+          uStack_20 = uRam0814212c;
+          func_0x08148644(iVar11,uVar9 != 10,&uStack_20,4);
+          return 1;
+        }
+        func_0x081e75f8(uRam08142118,uRam08142130,1,iVar11);
