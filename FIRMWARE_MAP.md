@@ -2,7 +2,7 @@
 
 Master `SG200X v1.0.0.35` (AB1585 dual chip). Runtime address = file offset + `0x0806B000`.
 Slave addresses (marked `Slave`) use file offset + `0x08015000`; Slave RAM is `0x142xxxxx` (STREAM 124).
-Last synced with STREAM.md: 2026-11-25 (line 312).
+Last synced with STREAM.md: 2026-11-28 (line 332).
 
 ## Conventions
 
@@ -521,28 +521,100 @@ Last synced with STREAM.md: 2026-11-25 (line 312).
 - I2C port 0, address `0x11`, descriptor `ram:0420F4B4` [live]
 - reg `0x45` run control: `0x80` run, `0` standby [static]
 - reg `0x2C` gain from `ram:04247C3C` table [static]
+- reg `0x2D` gets the same gain byte right after reg `0x2C`, via `fn:0824D104` [static] (STREAM 313); one per channel [inferred] (STREAM 313)
 - reg `0x27` mode: `0x20` or `0x30`, cache `ram:04247C50` [static]
 - not called by aux events [static]
+- drives the felt (haptic) bass only: at level 0 the 60 Hz test pulses still played through the speakers, with no haptic [live] (STREAM 330)
+- same over aux (mix ratio 10): haptic at level 100, none at level 0, audible bass at both [live] (STREAM 332)
 
 ### ram:0420F4B0 Crusher level (current, target)
 - type: u8 x2. range: 0..100. ramp 20 per `CRUSHER_VOL` tick [static]
 - seen: `41 41`, `64 64` (dial max) [live]
 - seen: `00 00` at dial minimum, `64 64` at dial maximum; steps of 5, current = target at every read, 2026-11-12 [live] (STREAM 225, 227)
+- target written by `fn:0824CC5C`; current follows at once unless target rises 50 or more above current, then `CRUSHER_VOL` ramps it [static] (STREAM 320)
+- so a fall applies at once, and only a single rise of 50 or more ramps [static] (STREAM 320)
+- seen 2026-11-28: 100 -> 0 read 95, 40, 0 and 0 -> 100 read 55, 95, with current = target at every read; no step reached 50, so no ramp [live] (STREAM 324, 325)
+- seen: `5F 5F` (95) with the dial at its physical maximum for 10 s or more [live] (STREAM 326)
 - a dial sweep changed no other word in `0x0420F400+0x100`, `0x04247C00+0x60`, `0x0423F340+0x40` [live] (STREAM 227)
 - preset, mode and gain table are set by Skull-HQ only, not by the dial or the phone apps (user report; agrees with the static map) [inferred] (STREAM 229)
 
-### pin:Slave:dial Crusher dial input
-- read on the Slave; raw sample in `ram:Slave:14235EE4` [live, values] (STREAM 228); ADC channel and reader code [open]
+### fn:0824D104 Crusher gain writer (level)
+- entry `0x0824D104`; level > 100 -> 100 [static] (STREAM 313)
+- level 0..4 -> byte `0x80`; else `ram:04247C3C[min((level - 4) / 5, 19)]` [static] (STREAM 313)
+- writes the byte to `dev:11` reg `0x2C`, then reg `0x2D`, through `0x0824CF2C` [static] (STREAM 313)
+- dial 100 -> table entry 19; dial 0 -> `0x80` [static] (STREAM 313)
+- `0x80` gave no felt haptic over Bluetooth, 2026-11-28 [live] (STREAM 330); mute code or minimum gain [open] (STREAM 330)
+- level 95 -> table entry 18; the dial maximum can leave level 95 [live + static] (STREAM 326)
 
-### ram:Slave:14235EE4 Crusher dial raw sample (u16)
-- seen: 1 at minimum, about 3521 at maximum, jitter 1-2 at rest [live] (STREAM 228); raw ADC [inferred]
+### pin:Slave:dial Crusher dial input
+- read on the Slave; raw sample in `ram:Slave:14235EE4` [live, values] (STREAM 228)
+- ADC channel 6 = wiper, channel 0 = reference; read by `fn:Slave:0814D278` [static] (STREAM 314); wiper/reference roles [inferred] (STREAM 314)
+- pins 12 and 6 set to mode 8 at init `0x0814D394` [static] (STREAM 316); analog mode, and which pin feeds which channel [inferred] (STREAM 316)
+
+### ram:Slave:14235EE4 Crusher dial wiper, filtered (ADC channel 6)
+- seen: 1 at minimum, about 3521 at maximum, jitter 1-2 at rest [live] (STREAM 228)
+- type: u32 written as `v = (3 * v + sample) / 4` of ADC channel 6, so a filtered value, not a raw sample [static] (STREAM 314)
 
 ### ram:Slave:142028C0 Crusher dial position and level
 - byte 0: position 0..100, about raw / 35.6 [live, values] (STREAM 228)
-- byte 1: position in steps of 5 = Crusher level; `0x142028BD` holds the same level [live] (STREAM 228)
+- byte 0 = `100 * ch6 / ch0`, truncated; 0 if ch0 <= 19 or ch6 below about 20; 100 if ch6 > ch0 [static] (STREAM 314)
+- byte 1: position in steps of 5 = Crusher level [live] (STREAM 228)
+- `0x142028BD` differed from byte 1 by 5 at two reads, so it is not a same-moment copy [live] (STREAM 327); last sent level or the Master echo [inferred], writer [open] (STREAM 327)
+- at the dial maximum the position can stay 99, so the level stays 95 (dead band) until the position reads 100 [live + static] (STREAM 326)
+- at the dial maximum the filtered wiper sits 0-4 counts below the reference, so position is mostly 99; level 100 after any single position read of 100, then held by the dead band [live + static] (STREAM 328)
+- byte 1 changes only when position leaves level +/- 4; new level = position rounded to the nearest 5 (remainder 3 or 4 rounds up) [static] (STREAM 315)
 
-### ram:Slave:14235EE8 Slave sample near 3500 (u16)
-- seen: 3504-3525, drifts slowly; meaning [open]; second ADC channel [inferred] (STREAM 228)
+### ram:Slave:14235EE8 Crusher dial reference, filtered (ADC channel 0)
+- seen: 3504-3525, drifts slowly [live] (STREAM 228)
+- type: u32, filtered ADC channel 0 (`v = (3 * v + sample) / 4`); divisor of the dial position [static] (STREAM 314)
+- a reference voltage, probably the top of the dial's resistor [inferred] (STREAM 314)
+
+### fn:Slave:0814D278 dial poll (timer ADC_WHEEL)
+- timer callback; no direct callers; pointer `0x0814D279` at `0x0814D44C` [static] (STREAM 316)
+- timer "ADC_WHEEL": period 50 ticks, auto-reload, created and started by init `0x0814D394` [static] (STREAM 316); 50 ms if the tick is 1 ms [inferred] (STREAM 316)
+- reads ADC channels 0 and 6 with `0x080CE0C0` [static] (STREAM 314); ADC read [inferred] (STREAM 314)
+- writes position byte 0 and level byte 1 of `ram:Slave:142028C0`, then calls `fn:Slave:0814D234` when the level changes [static] (STREAM 315)
+
+### fn:Slave:0814D234 dial level sender
+- sends `{u32 level, u8 notify = 1}` only if level <= 100 [static] (STREAM 317)
+- via `fn:Slave:081430EE(1, 0x89, buf, 5, 0)` [static] (STREAM 317)
+
+### fn:Slave:081430EE Slave module event post (module, event, data, len, p5)
+- builds `{module, event, len, data}`; `0x080F8038` sends it as packet type `0x5C`, id `0x110F`, body `{p5, 1, msg}` [static] (STREAM 317)
+- the Slave twin of `fn:0823E550` [static] (STREAM 317)
+- also used by Slave action `0x3E` with module 2, event `0xFFFF` [static] (STREAM 214)
+
+### ev:grp1/89 Crusher level event
+- dispatcher `fn:0824A870`, group 1 event `0x89`, jump table `0x0824AB4C` -> `0x0824AE66` [static] (STREAM 318)
+- data: `{u32 level, u8 notify}` [static] (STREAM 318)
+- calls `fn:0824CC5C(level)` only if `ram:0420F4A0` != 0 [static] (STREAM 318)
+- notify != 0 -> `0x0824019E(level)` sends `{0, level}` as `2CD0` through `0x08240074` [static] (STREAM 318); an app notify [inferred] (STREAM 318)
+- posters: the Slave dial (notify 1) [inferred from numbers and payload] (STREAM 318); `race:2CD0..2CD9` id `2CD0` (notify 0) [static] (STREAM 319)
+
+### fn:0824CC5C Crusher level setter
+- reached through thunk `0x0824CCB8` from `ev:grp1/89`, `fn:0824A308` (level 0) and `race:0003` sub 1 [static] (STREAM 318, 321, 322)
+- writes target `0x0420F4B1`; no clamp here [static] (STREAM 319, 320)
+- creates timer `CRUSHER_VOL` on first use: `0x082EDF08(name, 100, 0, 0, 0x0824CBE1)`, handle `0x04247C38` [static] (STREAM 320)
+- ramp `0x0824CBE0(0)` only if target > current and target - current > 49; else current = target and `fn:0824D104(level)` at once [static] (STREAM 320)
+- then sends the target to the Slave: `fn:0823E550(0x23, 0x0F, &target, 1, 0)` [static] (STREAM 320); Slave use [open]
+
+### fn:0824A308 Crusher gate setter
+- writes `ram:0420F4A0` = v; v = 0 also calls `fn:0824CC5C(0)` [static] (STREAM 321)
+- callers: `race:2CD0..2CD9` id `2CD2` (v = pkt[6] != 0), `race:0003` sub 2 (v = pkt[7] != 0), `0x0824A658` case `0x2CD2` (from the dispatcher at `0x0824B56E`) [static] (STREAM 321)
+
+### ram:0420F4A0 Crusher gate (u8)
+- seen: 1 (2026-11-11, 2026-11-12, 2026-11-28) [live] (STREAM 34, 225, 323)
+- next byte `0x0420F4A1`: `00` on 2026-11-12, `03` on 2026-11-28; not read by the Crusher code [live] (STREAM 323); another owner [inferred] (STREAM 323)
+- type: u8, 0 or 1; written only by `fn:0824A308`, read only by `ev:grp1/89` (literal scan) [static] (STREAM 321)
+- 0 = Crusher off: level forced to 0, dial and `2CD0` ignored [static] (STREAM 321)
+- no code in this path ties the gate to the audio source; per-source senders of `2CD2` [open] (STREAM 321)
+- stayed 1 over Bluetooth and over aux, and the dial worked on both sources [live] (STREAM 329, 331, 332); dongle and USB sources not tested [open] (STREAM 332)
+
+### race:0003 Crusher control (RACE id 0x0003)
+- handler `fn:0824C114` (range `0000-0003`) [static] (STREAM 148, 322)
+- sub 0: get level; sub 1: set level min(v, 100); sub 2: set gate [static] (STREAM 322)
+- sub 3: 21-byte reply from `0x0824D0E8(buf + 1, 20)` [static] (STREAM 322); gain table read [inferred] (STREAM 322)
+- sub 4: check 20 bytes, then `0x081C6324(0xF5FD, data, 20)` [static] (STREAM 322); writes the gain table NVKEY [inferred] (STREAM 322)
 
 ### race:2CD0..2CD9 Crusher control
 - handler `fn:0824C864` [static]
@@ -556,7 +628,10 @@ Last synced with STREAM.md: 2026-11-25 (line 312).
 - `2CD9` seen 4 -> 5 -> 7 while the HIGH FREQUENCY DROPOFF slider moved fully right, 2026-11-12 [live] (STREAM 230)
 - `2CD9` seen `0x07` -> `0x0E` -> `0x1D` while LOW FREQUENCY DROPOFF moved right, 2026-11-12 [live] (STREAM 235)
 - the two Crusher Tuning dropoff sliders set this value together, through `2CD5` [inferred] (STREAM 233, 237)
-- Skull-HQ is the only app that exposes these controls (user report) [inferred] (STREAM 229); writer of NVKEY `0xF5FD` (gain table) [open]
+- Skull-HQ is the only app that exposes these controls (user report) [inferred] (STREAM 229)
+- writer of NVKEY `0xF5FD` (gain table): `race:0003` sub 4 [static, inferred] (STREAM 322)
+- `2CD0` set level: posts `ev:grp1/89` with notify 0, no direct setter call [static] (STREAM 319)
+- `2CD2` gate: `fn:0824A308(pkt[6] != 0)` [static] (STREAM 321)
 
 ### ram:04247C36 Crusher Tuning dropoff pair index (u8)
 - byte 2 of the word `0x04247C34` (`04 0A pp 00`) [live] (STREAM 225)
@@ -739,6 +814,8 @@ Last synced with STREAM.md: 2026-11-25 (line 312).
 - race:0002 -> ram:0420F4C4 : bit 2 = (value == 0) [static] (STREAM 52)
 - race:2CD0..2CD9 -> dev:11 : Crusher control [static] (STREAM 33)
 - ram:0420F4B0 -> dev:11 : reg 0x2C gain [static] (STREAM 31)
+- ram:0420F4B0 -> fn:0824D104 : level argument [static] (STREAM 31, 313)
+- fn:0824D104 -> dev:11 : regs 0x2C and 0x2D, same byte [static] (STREAM 313)
 - fn:0824CBC0 -> fn:081F3FAC : registers 2CD0-2CDA [static] (STREAM 148)
 - fn:082402DC -> fn:081F3FAC : registers 2C10-2CCF [static] (STREAM 148)
 - fn:081F3FAC -> ram:0423BD0C : store entry [static] (STREAM 154)
@@ -755,7 +832,26 @@ Last synced with STREAM.md: 2026-11-25 (line 312).
 
 - pin:Slave:dial -> ram:Slave:14235EE4 : raw dial sample [live, values] (STREAM 228)
 - ram:Slave:14235EE4 -> ram:Slave:142028C0 : position = raw / 35.6, level = step of 5 [inferred from values] (STREAM 228)
-- ram:Slave:142028C0 -> ram:0420F4B0 : same level on the Master [live]; transport not traced [open] (STREAM 228)
+- ram:Slave:142028C0 -> ram:0420F4B0 : same level on the Master [live] (STREAM 228); transport: the chain through ev:grp1/89 below [static] (STREAM 317, 318)
+- pin:Slave:dial -> fn:Slave:0814D278 : ADC channel 6 (wiper) and 0 (reference) every 50 ticks [static] (STREAM 314, 316)
+- fn:Slave:0814D278 -> ram:Slave:14235EE4 : filtered channel 6 [static] (STREAM 314)
+- fn:Slave:0814D278 -> ram:Slave:14235EE8 : filtered channel 0 [static] (STREAM 314)
+- ram:Slave:14235EE8 -> ram:Slave:142028C0 : divisor of position = 100 * ch6 / ch0 [static] (STREAM 314)
+- fn:Slave:0814D278 -> ram:Slave:142028C0 : position byte 0, level byte 1 with a +/- 4 dead band [static] (STREAM 315)
+- fn:Slave:0814D278 -> fn:Slave:0814D234 : on a level change [static] (STREAM 315)
+- fn:Slave:0814D234 -> fn:Slave:081430EE : module 1 event 0x89 {level, notify 1} [static] (STREAM 317)
+- fn:Slave:081430EE -> ev:grp1/89 : chip message 0x110F to the Master [static send] (STREAM 317); Master receive path [inferred] (STREAM 318)
+- race:2CD0..2CD9 -> ev:grp1/89 : 2CD0 posts {pkt[6], notify 0} [static] (STREAM 319)
+- ev:grp1/89 -> ram:0420F4A0 : reads the gate [static] (STREAM 318)
+- ev:grp1/89 -> fn:0824CC5C : level, only if the gate != 0 [static] (STREAM 318)
+- fn:0824CC5C -> ram:0420F4B0 : target now; current now or by ramp [static] (STREAM 320)
+- fn:0824CC5C -> fn:0824D104 : at once when no ramp [static] (STREAM 320)
+- fn:0824CC5C -> fn:0823E550 : module 0x23 event 0x0F, target to the Slave [static] (STREAM 320)
+- race:2CD0..2CD9 -> fn:0824A308 : 2CD2 sets the gate [static] (STREAM 321)
+- race:0003 -> fn:0824A308 : sub 2 sets the gate [static] (STREAM 321, 322)
+- race:0003 -> fn:0824CC5C : sub 1 sets the level, clamp 100 [static] (STREAM 322)
+- fn:0824A308 -> ram:0420F4A0 : gate byte [static] (STREAM 321)
+- fn:0824A308 -> fn:0824CC5C : level 0 when the gate goes to 0 [static] (STREAM 321)
 - fn:0824716C -> ram:042479B8 : op queue `+0x25..+0x35`, state `+0x24` [static] (STREAM 206)
 - fn:08245FFC -> ram:042479B8 : creates records 2-4 at init [static] (STREAM 207)
 - fn:08246928 -> ram:042479A4 : group 0x20 event 2 sets or clears the guard [static] (STREAM 207)

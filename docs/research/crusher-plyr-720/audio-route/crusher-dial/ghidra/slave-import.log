@@ -1,0 +1,101 @@
+openjdk version "25.0.5.1" 2026-11-17
+OpenJDK Runtime Environment Homebrew (build 25.0.5.1)
+OpenJDK 64-Bit Server VM Homebrew (build 25.0.5.1, mixed mode)
+INFO  Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /Users/iphoobis/Library/Application Support/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /Users/iphoobis/Library/Application Support/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Loading previous preferences: /Users/iphoobis/Library/Application Support/ghidra/ghidra_12.1.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (526 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 5 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 106 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2090 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 224 extension points (115 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/Decompiler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/FunctionID/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/FileFormats/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Processors/8051/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/VersionTracking/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/BSim/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Processors/Atmel/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/Swift/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Processors/DATA/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Debug/Debugger/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Processors/JVM/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Processors/PIC/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/PDB/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/BytePatterns/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/PyGhidra/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/Base/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.2/libexec/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/crusher-dial/scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/crusher-dial/ghidra/Crusher-35 (HeadlessAnalyzer)  
+INFO  Opening project: /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/crusher-dial/ghidra/Crusher-35 (HeadlessProject)  
+INFO  REPORT: Processing input files:  (HeadlessAnalyzer)  
+INFO       project: /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/crusher-dial/ghidra/Crusher-35 (HeadlessAnalyzer)  
+INFO  IMPORTING: file:///Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/bluetooth-query/current-firmware/SG200X_Slave_Headset_DFU_v1.0.0.35.decoded.bin (HeadlessAnalyzer)  
+INFO  Successfully applied "-loader-baseAddr" to "Base Address" (old: "null", new: "0x08015000") (ProgramLoader)  
+INFO  Using Loader: Raw Binary (ProgramLoader)  
+INFO  Using Language/Compiler: ARM:LE:32:Cortex:default (ProgramLoader)  
+INFO  Using Library Search Path: [., /System/Library/dyld/dyld_shared_cache_arm64e, /System/Library/dyld/dyld_shared_cache_x86_64, /System/Library/dyld/dyld_shared_cache_x86_64h, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64, /System/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64h, /Users/iphoobis/Library/Java/Extensions, /Library/Java/Extensions, /Network/Library/Java/Extensions, /System/Library/Java/Extensions, /usr/lib/java] (ProgramLoader)  
+INFO  IMPORTING: Loaded 0 additional files (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: SetThumb.java  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/crusher-dial/scripts/SetThumb.java (HeadlessAnalyzer)  
+INFO  ANALYZING all memory and code: file:///Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/bluetooth-query/current-firmware/SG200X_Slave_Headset_DFU_v1.0.0.35.decoded.bin (HeadlessAnalyzer)  
+INFO  Packed database cache: /Users/iphoobis/Library/Caches/ghidra/packed-db-cache (PackedDatabaseCache)  
+INFO  Applied data type archive: generic_clib (ApplyDataArchiveAnalyzer)  
+WARN  Decompiling 0802276c, pcode error at 00000026: Could not follow disassembly flow into non-existing memory at 00000026 (DecompileCallback)  
+WARN  Decompiling 0804336c, pcode error at 0000005e: Could not follow disassembly flow into non-existing memory at 0000005e (DecompileCallback)  
+WARN  Decompiling 0804336c, pcode error at 00005ec6: Could not follow disassembly flow into non-existing memory at 00005ec6 (DecompileCallback)  
+WARN  Decompiling 0804336c, pcode error at 0000c600: Could not follow disassembly flow into non-existing memory at 0000c600 (DecompileCallback)  
+WARN  Decompiling 0804336c, pcode error at 00000022: Could not follow disassembly flow into non-existing memory at 00000022 (DecompileCallback)  
+WARN  Decompiling 0804336c, pcode error at 00002286: Could not follow disassembly flow into non-existing memory at 00002286 (DecompileCallback)  
+WARN  Decompiling 080719c0, pcode error at 00000060: Could not follow disassembly flow into non-existing memory at 00000060 (DecompileCallback)  
+WARN  Decompiling 080a8590, pcode error at 0000006e: Could not follow disassembly flow into non-existing memory at 0000006e (DecompileCallback)  
+INFO  -----------------------------------------------------
+    ARM Constant Reference Analyzer            5.536 secs
+    ARM Symbol                                 0.001 secs
+    ASCII Strings                              0.291 secs
+    Apply Data Archives                        0.277 secs
+    Call-Fixup Installer                       0.073 secs
+    Create Address Tables                      0.061 secs
+    Create Address Tables - One Time           2.353 secs
+    Create Function                            0.776 secs
+    Data Reference                             1.109 secs
+    Decompiler Switch Analysis               104.175 secs
+    Demangler GNU                              0.012 secs
+    Disassemble                                2.063 secs
+    Disassemble Entry Points                   0.001 secs
+    Embedded Media                             0.046 secs
+    External Entry References                  0.000 secs
+    Function ID                                0.033 secs
+    Function Start Pre Search                  0.055 secs
+    Function Start Search                      0.208 secs
+    Function Start Search After Code           0.355 secs
+    Function Start Search After Data           0.025 secs
+    Function Start Search delayed - One Time   0.059 secs
+    Non-Returning Functions - Discovered       0.301 secs
+    Reference                                  2.343 secs
+    Shared Return Calls                        0.224 secs
+    Source Language Support                    0.001 secs
+    Stack                                      3.245 secs
+    Subroutine References                      2.205 secs
+    Subroutine References - One Time           0.001 secs
+-----------------------------------------------------
+     Total Time   125 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  REPORT: Analysis succeeded for file: file:///Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/bluetooth-query/current-firmware/SG200X_Slave_Headset_DFU_v1.0.0.35.decoded.bin (HeadlessAnalyzer)  
+INFO  /SG200X_Slave_Headset_DFU_v1.0.0.35.decoded.bin: file created (iphoobis) (LocalFileSystem)  
+INFO  REPORT: Save succeeded for: /SG200X_Slave_Headset_DFU_v1.0.0.35.decoded.bin (Crusher-35:/SG200X_Slave_Headset_DFU_v1.0.0.35.decoded.bin) (HeadlessAnalyzer)  
+INFO  REPORT: Import succeeded (HeadlessAnalyzer)  
