@@ -10,7 +10,7 @@
 // --restore FILE: data from a plyr_watch backup (JSON lines; "get:0A0C:<id>..." for the Master,
 //                 "sget:0A0C:<id>..." for the Slave). --fill-i32 / --set-i32: change i32 entries of a
 //                 "u16 count + count x i32" table (E02x analog gain, 0.01 dB) and keep everything else.
-// Safety rules: the new data must have the same length as the key on the chip; the count field may not change;
+// Safety rules: the new data must have the same length as the key on the chip; in a count + i32 table the count field may not change;
 // an i32 entry above 0 needs --allow-positive, and above +400 (+4.00 dB, the firmware's own default) is refused.
 import CoreBluetooth
 import Foundation
@@ -96,7 +96,11 @@ func newData(from cur: [UInt8]) -> [UInt8] {
 }
 func check(_ cur: [UInt8], _ new: [UInt8]) {
   guard new.count == cur.count else { fail("new length \(new.count) differs from the key on the chip (\(cur.count)); refused") }
-  guard new[0] == cur[0], new[1] == cur[1] else { fail("count field would change; refused") }
+  // Only a "u16 count + count x i32" table has a count field; other keys (for example a --restore of a
+  // non-table key) may change their first two bytes.
+  if i32Table(cur) != nil {
+    guard new[0] == cur[0], new[1] == cur[1] else { fail("count field would change; refused") }
+  }
   if let (_, e) = i32Table(new) {
     if let m = e.max(), m > hardCap { fail("entry \(m) is above the hard cap \(hardCap) (+4.00 dB); refused") }
     if let m = e.max(), m > 0, !allowPositive { fail("entry \(m) is above 0; needs --allow-positive") }
