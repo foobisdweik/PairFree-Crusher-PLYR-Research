@@ -79,8 +79,12 @@ ACTIONS = {
     "previous track": "previous", "skip track backward": "previous", "next track": "next", "skip track forward": "next",
     "voice assistant": "voice_assistant", "volume up": "volume_up", "volume down": "volume_down",
     "gaming mode": "game_mode", "low-latency": "game_mode", "low latency mode": "game_mode",
-    "anc mode": "noise_control", "anc": "noise_control",
+    "anc mode": "noise_control", "anc": "noise_control", "anc switching": "noise_control",
+    "volume up+": "volume_up", "volume up-": "volume_down", "take pictures": "take_picture",
+    "n/a": "none", "no function": "none", "nan": "none",
 }
+STANDARD = {"none": 0, "play_pause": 1, "previous": 2, "next": 3, "voice_assistant": 4, "volume_up": 5, "volume_down": 6, "game_mode": 7}  # data/qcy/commands.json keys.actions
+
 GESTURES = {"touch": "single", "double touch": "double", "triple touch": "triple", "long press": "hold"}
 CLICKS = (("single_click", "touch"), ("double_click", "double touch"), ("three_click", "triple touch"), ("long_press", "long press"))
 NEVER = {"1", "3", "100", "type_4"}  # firmware update, resets, pairing records
@@ -90,6 +94,162 @@ SETTINGS = {6: "in_ear", 9: "game_mode", 16: "sleep_mode", 18: "led", 35: "ldac"
 def freq(text):
     t = text.strip().lower()
     return round(float(t[:-1]) * 1000) if t.endswith("k") else int(float(t))
+
+
+def preset_gains(layout, eq):
+    """The presets of a graphic EQ panel as curves: name and a gain in dB per band, for the presets that sit on the model's own bands (no frequency list of
+    their own). The others are parametric (their own frequencies, Q and filter types, written as a parametric EQ) and are left out."""
+    out = []
+    for p in layout.get("sys_eq", []):
+        gains = [x.strip() for x in str(p.get("eqs", "")).split(",") if x.strip() != ""]
+        own = p.get("freq")
+        if len(gains) != eq["bands"] or (own and [freq(x) for x in own.split(",")] != eq["freqs"]):
+            continue
+        if any(o["name"] == p["name"] for o in out):
+            continue  # a second preset under the same name (two "Bass" on the H2 Pro): the first is kept
+        try:
+            out.append({"name": p["name"], "gains": [float(g) for g in gains]})
+        except ValueError:
+            continue
+    return out
+
+
+def personal_test(layout):
+    """The personalised listening test of a panel (`individuation_eq`, QCY's app: CustomEQEdit2Activity): the bands it tests (frequency, the gain each starts at, Q, filter
+    type), each band's reference level `soundDB`, the panel's `volumelevel`, and the panel's preset with id 1, which QCY's app adds to the sum it works the master gain out
+    from (QCYConnectManager.getMaxGain). Bands are "hertz/gain/Q/type" joined by spaces, as in `preset_params`."""
+    ie = layout.get("individuation_eq")
+    base = [p for p in layout.get("sys_eq", []) if p.get("id") == 1 and p.get("freq") and p.get("q")]
+    if not ie or not base:
+        return None
+    def nums(s, kind=float):
+        return [kind(x) for x in str(s).split(",") if x.strip()]
+    hz = [freq(x) for x in str(ie["freq"]).split(",") if x.strip()]
+    gains, qs, types, db = nums(ie["eqs"]), nums(ie["q"]), nums(ie.get("iitType", ""), int), nums(ie["soundDB"])
+    n = min(len(hz), len(gains), len(qs), len(db))
+    b = base[0]
+    bhz, bg, bq = [freq(x) for x in str(b["freq"]).split(",") if x.strip()], nums(b["eqs"]), nums(b["q"])
+    bt = nums(b.get("iitType", ""), int)
+    m = min(len(bhz), len(bg), len(bq))
+    return {
+        "bands": " ".join("%d/%s/%s/%d" % (hz[i], gains[i], qs[i], types[i] if i < len(types) else 255) for i in range(n)),
+        "db": ",".join(str(x) for x in db[:n]),
+        "volume": float(layout.get("volumelevel") or 0),
+        "base": " ".join("%d/%s/%s/%d" % (bhz[i], bg[i], bq[i], bt[i] if i < len(bt) else 255) for i in range(m)),
+    }
+
+
+def parametric_presets(layout, taken):
+    """The presets of a panel whose own bands differ from the model's (each lists its frequencies, Qs, gains and filter types): QCY's app writes one as the parametric EQ
+    (QCYConnectManager.setEQWtihQFG / setEQWtihQFG2) with the preset's `id` as the EQ index when it has one, the panel's `mastergain` as the master gain, and each band's
+    `iitType` (255 where the panel gives none). Presets already offered as curves on the model's own bands (`taken`) are left out, as is a second one of the same name."""
+    out = []
+    for p in layout.get("sys_eq", []):
+        name = p.get("name")
+        if name in taken or any(o["name"] == name for o in out) or not p.get("freq") or not p.get("q"):
+            continue
+        if any(c in name for c in ";|="):
+            raise ValueError(name)
+        try:
+            hz = [freq(x) for x in str(p["freq"]).split(",") if x.strip()]
+            gains = [float(x) for x in str(p["eqs"]).split(",") if x.strip()]
+            qs = [float(x) for x in str(p["q"]).split(",") if x.strip()]
+            types = [int(x) for x in str(p.get("iitType", "")).split(",") if x.strip()]
+        except ValueError:
+            continue
+        n = min(len(hz), len(gains), len(qs))
+        if n == 0:
+            continue
+        # One string per preset keeps the file short: each band as hertz, gain in dB, Q and filter type, joined by "/", the bands by spaces.
+        bands = " ".join("%d/%s/%s/%d" % (hz[i], gains[i], qs[i], types[i] if i < len(types) else 255) for i in range(n))
+        entry_ = {"name": name, "bands": bands}
+        if int(p.get("id") or 0) > 0:
+            entry_["id"] = int(p["id"])
+        if p.get("mastergain") is not None:
+            try:
+                entry_["master"] = float(p["mastergain"])
+            except ValueError:
+                pass
+        out.append(entry_)
+    return out
+
+
+CHOICES = {46: "music_mode", 51: "touch_sensitivity"}  # panel rows of type 1000 or 111 that pick one of a few values (cmdid: PairFree's name)
+
+
+def choices(panel):
+    """The settings a panel row picks from a list: its item (the cmdid in hex), PairFree's name, and each option's value byte and the panel's name for it."""
+    out = []
+    for l in (panel.get("data") or {}).get("controlPanel", {}).get("layouts", []):
+        cmd = l.get("cmdid")
+        try:
+            cmd = int(cmd)
+        except (TypeError, ValueError):
+            continue
+        if cmd not in CHOICES or str(l.get("type")) not in ("1000", "111"):
+            continue
+        options = []
+        for s_ in l.get("subItem", []):
+            key = s_.get("key") if s_.get("key") is not None else ("%02X" % s_["index"] if "index" in s_ else None)
+            if key is not None and s_.get("name"):
+                options.append({"key": key, "name": s_["name"]})
+        if not options:
+            options = [{"key": k, "name": n} for k, n in (l.get("itemName") or {}).items()]
+        if options and CHOICES[cmd] not in [x["setting"] for x in out]:
+            out.append({"item": "%02X" % cmd, "setting": CHOICES[cmd], "options": options})
+    return out
+
+
+def type1_touch(l):
+    """The older button screen (type 1): left and right, each gesture with the actions and their bytes. The panel's own byte for an
+    action that is not in QCY's standard table (ANC mode is 0A on some models and 0B on others) goes in extra_actions."""
+    gestures, actions, extra = [], [], {}
+    for key, gesture in CLICKS:
+        g = (l.get("left") or {}).get(key)
+        if not isinstance(g, dict) or not g.get("list"):
+            continue
+        gestures.append(GESTURES[gesture])
+        for f in g["list"]:
+            n = f["name"].strip().lower()
+            cmd = int(f["cmd"], 16)
+            name = {5: "volume_up", 6: "volume_down"}[cmd] if n == "volume" and cmd in (5, 6) else ACTIONS.get(n)
+            if name is None:
+                continue
+            if name not in actions:
+                actions.append(name)
+            if STANDARD.get(name) != cmd:
+                extra[str(cmd)] = name
+    if not gestures:
+        return None
+    order = list(dict.fromkeys(ACTIONS.values()))
+    out = {"gestures": gestures, "actions": sorted(actions, key=lambda a: order.index(a) if a in order else 99)}
+    if extra:
+        out["extra_actions"] = dict(sorted(extra.items(), key=lambda kv: int(kv[0])))
+    return out
+
+
+def jieli_noise(l):
+    """The older noise screen (type 11): JieLi's own noise mode, one number per mode (ancindex 1 on, 2 off, 3 transparency), packed
+    as mode << 16 so the shared noise control can use it."""
+    names = {"anc on": "cancelling", "anc off": "off", "transparency": "transparency"}
+    modes = []
+    for m in l["modes"]:
+        mode_ = names.get(m["name"].strip().lower())
+        if mode_ is None:
+            return None
+        v = packed(m["ancindex"] << 16)
+        entry_ = {"mode": mode_, "from": v, "to": v, "default": v}
+        if m.get("progress", 0) > 0:
+            entry_["strength"] = True  # the panel gives the mode a strength slider (`progress` 100): QCY's app writes the gain as minimum + (maximum - minimum) * percent / 100
+        modes.append(entry_)
+    return modes
+
+
+def custom_q(layout):
+    """The Q of each band of the panel's flat curve (`q` beside `freq`), which QCY's app writes with a curve of the user's own (QCYConnectManager, setEQData,
+    over SysEQSeted of the panel's custom EQ). None where the panel gives none or not one per band: the app then sends gains only."""
+    values = [float(x) for x in str(layout.get("q", "")).split(",") if x.strip()]
+    return values if len(values) == layout["count"] and all(v > 0 for v in values) else None
 
 
 def features(panel):
@@ -102,6 +262,18 @@ def features(panel):
         elif t == 2 and l.get("freq"):
             out["eq"] = {"bands": l["count"], "max_db": l["maxdb"], "freqs": [freq(x) for x in l["freq"].split(",")],
                          "presets": [p["name"] for p in l.get("sys_eq", [])]}
+            q = custom_q(l)
+            if q:
+                out["eq"]["q"] = q
+            gains = preset_gains(l, out["eq"])
+            if gains:
+                out["eq"]["preset_gains"] = gains
+            params = parametric_presets(l, [g["name"] for g in gains])
+            if params:
+                out["eq"]["preset_params"] = params
+            personal = personal_test(l)
+            if personal:
+                out["eq"]["personal"] = personal
         elif t in (10, 14) and (l.get("music") or {}).get("event"):
             # The button screen of the newer panels (the older type 1 screen is not read, as in the Quicky list).
             events = [(e["name"], e["left"]["list"]) for e in l["music"]["event"]]
@@ -112,6 +284,8 @@ def features(panel):
             out["balance"] = True
         elif t == 102:
             out["sleep_timer"] = True
+        elif t == 110 and l.get("cmdid") == 17:
+            out["fit_test"] = True  # "Fit detection": the ear tip fit test, item 11 (CMDID_COMPACTNESS)
         elif t == 4:
             seen = []
             for s_ in l.get("items", []):
@@ -128,6 +302,22 @@ def features(panel):
                     seen.append({"item": item, "setting": setting})
             if seen:
                 out["settings"] = seen
+    if "touch" not in out:
+        for l in layouts:
+            if l.get("type") == 1:
+                t1 = type1_touch(l)
+                if t1:
+                    out["touch"] = t1
+    if "anc" not in out:
+        for l in layouts:
+            if l.get("type") == 11 and l.get("modes"):
+                modes = jieli_noise(l)
+                if modes:
+                    out["anc"] = modes
+                    out["jieli_noise"] = True
+    picks = choices(panel)
+    if picks:
+        out["settings"] = out.get("settings", []) + picks
     return out
 
 
@@ -146,7 +336,7 @@ def entry(product, panel):
             names.append(n)
     d = {"vendor_id": v, "name": name(product["title"]), "names": names, "family": family(v), "protocol": protocol(v), "kind": kind(v)}
     f = features(panel)
-    for key in ("anc", "eq", "touch", "balance", "sleep_timer", "settings"):
+    for key in ("anc", "jieli_noise", "eq", "touch", "balance", "sleep_timer", "fit_test", "settings"):
         if key in f:
             d[key] = f[key]
     return d
@@ -186,6 +376,66 @@ def main():
     new = [entry(p, panel(p["vendorID"])) for p in missing]
     for d in new:
         print("  ", d["vendor_id"], d["name"], d["protocol"], sorted(k for k in d if k not in ("vendor_id", "name", "names", "family", "protocol", "kind")))
+    if "--choices" in sys.argv:
+        # Adds the list-picking settings (music mode, touch sensitivity) to the models whose panel has them, leaving every other field as it is.
+        added = 0
+        for v, d in have.items():
+            if v in prods and panel(v):
+                have_names = [x["setting"] for x in d.get("settings", [])]
+                for pick in choices(panel(v)):
+                    if pick["setting"] not in have_names:
+                        d.setdefault("settings", []).append(pick)
+                        added += 1
+        DEVICES.write_text(json.dumps(data, indent=1, ensure_ascii=False) + chr(10), encoding="utf-8", newline=chr(10))
+        print(added, "settings added")
+    if "--keys" in sys.argv:
+        # Adds the older panels' buttons (type 1) and noise screen (type 11) to the models that lack them, leaving every other field as it is.
+        touched = noised = 0
+        for v, d in have.items():
+            if v in prods and panel(v):
+                f = features(panel(v))
+                if "touch" not in d and f.get("touch"):
+                    d["touch"] = f["touch"]
+                    touched += 1
+                if "anc" not in d and f.get("jieli_noise"):
+                    d["anc"] = f["anc"]
+                    d["jieli_noise"] = True
+                    noised += 1
+        DEVICES.write_text(json.dumps(data, indent=1, ensure_ascii=False) + chr(10), encoding="utf-8", newline=chr(10))
+        print("buttons added to", touched, "models, noise control to", noised)
+    if "--strength" in sys.argv:
+        # Marks the JieLi noise modes the panel gives a strength slider, leaving every other field as it is.
+        added = 0
+        for v, d in have.items():
+            if v in prods and panel(v) and d.get("jieli_noise"):
+                made = {m["mode"]: m for m in (features(panel(v)).get("anc") or [])}
+                for m in d["anc"]:
+                    if made.get(m["mode"], {}).get("strength") and not m.get("strength"):
+                        m["strength"] = True
+                        added += 1
+        DEVICES.write_text(json.dumps(data, indent=1, ensure_ascii=False) + chr(10), encoding="utf-8", newline=chr(10))
+        print("strength sliders added to", added, "modes")
+    if "--fit" in sys.argv:
+        # Adds the fit test to the models whose panel has "Fit detection", leaving every other field as it is.
+        added = 0
+        for v, d in have.items():
+            if v in prods and panel(v) and features(panel(v)).get("fit_test") and not d.get("fit_test"):
+                d["fit_test"] = True
+                added += 1
+        DEVICES.write_text(json.dumps(data, indent=1, ensure_ascii=False) + chr(10), encoding="utf-8", newline=chr(10))
+        print("fit test added to", added, "models")
+    if "--presets" in sys.argv:
+        # Adds the preset curves to the models that have them, leaving every other field as it is.
+        added = 0
+        for v, d in have.items():
+            if d.get("eq") and v in prods and panel(v):
+                made = entry(prods[v], panel(v)).get("eq") or {}
+                for key in ("q", "preset_gains", "preset_params", "personal"):
+                    if made.get(key) and d["eq"].get(key) != made[key]:
+                        d["eq"][key] = made[key]
+                        added += 1
+        DEVICES.write_text(json.dumps(data, indent=1, ensure_ascii=False) + chr(10), encoding="utf-8", newline=chr(10))
+        print("preset curves added to", added, "models")
     if "--write" in sys.argv and new:
         data["devices"] = sorted(data["devices"] + new, key=lambda d: d["vendor_id"])
         about = data["_about"]

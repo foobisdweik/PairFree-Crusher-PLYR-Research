@@ -1,5 +1,6 @@
 package io.github.omegadestroyer.pairfree.widget
 
+import io.github.omegadestroyer.pairfree.Languages
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -21,9 +22,11 @@ import io.github.omegadestroyer.pairfree.protocol.Setting
 import io.github.omegadestroyer.pairfree.protocol.SettingChange
 import io.github.omegadestroyer.pairfree.protocol.widget.NoiseChoice
 import io.github.omegadestroyer.pairfree.protocol.widget.Sub
+import io.github.omegadestroyer.pairfree.protocol.widget.ToggleKeys
+import io.github.omegadestroyer.pairfree.protocol.blockedByLdac
 import io.github.omegadestroyer.pairfree.protocol.widget.WidgetCycle
 import io.github.omegadestroyer.pairfree.protocol.widget.WidgetSlot
-import io.github.omegadestroyer.pairfree.ui.modelOf
+import io.github.omegadestroyer.pairfree.brands.modelOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -46,6 +49,8 @@ class WidgetService : Service() {
     private var worker = false
 
     private data class Tap(val widgetId: Int, val slot: Int, val address: String)
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -92,6 +97,12 @@ class WidgetService : Service() {
         if (tap.slot == SYNC) return sync(device)
         val slot = WidgetStore.load(hub.prefs, tap.widgetId)?.devices?.get(tap.address)?.let(WidgetStore::padded)?.getOrNull(tap.slot) ?: return
         if (slot == WidgetSlot.Empty) return
+        // Use for sound asks Android alone (the same request its Bluetooth settings make); it is for earbuds that are paired but not playing,
+        // so it does not wait for the sound link or open a channel.
+        if (slot == WidgetSlot.UseForSound) {
+            hub.audio.useForSound(tap.address)
+            return PairFreeWidget.requestRefresh(this)
+        }
         val connection = hub.connection
         val onIt = (connection.status.value as? LinkStatus.Connected)?.device?.address == tap.address
         // Earbuds that are not connected to the phone: nothing to change, and nothing to open a channel to.
@@ -116,7 +127,8 @@ class WidgetService : Service() {
             }
             is WidgetSlot.Eq -> selectEq(device, slot.profileId, null)
             is WidgetSlot.EqCycle -> selectEq(device, null, slot.profileIds)
-            WidgetSlot.Empty -> Unit
+            is WidgetSlot.Toggle -> flip(slot.key, device)
+            WidgetSlot.Empty, WidgetSlot.UseForSound -> Unit
         }
         PairFreeWidget.requestRefresh(this)
     }
@@ -209,6 +221,26 @@ class WidgetService : Service() {
                 if (!now) connection.changeSetting(SettingChange.Level(sub.key, sub.value))
             }
         }
+    }
+
+    /**
+     * Turns a switch the other way (issue 72): a shared switch by its command, a brand's by its row. The earbuds say where it is a moment after the channel
+     * opens, so it waits for that; a switch that does not show (its model lacks it, or another setting rules it out) is left alone.
+     */
+    private suspend fun flip(key: String, device: Paired) {
+        val connection = hub.connection
+        val command = ToggleKeys.commandOf(key)
+        if (command != null) {
+            val now = withTimeoutOrNull(STATE_MS) { connection.state.first { it.switch(command) != null } }?.switch(command) ?: return
+            val model = modelOf(device, connection.state.value)
+            // As the Home tab: game mode is not offered with LDAC on on some models, and turning it off stays possible.
+            if (!now && connection.state.value.blockedByLdac(command, model)) return
+            connection.set(command, if (now) 0 else 1)
+            return
+        }
+        val groups = withTimeoutOrNull(STATE_MS) { connection.settings.first { g -> g.any { it.settings.any { s -> s.key == key && s is Setting.Toggle } } } } ?: return
+        val row = groups.flatMap { it.settings }.firstOrNull { it.key == key } as? Setting.Toggle ?: return
+        if (row.enabled) connection.changeSetting(SettingChange.Toggle(key, !row.on))
     }
 
     /** Opens the EQ for [device] without a screen, then selects [profileId] or the profile after the selected one in [ids]. */

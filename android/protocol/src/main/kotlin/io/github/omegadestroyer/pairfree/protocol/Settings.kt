@@ -28,6 +28,27 @@ public sealed interface Setting {
 
     /** A button; [active] while what it started is still going, when pressing it again stops it. */
     public data class Action(override val key: String, val active: Boolean = false) : Setting
+
+    /**
+     * A line of text the user types (a broadcast code), at most [maxLength] characters. The screens send it as a [SettingChange.Choice] whose option is the text.
+     */
+    public data class Text(override val key: String, val value: String, val maxLength: Int) : Setting
+
+    /** A read-only device value, such as a sensor reading. */
+    public data class Information(override val key: String, val value: String) : Setting
+}
+
+/**
+ * The Bluetooth audio codec the earbuds say they are playing, shown read only on the Device tab. Android does not tell apps the codec,
+ * but the earbuds decode the sound and some brands' own apps ask them. [name] is the codec's own name, or [OTHER].
+ */
+public object CodecInUse {
+    public const val KEY: String = "codec_in_use"
+
+    /** A codec the brand's app does not name. */
+    public const val OTHER: String = "other"
+
+    public fun group(name: String): SettingGroup = SettingGroup(KEY, SettingTab.DEVICE, listOf(Setting.Information(KEY, name)))
 }
 
 /** A change to a [Setting] from the screens. */

@@ -1,8 +1,8 @@
 # Bose
 
 PairFree is growing into one app for earbuds of several brands, with the same screens for
-each. Bose support is new and has not been tried with PairFree on any headphones or earbuds
-yet: nobody on the project owns a pair, so every model relies on reports from people who do.
+each. The QC Ultra Headphones (2nd Gen) were tested with PairFree over USB-C on Windows.
+Device reports from people who own Bose devices help confirm Bluetooth and other model support.
 
 PairFree lists Bose headphones and earbuds among your paired devices when the phone shows one
 of Bose's services for them, or when "Bose" is in the name. Each one reports its product when
@@ -12,15 +12,23 @@ table works the same way.
 What it shows, where the model has it:
 - **Home:** the battery (each earbud and the case, or one for headphones), the listening mode
   (Quiet, Aware and the modes you set up in Bose's app), the noise cancelling level, and on the
-  QC35 noise cancelling off, low, high or wind.
+  QC35 noise cancelling off, low, high or wind. The QC Ultra Headphones (2nd Gen) also
+  have switches for noise cancellation and Wind Block.
 - **Sound:** the tone control: bass, mid and treble, from -10 to +10; and immersive audio (off,
   still or motion).
 - **Controls:** what the shortcut or action button does, from the actions the model lists. One
   set to Spotify Tap or Alexa in Bose's app shows it and keeps it.
 - **Device:** the auto-off timer, two devices at once, pause when taken off, answering calls
-  automatically, voice prompts, and how much of your own voice you hear during calls.
+  automatically, voice prompts, and how much of your own voice you hear during calls. Added in 0.12.0 from
+  Bose's app, where the model has them (none tried on real headphones): conversation mode, auto aware, head
+  gestures, flip to off, motion auto-off, disabling the touch surface, auto volume, keeping the noise cancelling
+  level, alerts, on-head detection, LE Audio, the volume control way, the Teams button, the headphones' own volume,
+  the audio delay, the mode they start in and whether they keep the last mode, finding them with a chirp, and on the
+  QC Earbuds II and QC Ultra Earbuds the ear tip fit test. Added in 0.18.0 (issue #71, not tried on real headphones): the devices the
+  headphones have paired, to connect, disconnect or forget one, and a button that lets another device pair.
 
-Not yet: changing the modes themselves, and anything
+Not yet: changing the modes themselves (a wrong write would overwrite your own modes), hearing assistance (a fitted
+hearing-aid block), and anything
 Bose's app does through Bose's cloud. PairFree never contacts Bose's servers, so whatever needs
 Bose's sign-in stays out of reach: a model that refuses a change keeps its setting, and PairFree
 shows what it holds.

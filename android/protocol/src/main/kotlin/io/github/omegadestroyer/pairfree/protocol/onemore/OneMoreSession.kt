@@ -2,6 +2,7 @@ package io.github.omegadestroyer.pairfree.protocol.onemore
 
 import io.github.omegadestroyer.pairfree.protocol.Command
 import io.github.omegadestroyer.pairfree.protocol.EarbudState
+import io.github.omegadestroyer.pairfree.protocol.EqBandTune
 import io.github.omegadestroyer.pairfree.protocol.Form
 import io.github.omegadestroyer.pairfree.protocol.Setting
 import io.github.omegadestroyer.pairfree.protocol.SettingChange
@@ -43,12 +44,16 @@ public class OneMoreSession(public val model: OneMoreModel?) {
     private var connection: Int? = null
     private var autoplay: Int? = null
     private var sleepDetection: Boolean? = null
+    private var sleepMode: Int? = null
+    private var voiceEnhancement: Boolean? = null
     private var dualDevice: Boolean? = null
     private var hotWord: Boolean? = null
     private var spatial: Boolean? = null
     private var doubleClick: Int? = null
     private var tripleClick: Int? = null
     private var custom: ByteArray? = null
+    private var touchLock: Boolean? = null
+    private var longTouch: ByteArray? = null
     private var earReturn: Boolean? = null
     private var earReturnDepth: Int? = null
     private var volumeLimit: Int? = null
@@ -57,6 +62,9 @@ public class OneMoreSession(public val model: OneMoreModel?) {
     private var findSupported = false
     private var presetSound: Int? = null
     private var eqRaw: List<Int>? = null   // the custom EQ's raw gain per band, as the earbuds reported it
+    /** The bands' frequencies and Qs as the earbuds last gave them, and the frequencies this phone last wrote, which its read asks for. */
+    private var eqTune: List<EqBandTune>? = null
+    private var eqHz: List<Int>? = null
     private val ringing = mutableSetOf<String>()
 
     /** A frame to the earbuds with the next sequence number. */
@@ -83,7 +91,11 @@ public class OneMoreSession(public val model: OneMoreModel?) {
         if (m.spatialAudio) add(frame(OneMoreCommand.GET_SPATIAL_AUDIO))
         if (m.autoplay) add(frame(OneMoreCommand.GET_AUTOPLAY))
         if (m.sleepDetection) add(frame(OneMoreCommand.GET_SLEEP_DETECTION))
+        if (m.sleepMode) add(frame(OneMoreCommand.GET_EQ_MODE))
+        if (m.voiceEnhancement) add(frame(OneMoreCommand.GET_VOCAL_ENHANCEMENT))
         if (m.hotWord) add(frame(OneMoreCommand.GET_HOT_WORD))
+        if (m.touchLock) add(frame(OneMoreCommand.GET_TOUCH_DISABLE))
+        if (m.longTouch.isNotEmpty()) add(frame(OneMoreCommand.GET_LONG_TOUCH))
         when (m.touch) {
             TOUCH_EACH -> add(frame(OneMoreCommand.GET_ALL_CUSTOM))
             TOUCH_BOTH -> {
@@ -124,7 +136,7 @@ public class OneMoreSession(public val model: OneMoreModel?) {
     /** Applies one frame from the earbuds. Returns true when [state] or [groups] changed. */
     public fun receive(frame: OneMoreFrame): Boolean {
         if (!frame.fromEarbuds) return false
-        val before = state to groups
+        val before = Triple(state, groups, eq)
         val p = frame.payload
         val read = READ_OF[frame.command]
         if (read != null) {
@@ -135,7 +147,8 @@ public class OneMoreSession(public val model: OneMoreModel?) {
             if (p.isNotEmpty()) reply(frame.command, p)
         }
         refresh()
-        return (state to groups) != before
+        // The EQ counts too: the Sound tab follows it, and it changes without the rows changing (the preset and the curve arrive in their own replies).
+        return Triple(state, groups, eq) != before
     }
 
     private fun reply(command: Int, p: ByteArray) {
@@ -148,9 +161,13 @@ public class OneMoreSession(public val model: OneMoreModel?) {
             OneMoreCommand.GET_SPATIAL_AUDIO -> spatial = v == ON
             OneMoreCommand.GET_AUTOPLAY -> autoplay = v
             OneMoreCommand.GET_SLEEP_DETECTION -> sleepDetection = v == ON
+            OneMoreCommand.GET_EQ_MODE -> if (v in SLEEP_MODES) sleepMode = v
+            OneMoreCommand.GET_VOCAL_ENHANCEMENT -> voiceEnhancement = v == ON
             OneMoreCommand.GET_HOT_WORD -> hotWord = v == ON
             OneMoreCommand.GET_DOUBLE_CLICK -> doubleClick = v
             OneMoreCommand.GET_TRIPLE_CLICK -> tripleClick = v
+            OneMoreCommand.GET_TOUCH_DISABLE -> touchLock = v == ON
+            OneMoreCommand.GET_LONG_TOUCH -> if (p.size >= 2) longTouch = p.copyOf(2)
             OneMoreCommand.GET_ALL_CUSTOM -> if (p.size >= CUSTOM_GESTURES) custom = p.copyOf(CUSTOM_GESTURES)
             OneMoreCommand.GET_EAR_RETURN -> earReturn = v == ON
             OneMoreCommand.GET_EAR_RETURN_DEPTH -> earReturnDepth = v
@@ -162,7 +179,13 @@ public class OneMoreSession(public val model: OneMoreModel?) {
             OneMoreCommand.GET_PRESET_SOUND -> presetSound = v
             // One record per band: a flag, then the gain, frequency and Q, two bytes each, high first.
             OneMoreCommand.GET_EQ_PARAMETERS -> model?.eqBands?.let { b ->
-                if (p.size >= b.hz.size * EQ_RECORD) eqRaw = b.hz.indices.map { i -> (p.u8(i * EQ_RECORD + 1) shl 8) or p.u8(i * EQ_RECORD + 2) }
+                if (p.size >= b.hz.size * EQ_RECORD) {
+                    fun u16(at: Int) = (p.u8(at) shl 8) or p.u8(at + 1)
+                    eqRaw = b.hz.indices.map { i -> u16(i * EQ_RECORD + 1) }
+                    val bands = b.hz.indices.map { i -> EqBandTune(u16(i * EQ_RECORD + 3), u16(i * EQ_RECORD + 5) / 100.0) }
+                    // Taken only when it reads as bands: audible frequencies, low to high, each with a Q.
+                    eqTune = bands.takeIf { all -> all.all { it.hz in 20..20_000 && it.q > 0 } && all.zipWithNext().all { (a, c) -> a.hz < c.hz } }
+                }
             }
             // The earbuds report which side is ringing: a 0 ends that side's ring.
             OneMoreCommand.FIND_DEVICE -> {
@@ -229,7 +252,8 @@ public class OneMoreSession(public val model: OneMoreModel?) {
      */
     private fun eqRead(): OneMoreFrame? {
         val b = model?.eqBands ?: return null
-        val payload = ByteArray(b.hz.size * 2) { i -> (if (i % 2 == 0) b.hz[i / 2] shr 8 else b.hz[i / 2]).toByte() }
+        val hz = eqHz?.takeIf { it.size == b.hz.size } ?: b.hz
+        val payload = ByteArray(hz.size * 2) { i -> (if (i % 2 == 0) hz[i / 2] shr 8 else hz[i / 2]).toByte() }
         return OneMoreFrame(OneMoreCommand.GET_EQ_PARAMETERS, payload, nextSequence(), declaredLength = EQ_READ_LENGTH)
     }
 
@@ -252,13 +276,15 @@ public class OneMoreSession(public val model: OneMoreModel?) {
             val byte = presetSound
             val gains = m.eqBands?.let { b -> eqRaw?.mapIndexed { i, r -> db(b, i, r) } }
             if (byte == null && gains == null) return null
-            val custom = byte != null && ONEMORE_PRESET_SOUNDS[byte] == CUSTOM_PRESET || byte == null && m.eqPresets.isEmpty()
-            return OneMoreEq(m.eqPresets.firstOrNull { presetByte(it) == byte }, custom, gains)
+            val custom = byte != null && presetTable()[byte] == CUSTOM_PRESET || byte == null && m.eqPresets.isEmpty()
+            return OneMoreEq(m.eqPresets.firstOrNull { presetByte(it) == byte }, custom, gains, eqTune)
         }
 
     /** The byte for preset sound [name]; SOUND BY LUCA, on the HQ60, goes as acoustic's (getStyleCmd). */
     private fun presetByte(name: String): Int? =
-        if (name == LUCA) presetByte(ACOUSTIC) else ONEMORE_PRESET_SOUNDS.entries.firstOrNull { it.value == name }?.key
+        if (name == LUCA) presetByte(ACOUSTIC) else presetTable().entries.firstOrNull { it.value == name }?.key
+
+    private fun presetTable(): Map<Int, String> = if (model?.eqClassic == true) ONEMORE_PRESET_SOUNDS_CLASSIC else ONEMORE_PRESET_SOUNDS
 
     /** The frames that put preset sound [name] on the earbuds: its byte, as 1MORE's app sends it (DefaultSoundActivity.getStyleCmd). */
     public fun eqPreset(name: String): List<OneMoreFrame>? {
@@ -276,13 +302,16 @@ public class OneMoreSession(public val model: OneMoreModel?) {
      * first unless the earbuds already hold it: the app sends it when its user chooses Custom, before the curve is edited
      * (virtual Aero run, docs/1more/VIRTUAL_TESTING.md).
      */
-    public fun eqCustom(gains: List<Int>): List<OneMoreFrame>? {
+    public fun eqCustom(gains: List<Int>, tune: List<EqBandTune>? = null): List<OneMoreFrame>? {
         val b = model?.eqBands ?: return null
-        if (gains.size != b.hz.size) return null
+        if (gains.size != b.hz.size || tune != null && tune.size != b.hz.size) return null
         val raws = gains.mapIndexed { i, g -> raw(b, i, g.coerceIn(-EQ_RANGE, EQ_RANGE)) }
         eqRaw = raws
         val payload = mutableListOf<Int>()
-        for (i in b.hz.indices) payload += listOf(1, raws[i] shr 8, raws[i] and 0xFF, b.hz[i] shr 8, b.hz[i] and 0xFF, b.q[i] shr 8, b.q[i] and 0xFF)
+        val hz = tune?.map { it.hz } ?: b.hz
+        val q = tune?.map { (it.q * 100 + 0.5).toInt() } ?: b.q
+        for (i in b.hz.indices) payload += listOf(1, raws[i] shr 8, raws[i] and 0xFF, hz[i] shr 8, hz[i] and 0xFF, q[i] shr 8, q[i] and 0xFF)
+        eqHz = hz
         eqRead()?.let { readBacks += it }
         readBacks += frame(OneMoreCommand.GET_PRESET_SOUND)
         val customByte = ONEMORE_PRESET_SOUNDS.entries.firstOrNull { it.value == CUSTOM_PRESET }?.key
@@ -313,9 +342,10 @@ public class OneMoreSession(public val model: OneMoreModel?) {
             val m = model
             return listOfNotNull(
                 group("noise", SettingTab.HOME, noiseRows()),
-                group("sound", SettingTab.SOUND, listOfNotNull(spatial?.takeIf { m?.spatialAudio == true }?.let { Setting.Toggle("spatial_audio", it) })),
+                // spatial audio and the connection mode sit on the Home tab, where Life's home page puts them (issue #58)
+                group("sound", SettingTab.HOME, listOfNotNull(spatial?.takeIf { m?.spatialAudio == true }?.let { Setting.Toggle("spatial_audio", it) })),
                 group(
-                    "connection", SettingTab.DEVICE,
+                    "connection", SettingTab.HOME,
                     listOfNotNull(
                         connection?.takeIf { m != null && m.connection.isNotEmpty() }?.let { v ->
                             Setting.Choice("connection_mode", CONNECTION[v], listOf(STANDARD) + CONNECTION.values.filter { it in m!!.connection })
@@ -327,6 +357,8 @@ public class OneMoreSession(public val model: OneMoreModel?) {
                     listOfNotNull(
                         autoplay?.takeIf { m?.autoplay == true }?.let { Setting.Choice("smart_playback", AUTOPLAY[it], AUTOPLAY.values.toList()) },
                         sleepDetection?.takeIf { m?.sleepDetection == true }?.let { Setting.Toggle("sleep_detection", it) },
+                        sleepMode?.takeIf { m?.sleepMode == true }?.let { Setting.Choice("sound_mode", SLEEP_MODES[it], SLEEP_MODES.values.toList()) },
+                        voiceEnhancement?.takeIf { m?.voiceEnhancement == true }?.let { Setting.Toggle("voice_enhancement", it) },
                         hotWord?.takeIf { m?.hotWord == true }?.let { Setting.Toggle("voice_command", it) },
                         earReturn?.takeIf { m?.earReturn == true }?.let { on ->
                             Setting.Choice("ear_return", LEVELS[if (on) earReturnDepth ?: LEVEL_LOW else LEVEL_OFF], LEVELS.values.toList())
@@ -367,6 +399,10 @@ public class OneMoreSession(public val model: OneMoreModel?) {
      */
     private fun touchGroups(): List<SettingGroup> {
         val m = model ?: return emptyList()
+        return touchActions(m)
+    }
+
+    private fun touchActions(m: OneMoreModel): List<SettingGroup> {
         return when (m.touch) {
             TOUCH_EACH -> {
                 val c = custom ?: return emptyList()
@@ -383,6 +419,14 @@ public class OneMoreSession(public val model: OneMoreModel?) {
                     listOfNotNull(
                         doubleClick?.let { Setting.Choice("touch_double_whole", BOTH_ACTIONS[it] ?: OTHER, BOTH_ACTIONS.values.toList()) },
                         tripleClick?.let { Setting.Choice("touch_triple_whole", BOTH_ACTIONS[it] ?: OTHER, BOTH_ACTIONS.values.toList()) },
+                        longTouch?.takeIf { m.longTouch.isNotEmpty() }?.let { b ->
+                            val options = m.longTouch.mapNotNull { STRENGTH[it] }
+                            Setting.Choice("touch_hold_left", LONG_TOUCH[b.u8(0)] ?: OTHER, options)
+                        },
+                        longTouch?.takeIf { m.longTouch.isNotEmpty() }?.let { b ->
+                            Setting.Choice("touch_hold_right", LONG_TOUCH[b.u8(1)] ?: OTHER, m.longTouch.mapNotNull { STRENGTH[it] })
+                        },
+                        touchLock?.takeIf { m.touchLock }?.let { Setting.Toggle("touch_lock", it) },
                     ),
                 ),
             )
@@ -449,10 +493,20 @@ public class OneMoreSession(public val model: OneMoreModel?) {
                         readBacks += frame(OneMoreCommand.GET_SPATIAL_AUDIO)
                         listOf(frame(OneMoreCommand.SET_SPATIAL_AUDIO, b))
                     }
+                    "touch_lock" -> {
+                        touchLock = on
+                        readBacks += frame(OneMoreCommand.GET_TOUCH_DISABLE)
+                        listOf(frame(OneMoreCommand.SET_TOUCH_DISABLE, b))
+                    }
                     "sleep_detection" -> {
                         sleepDetection = on
                         readBacks += frame(OneMoreCommand.GET_SLEEP_DETECTION)
                         listOf(frame(OneMoreCommand.SET_SLEEP_DETECTION, b))
+                    }
+                    "voice_enhancement" -> {
+                        voiceEnhancement = on
+                        readBacks += frame(OneMoreCommand.GET_VOCAL_ENHANCEMENT)
+                        listOf(frame(OneMoreCommand.SET_VOCAL_ENHANCEMENT, b))
                     }
                     "voice_command" -> {
                         hotWord = on
@@ -499,6 +553,12 @@ public class OneMoreSession(public val model: OneMoreModel?) {
             readBacks += frame(OneMoreCommand.GET_LIGHT_COLOR)
             listOf(frame(OneMoreCommand.SET_LIGHT_COLOR, v))
         }
+        "sound_mode" -> {
+            val v = SLEEP_MODES.entries.firstOrNull { it.value == option }?.key ?: return null
+            sleepMode = v
+            readBacks += frame(OneMoreCommand.GET_EQ_MODE)
+            listOf(frame(OneMoreCommand.SET_EQ_MODE, v))
+        }
         "smart_playback" -> {
             val v = AUTOPLAY.entries.firstOrNull { it.value == option }?.key ?: return null
             autoplay = v
@@ -524,6 +584,14 @@ public class OneMoreSession(public val model: OneMoreModel?) {
             volumeLimit = v
             readBacks += frame(OneMoreCommand.GET_MAX_SOUND_LIMIT)
             listOf(frame(OneMoreCommand.SET_MAX_SOUND_LIMIT, v))
+        }
+        "touch_hold_left", "touch_hold_right" -> {
+            val v = LONG_TOUCH.entries.firstOrNull { it.value == option }?.key ?: return null
+            val b = (longTouch ?: byteArrayOf(v.toByte(), v.toByte())).copyOf()
+            b[if (key == "touch_hold_left") 0 else 1] = v.toByte()
+            longTouch = b
+            readBacks += frame(OneMoreCommand.GET_LONG_TOUCH)
+            listOf(frame(OneMoreCommand.SET_LONG_TOUCH, b.u8(0), b.u8(1)))
         }
         "touch_double_whole", "touch_triple_whole" -> {
             val v = BOTH_ACTIONS.entries.firstOrNull { it.value == option }?.key ?: return null
@@ -609,8 +677,12 @@ public class OneMoreSession(public val model: OneMoreModel?) {
 
         /** One earbud's actions (clickMonaural) and the order 1MORE's app lists them in; some models lack the assistant (6). */
         private val EACH_ACTIONS = mapOf(0 to "none", 1 to "next", 2 to "previous", 3 to "volume_down", 4 to "volume_up", 5 to "play_pause", 6 to "voice_assistant")
+        private val LONG_TOUCH = mapOf(1 to "high", 2 to "low", 4 to "wind")
         private val EACH_ORDER = listOf(2, 1, 3, 4, 5, 6, 0)
         private const val EACH_ASSISTANT = 6
+
+        /** The music (0) and sleep (1) modes (HeadsetActivity: sendSppSetEQMode). */
+        private val SLEEP_MODES = linkedMapOf(0 to "music_mode", 1 to "sleep_mode")
 
         /** Both earbuds' actions (clickBinaural). */
         private val BOTH_ACTIONS = linkedMapOf(1 to "play_pause", 2 to "previous_next", 3 to "volume", 4 to "voice_assistant", 0 to "none")
@@ -624,9 +696,13 @@ public class OneMoreSession(public val model: OneMoreModel?) {
             OneMoreCommand.SET_AUTOPLAY to OneMoreCommand.GET_AUTOPLAY,
             OneMoreCommand.SET_SLEEP_DETECTION to OneMoreCommand.GET_SLEEP_DETECTION,
             OneMoreCommand.SET_HOT_WORD to OneMoreCommand.GET_HOT_WORD,
+            OneMoreCommand.SET_EQ_MODE to OneMoreCommand.GET_EQ_MODE,
+            OneMoreCommand.SET_VOCAL_ENHANCEMENT to OneMoreCommand.GET_VOCAL_ENHANCEMENT,
             OneMoreCommand.SET_DOUBLE_CLICK to OneMoreCommand.GET_DOUBLE_CLICK,
             OneMoreCommand.SET_TRIPLE_CLICK to OneMoreCommand.GET_TRIPLE_CLICK,
             OneMoreCommand.SET_CUSTOM to OneMoreCommand.GET_ALL_CUSTOM,
+            OneMoreCommand.SET_TOUCH_DISABLE to OneMoreCommand.GET_TOUCH_DISABLE,
+            OneMoreCommand.SET_LONG_TOUCH to OneMoreCommand.GET_LONG_TOUCH,
             OneMoreCommand.SET_EAR_RETURN to OneMoreCommand.GET_EAR_RETURN,
             OneMoreCommand.SET_EAR_RETURN_DEPTH to OneMoreCommand.GET_EAR_RETURN_DEPTH,
             OneMoreCommand.SET_MAX_SOUND_LIMIT to OneMoreCommand.GET_MAX_SOUND_LIMIT,
@@ -643,4 +719,4 @@ public class OneMoreSession(public val model: OneMoreModel?) {
  * 1MORE earbuds' EQ as they last reported it: the [preset] sound by the model's names, [custom] while they hold the
  * custom curve, and [gains] that curve in whole dB, where they reported one.
  */
-public data class OneMoreEq(val preset: String?, val custom: Boolean, val gains: List<Int>?)
+public data class OneMoreEq(val preset: String?, val custom: Boolean, val gains: List<Int>?, val tune: List<EqBandTune>? = null)

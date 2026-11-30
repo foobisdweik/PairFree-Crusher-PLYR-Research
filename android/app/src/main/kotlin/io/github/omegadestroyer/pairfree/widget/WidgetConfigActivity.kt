@@ -1,12 +1,11 @@
 package io.github.omegadestroyer.pairfree.widget
 
+import io.github.omegadestroyer.pairfree.Languages
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -44,11 +43,12 @@ import io.github.omegadestroyer.pairfree.protocol.widget.WidgetSlot
 import io.github.omegadestroyer.pairfree.ui.Chip
 import io.github.omegadestroyer.pairfree.ui.Label
 import io.github.omegadestroyer.pairfree.ui.Panel
-import io.github.omegadestroyer.pairfree.ui.StudioButton
-import io.github.omegadestroyer.pairfree.ui.StudioDialog
+import io.github.omegadestroyer.pairfree.ui.AppButton
+import io.github.omegadestroyer.pairfree.ui.AppDialog
 import io.github.omegadestroyer.pairfree.ui.Text
-import io.github.omegadestroyer.pairfree.ui.theme.Studio
-import io.github.omegadestroyer.pairfree.ui.theme.StudioTheme
+import io.github.omegadestroyer.pairfree.ui.theme.Look
+import io.github.omegadestroyer.pairfree.ui.theme.LookSystemBars
+import io.github.omegadestroyer.pairfree.ui.theme.LookTheme
 
 /**
  * Sets up a widget (docs/DESIGN.md, Widget): the paired earbuds PairFree can control, and for each the eight buttons. Nothing
@@ -57,19 +57,19 @@ import io.github.omegadestroyer.pairfree.ui.theme.StudioTheme
 class WidgetConfigActivity : ComponentActivity() {
     private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         widgetId = intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID) ?: AppWidgetManager.INVALID_APPWIDGET_ID
         // Cancelled until saved: Android then drops a widget that was never set up.
         setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return finish()
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
-        )
+        enableEdgeToEdge()
         setContent {
-            StudioTheme {
-                Column(Modifier.fillMaxSize().background(Studio.colors.background).systemBarsPadding()) {
+            LookTheme {
+                LookSystemBars()
+                Column(Modifier.fillMaxSize().background(Look.colors.background).systemBarsPadding()) {
                     Setup(applicationContext, ::save, ::finish)
                 }
             }
@@ -97,25 +97,25 @@ class WidgetConfigActivity : ComponentActivity() {
             Label(stringResource(R.string.widget_title))
             when {
                 !hub.hasPermission() -> NeedsPermission(context)
-                devices.isEmpty() -> Text(stringResource(R.string.widget_no_earbuds), color = Studio.colors.secondaryText)
+                devices.isEmpty() -> Text(stringResource(R.string.widget_no_earbuds), color = Look.colors.secondaryText)
                 open != null -> Buttons(context, open, layouts[open.address] ?: emptyList(), { layouts[open.address] = it; last = open.address }, { editing = null })
                 else -> {
-                    Text(stringResource(R.string.widget_follows_hint), color = Studio.colors.secondaryText)
+                    Text(stringResource(R.string.widget_follows_hint), color = Look.colors.secondaryText)
                     Panel {
                         for (device in devices) {
                             val set = layouts[device.address].orEmpty().count { it != WidgetSlot.Empty }
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(device.name, style = Studio.type.heading)
+                                    Text(device.name, style = Look.type.heading)
                                     Label(if (set == 0) stringResource(R.string.widget_not_set_up) else stringResource(R.string.widget_buttons_set, set))
                                 }
-                                StudioButton(stringResource(R.string.widget_title), { editing = device })
+                                AppButton(stringResource(R.string.widget_title), { editing = device })
                             }
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        StudioButton(stringResource(R.string.widget_cancel), onCancel, Modifier.weight(1f))
-                        StudioButton(
+                        AppButton(stringResource(R.string.widget_cancel), onCancel, Modifier.weight(1f))
+                        AppButton(
                             stringResource(R.string.widget_save),
                             { onSave(WidgetConfig(last ?: layouts.keys.firstOrNull(), layouts.toMap())) },
                             Modifier.weight(1f),
@@ -130,8 +130,8 @@ class WidgetConfigActivity : ComponentActivity() {
 
     @Composable
     private fun NeedsPermission(context: Context) {
-        Text(stringResource(R.string.widget_needs_permission), color = Studio.colors.secondaryText)
-        StudioButton(stringResource(R.string.widget_open_app), { context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) })
+        Text(stringResource(R.string.widget_needs_permission), color = Look.colors.secondaryText)
+        AppButton(stringResource(R.string.widget_open_app), { context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) })
     }
 
     /** One pair's eight buttons. A pair with none yet starts with a noise toggle and an EQ toggle where the earbuds have them. */
@@ -140,12 +140,12 @@ class WidgetConfigActivity : ComponentActivity() {
         val options = remember(device) { WidgetOptions.of(context, device) }
         val slots = WidgetStore.padded(saved.ifEmpty { defaults(options) })
         var editing by remember { mutableStateOf<Int?>(null) }
-        Text(device.name, style = Studio.type.heading)
-        if (options.needsConnection) Text(stringResource(R.string.widget_connect_once), color = Studio.colors.secondaryText)
+        Text(device.name, style = Look.type.heading)
+        if (options.needsConnection) Text(stringResource(R.string.widget_connect_once), color = Look.colors.secondaryText)
         if (options.noise.isEmpty() && options.eq.isEmpty()) {
-            Text(stringResource(R.string.widget_nothing_to_offer), color = Studio.colors.secondaryText)
+            Text(stringResource(R.string.widget_nothing_to_offer), color = Look.colors.secondaryText)
         } else {
-            Text(stringResource(R.string.widget_size_hint), color = Studio.colors.secondaryText)
+            Text(stringResource(R.string.widget_size_hint), color = Look.colors.secondaryText)
             for (row in 0 until 2) {
                 Panel {
                     for (i in row * WidgetGrid.PER_ROW until (row + 1) * WidgetGrid.PER_ROW) {
@@ -157,7 +157,7 @@ class WidgetConfigActivity : ComponentActivity() {
                         ) {
                             Label("${i + 1}", Modifier.padding(end = 4.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(describe(context, slot, options), color = if (slot == WidgetSlot.Empty) Studio.colors.label else Studio.colors.text)
+                                Text(describe(context, slot, options), color = if (slot == WidgetSlot.Empty) Look.colors.label else Look.colors.text)
                                 kindName(slot)?.let { Label(stringResource(it)) }
                             }
                         }
@@ -165,7 +165,7 @@ class WidgetConfigActivity : ComponentActivity() {
                 }
             }
         }
-        StudioButton(stringResource(R.string.widget_done), onBack, Modifier.fillMaxWidth(), primary = true)
+        AppButton(stringResource(R.string.widget_done), onBack, Modifier.fillMaxWidth(), primary = true)
         editing?.let { index ->
             SlotDialog(context, options, slots[index], onDismiss = { editing = null }) { slot ->
                 onChange(slots.toMutableList().also { it[index] = slot })
@@ -188,6 +188,8 @@ class WidgetConfigActivity : ComponentActivity() {
         is WidgetSlot.NoiseCycle -> R.string.widget_type_noise_cycle
         is WidgetSlot.Eq -> R.string.widget_type_eq
         is WidgetSlot.EqCycle -> R.string.widget_type_eq_cycle
+        WidgetSlot.UseForSound -> R.string.widget_type_use_for_sound
+        is WidgetSlot.Toggle -> R.string.widget_type_toggle
     }
 
     private fun describe(context: Context, slot: WidgetSlot, options: WidgetChoices): String {
@@ -199,6 +201,8 @@ class WidgetConfigActivity : ComponentActivity() {
             is WidgetSlot.NoiseCycle -> slot.choices.joinToString(" → ") { WidgetLabels.noise(context, it) }
             is WidgetSlot.Eq -> profile(slot.profileId)
             is WidgetSlot.EqCycle -> slot.profileIds.joinToString(" → ") { profile(it) }
+            WidgetSlot.UseForSound -> context.getString(R.string.widget_type_use_for_sound)
+            is WidgetSlot.Toggle -> WidgetLabels.toggle(context, slot.key)
         }
     }
 
@@ -208,6 +212,8 @@ class WidgetConfigActivity : ComponentActivity() {
         NOISE_CYCLE(R.string.widget_type_noise_cycle),
         EQ(R.string.widget_type_eq),
         EQ_CYCLE(R.string.widget_type_eq_cycle),
+        USE_FOR_SOUND(R.string.widget_type_use_for_sound),
+        TOGGLE(R.string.widget_type_toggle),
     }
 
     /** Edits one button: its kind, then the choice, or for a toggle the choices to step through in the order ticked. */
@@ -215,9 +221,10 @@ class WidgetConfigActivity : ComponentActivity() {
     private fun SlotDialog(context: Context, options: WidgetChoices, slot: WidgetSlot, onDismiss: () -> Unit, onPick: (WidgetSlot) -> Unit) {
         val kinds = Kind.entries.filter {
             when (it) {
-                Kind.EMPTY -> true
+                Kind.EMPTY, Kind.USE_FOR_SOUND -> true
                 Kind.NOISE, Kind.NOISE_CYCLE -> options.noise.isNotEmpty()
                 Kind.EQ, Kind.EQ_CYCLE -> options.eq.isNotEmpty()
+                Kind.TOGGLE -> options.toggles.isNotEmpty()
             }
         }
         var kind by remember {
@@ -228,6 +235,8 @@ class WidgetConfigActivity : ComponentActivity() {
                     is WidgetSlot.NoiseCycle -> Kind.NOISE_CYCLE
                     is WidgetSlot.Eq -> Kind.EQ
                     is WidgetSlot.EqCycle -> Kind.EQ_CYCLE
+                    WidgetSlot.UseForSound -> Kind.USE_FOR_SOUND
+                    is WidgetSlot.Toggle -> Kind.TOGGLE
                 },
             )
         }
@@ -241,7 +250,8 @@ class WidgetConfigActivity : ComponentActivity() {
                     is WidgetSlot.NoiseCycle -> slot.choices.mapNotNull { c -> options.noise.indexOf(c).takeIf { it >= 0 } }
                     is WidgetSlot.Eq -> listOfNotNull(options.eq.indexOfFirst { it.first == slot.profileId }.takeIf { it >= 0 })
                     is WidgetSlot.EqCycle -> slot.profileIds.mapNotNull { id -> options.eq.indexOfFirst { it.first == id }.takeIf { it >= 0 } }
-                    WidgetSlot.Empty -> emptyList()
+                    is WidgetSlot.Toggle -> listOfNotNull(options.toggles.indexOf(slot.key).takeIf { it >= 0 })
+                    WidgetSlot.Empty, WidgetSlot.UseForSound -> emptyList()
                 },
             )
         }
@@ -249,14 +259,15 @@ class WidgetConfigActivity : ComponentActivity() {
         val labels = when (kind) {
             Kind.NOISE, Kind.NOISE_CYCLE -> noiseLabels
             Kind.EQ, Kind.EQ_CYCLE -> eqLabels
-            Kind.EMPTY -> emptyList()
+            Kind.TOGGLE -> options.toggles.map { WidgetLabels.toggle(context, it) }
+            Kind.EMPTY, Kind.USE_FOR_SOUND -> emptyList()
         }
         val valid = when (kind) {
-            Kind.EMPTY -> true
-            Kind.NOISE, Kind.EQ -> ticked.size == 1
+            Kind.EMPTY, Kind.USE_FOR_SOUND -> true
+            Kind.NOISE, Kind.EQ, Kind.TOGGLE -> ticked.size == 1
             else -> ticked.size >= 2
         }
-        StudioDialog(stringResource(R.string.widget_title), onDismiss) {
+        AppDialog(stringResource(R.string.widget_title), onDismiss) {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (k in kinds) Chip(stringResource(k.label), k == kind) {
                     if (k != kind) {
@@ -264,7 +275,7 @@ class WidgetConfigActivity : ComponentActivity() {
                         ticked = emptyList()
                     }
                 }
-                if (cycle) Text(stringResource(R.string.widget_cycle_hint), color = Studio.colors.secondaryText)
+                if (cycle) Text(stringResource(R.string.widget_cycle_hint), color = Look.colors.secondaryText)
                 labels.forEachIndexed { index, label ->
                     val position = ticked.indexOf(index)
                     Row(
@@ -278,23 +289,25 @@ class WidgetConfigActivity : ComponentActivity() {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Label(if (position >= 0) (if (cycle) "${position + 1}" else "●") else "○", Modifier.padding(end = 4.dp), Studio.colors.accent)
+                        Label(if (position >= 0) (if (cycle) "${position + 1}" else "●") else "○", Modifier.padding(end = 4.dp), Look.colors.accent)
                         Text(label)
                     }
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StudioButton(stringResource(R.string.widget_cancel), onDismiss, Modifier.weight(1f))
-                StudioButton(
+                AppButton(stringResource(R.string.widget_cancel), onDismiss, Modifier.weight(1f))
+                AppButton(
                     stringResource(R.string.widget_done),
                     {
                         onPick(
                             when (kind) {
                                 Kind.EMPTY -> WidgetSlot.Empty
+                                Kind.USE_FOR_SOUND -> WidgetSlot.UseForSound
                                 Kind.NOISE -> WidgetSlot.Noise(options.noise[ticked.single()])
                                 Kind.NOISE_CYCLE -> WidgetSlot.NoiseCycle(ticked.map { options.noise[it] })
                                 Kind.EQ -> WidgetSlot.Eq(options.eq[ticked.single()].first)
                                 Kind.EQ_CYCLE -> WidgetSlot.EqCycle(ticked.map { options.eq[it].first })
+                                Kind.TOGGLE -> WidgetSlot.Toggle(options.toggles[ticked.single()])
                             },
                         )
                     },

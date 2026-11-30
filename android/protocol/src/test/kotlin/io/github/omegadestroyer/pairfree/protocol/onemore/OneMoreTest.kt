@@ -90,6 +90,25 @@ class OneMoreTest {
         assertEquals(1, OneMoreParser().feed(bad).size)
         val unknown = reply(0x0042, "01").bytes().also { it[8] = (it[8] + 1).toByte() }
         assertTrue(OneMoreParser().feed(unknown).isEmpty())
+        assertEquals(a.size + b.size + 2L, p.received)
+        assertEquals("55010100", hex(p.firstBytes))
+    }
+
+    @Test
+    fun parserTakesAnySecondHeadByte() {
+        // Neither of 1MORE's apps checks a reply's second byte, and Life heads the Q30's frames 11 01 (issues #58, #63).
+        val q30 = OneMoreFrame(OneMoreCommand.GET_BINAURAL_INFO, "00010203500102035a2800".hexBytes(), 1, 0x0101).bytes()
+        val other = OneMoreFrame(OneMoreCommand.GET_LISTEN_MODE, "02".hexBytes(), 2, 0x0102).bytes()
+        val p = OneMoreParser()
+        val got = p.feed(q30 + other)
+        assertEquals(listOf(OneMoreCommand.GET_BINAURAL_INFO, OneMoreCommand.GET_LISTEN_MODE), got.map { it.command })
+        assertTrue(got.all { it.fromEarbuds })
+        assertEquals(0L, p.skipped)
+        // With a second byte past 01 the XOR must match.
+        assertTrue(OneMoreParser().feed(other.copyOf().also { it[8] = (it[8] + 1).toByte() }).isEmpty())
+        // The session takes it as an answer.
+        val s = OneMoreSession(OneMoreModels.fromName("1MORE PistonBuds PRO Q30"))
+        assertTrue(s.answers(OneMoreFrame(OneMoreCommand.GET_BINAURAL_INFO), got[0]))
     }
 
     @Test
@@ -192,6 +211,73 @@ class OneMoreTest {
         val game = q21.change(SettingChange.Choice("connection_mode", "game"))!!.single()
         assertEquals(OneMoreCommand.SET_CONNECTION_MODE, game.command)
         assertEquals("01", hex(game.payload))
+    }
+
+    @Test
+    fun anEqAnswerCountsAsAChange() {
+        // Found with a virtual PistonBuds PRO Q30: the preset and the curve arrive in their own replies and change neither the rows nor
+        // the state, yet the Sound tab follows them, so receive() must say they changed.
+        val q30 = OneMoreSession(OneMoreModels.fromName("1MORE PistonBuds PRO Q30"))
+        assertNull(q30.eq)
+        assertTrue(q30.receive(reply(OneMoreCommand.GET_PRESET_SOUND, "02")))
+        assertEquals("bass_booster", q30.eq!!.preset)
+        assertFalse(q30.receive(reply(OneMoreCommand.GET_PRESET_SOUND, "02")))
+    }
+
+    @Test
+    fun theLifeModelsAndTheirTouchControls() {
+        // 1MORE Life 5.0.3: the ComfoBuds Pro's touch and hold per earbud (006D/006E: 1 strong, 2 mild, 4 wind) and the Mini's touch switch (0074/0075).
+        val pro = OneMoreSession(OneMoreModels.fromName("1MORE ComfoBuds Pro"))
+        assertTrue(OneMoreCommand.GET_LONG_TOUCH in pro.start().map { it.command })
+        pro.receive(reply(OneMoreCommand.GET_DOUBLE_CLICK, "01"))
+        pro.receive(reply(OneMoreCommand.GET_LONG_TOUCH, "0104"))
+        val rows = pro.groups.flatMap { it.settings }
+        assertEquals(Setting.Choice("touch_hold_left", "high", listOf("high", "low", "wind")), rows.first { it.key == "touch_hold_left" })
+        assertEquals(Setting.Choice("touch_hold_right", "wind", listOf("high", "low", "wind")), rows.first { it.key == "touch_hold_right" })
+        val set = pro.change(SettingChange.Choice("touch_hold_left", "low"))!!.single()
+        assertEquals(OneMoreCommand.SET_LONG_TOUCH, set.command)
+        assertEquals("0204", hex(set.payload))
+        val mini = OneMoreSession(OneMoreModels.fromName("1MORE ComfoBuds Mini"))
+        assertTrue(OneMoreCommand.GET_TOUCH_DISABLE in mini.start().map { it.command })
+        mini.receive(reply(OneMoreCommand.GET_DOUBLE_CLICK, "01"))
+        mini.receive(reply(OneMoreCommand.GET_TOUCH_DISABLE, "01"))
+        assertEquals(Setting.Toggle("touch_lock", true), mini.groups.flatMap { it.settings }.first { it.key == "touch_lock" })
+        val off = mini.change(SettingChange.Toggle("touch_lock", false))!!.single()
+        assertEquals(OneMoreCommand.SET_TOUCH_DISABLE, off.command)
+        assertEquals("00", hex(off.payload))
+        // The older equalizer list (Life's eq_content): 22 presets sent as their index.
+        val colour = OneMoreSession(OneMoreModels.fromName("1MORE ColorBuds 2"))
+        assertEquals(22, OneMoreModels.fromName("1MORE ColorBuds 2")!!.eqPresets.size)
+        assertEquals("0A", hex(colour.eqPreset("vocal_booster")!!.single().payload).uppercase())
+        // Life's other names for a model, matched with the case the app uses first.
+        assertEquals("EC305", OneMoreModels.fromName("1MORE PistonBuds PRO")!!.model)
+        assertEquals("EC302", OneMoreModels.fromName("1MORE PistonBuds Pro")!!.model)
+        assertEquals("EC302", OneMoreModels.fromName("1MORE Pistonbuds Pro")!!.model)
+        assertEquals("EC305", OneMoreModels.fromName("1MORE Pistonbuds PRO Q30")!!.model)
+        assertEquals("S51", OneMoreModels.fromName("1MORE Fit S51")!!.model)
+        // The Fit models tap per earbud, the S31 without the assistant; the SonoFlows are headphones.
+        assertEquals("each", OneMoreModels.fromName("1MORE Fit")!!.touch)
+        assertFalse(OneMoreModels.fromName("1MORE S31")!!.touchAssistant)
+        assertEquals(Form.HEADPHONES, OneMoreModels.fromName("1MORE SonoFlow SE")!!.form)
+    }
+
+    @Test
+    fun theSoundModeAndTheQ50sVoiceEnhancement() {
+        // The music and sleep modes (1MORE 2.1.3, HeadsetActivity) on the models with comfortableMelody; the Q50 alone has voice enhancement.
+        val q50 = OneMoreSession(OneMoreModels.fromName("1MORE Q50"))
+        val start = q50.start().map { it.command }
+        assertTrue(OneMoreCommand.GET_EQ_MODE in start && OneMoreCommand.GET_VOCAL_ENHANCEMENT in start)
+        q50.receive(reply(OneMoreCommand.GET_EQ_MODE, "01"))
+        q50.receive(reply(OneMoreCommand.GET_VOCAL_ENHANCEMENT, "00"))
+        val rows = q50.groups.flatMap { it.settings }
+        assertEquals(Setting.Choice("sound_mode", "sleep_mode", listOf("music_mode", "sleep_mode")), rows.first { it.key == "sound_mode" })
+        assertEquals(Setting.Toggle("voice_enhancement", false), rows.first { it.key == "voice_enhancement" })
+        val set = q50.change(SettingChange.Choice("sound_mode", "music_mode"))!!.single()
+        assertEquals(OneMoreCommand.SET_EQ_MODE, set.command)
+        assertEquals("00", hex(set.payload))
+        assertEquals("01", hex(q50.change(SettingChange.Toggle("voice_enhancement", true))!!.single().payload))
+        val z30 = OneMoreSession(OneMoreModels.fromName("1MORE Z30"))
+        assertTrue(OneMoreCommand.GET_VOCAL_ENHANCEMENT !in z30.start().map { it.command })
     }
 
     @Test
@@ -319,7 +405,9 @@ class OneMoreTest {
         // The earbuds answer the read in the same records; the custom preset sound (0C) means they hold the curve.
         s.receive(reply(OneMoreCommand.GET_EQ_PARAMETERS, hex(w.payload)))
         s.receive(reply(OneMoreCommand.GET_PRESET_SOUND, "0c"))
-        assertEquals(OneMoreEq(null, true, listOf(3, 0, 0, 0, 0, 0, 0, 0, 0, -3)), s.eq)
+        assertEquals(OneMoreEq(null, true, listOf(3, 0, 0, 0, 0, 0, 0, 0, 0, -3)), s.eq?.copy(tune = null))
+        // The records say where the bands are, too.
+        assertEquals(listOf(69, 282), s.eq?.tune?.take(2)?.map { it.hz })
         // A preset sound goes as its byte.
         assertEquals("0a", hex(s.eqPreset("pop")!!.single().payload))
         s.receive(reply(OneMoreCommand.GET_PRESET_SOUND, "0a"))

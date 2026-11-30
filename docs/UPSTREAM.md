@@ -20,9 +20,15 @@ brand's protocol doc. When it is reported, add the link; when the project fixes 
 | Space A40 (A3936): turning one side's single press off. OpenSCQ30 turns both sides' single, double and long presses off together; the Soundcore app sends `04 83` for the chosen side only, and the next state still has the other side on. | Owner's recording, `data/soundcore/reports/A3936_06.43.txt`; `docs/soundcore/PROTOCOL.md` section 6 | No |
 | Space A40 EQ write: the Soundcore app sends gender `FF` where OpenSCQ30 sends `00`, and an empty HearID curve as `FF` bytes ending in `00` where OpenSCQ30 sends all `FF`. | Same recording; `docs/soundcore/PROTOCOL.md` section 8 | No |
 | Q20i (A3004) EQ presets: the Soundcore app uses the A3005's preset set (Bass Booster as preset `7E 7E`, Rock ending +4, +5 dB), not the common set OpenSCQ30 gives the A3004. | User's recording, GitHub issue #11, `data/soundcore/reports/A3004_05.08.txt`; `docs/soundcore/PROTOCOL.md` section 12 | No |
-| Q20i (A3004) noise mode: the Soundcore app writes `06 81` with six bytes, the four sound mode bytes then `01 FC`; OpenSCQ30 writes the four. The state holds the two extra bytes after the sound modes. What they mean is not known. | Same recording | No |
+| Q20i (A3004) noise mode: the Soundcore app writes `06 81` with six bytes, the four sound mode bytes then the wind noise suppression bit (`01`) and the adaptive sensitivity as reported (`FC`); OpenSCQ30 writes the four. | User's recording, GitHub issue #11, and the app's own code (`A3004CmdService.M0`, Soundcore 5.0.35); `docs/soundcore/PROTOCOL.md` section 12 | No |
 | Sleep A20 (A6611): OpenSCQ30's library does not support it. A user's recording confirms its EQ (bytes 30-51), touch controls (53-56) and sleep timer (67-70, `15 85` writes, `15 03` reads). | User's recording, GitHub issue #8, `data/soundcore/reports/A6611_03.22.txt`; `docs/soundcore/PROTOCOL.md` section 11 | No |
 | Models the Soundcore app 2.9.9 reads without a feature OpenSCQ30 lists for them (`soundcore_app.lacks` in `data/soundcore/devices.json`). | Soundcore app 2.9.9's parsers; `docs/soundcore/PROTOCOL.md` section 10 | No |
+| Rock preset: the exposed Soundcore 3.3.0 tables for A3040/A3936/A3947/A3952/A3953 store visible gains `3, 2, -1, -1, 1, 3, 3, 3`; the recorded OpenSCQ30-derived `type_2` table stores `3, 2, -1, -1, 1, 3, 4, 5`. This is a raw-table discrepancy; final EQ serialization and hardware behavior have not been compared, and PairFree's preset data is unchanged. | [Protocol follow-up, 2026-11-13](soundcore/PROTOCOL_RESEARCH_2026_11_13.md): actual A3947/A3953 `g(17)` getters executed offline; all five source matrices compared. External fixtures: `E:\Builds\research\soundcore-protocol-2026-11-13\builder-probe\eq-results.json` and `preset-comparison.json`. | No |
+| P30i (A3959) and R50i NC sound mode block: OpenSCQ30 names the sixth byte "adaptive noise cancelling sensitivity level" (a slider 0 to 10) and reads the third as the ambient mode again; the Soundcore app's own code reads the third as the transparency option and the sixth as `isEnvironmentDetection` (1 means on), and no screen of the app offers a sensitivity slider or shows "wind detected". A user's R50i NC found the slider returns to 0. P31i (D1202) and R60i NC share the ANC page; their block is eight bytes with the side tone at the third byte. | Soundcore 5.0.35, `A3958AnalysisService.y3`, `A3958CmdService.M0`, `D1202AnalysisService.y3`, `D1202CmdService.M0` (`docs/soundcore/PROTOCOL.md` section 14); GitHub issue #43 | No |
+| P30i (A3959) and R50i NC sound modes write: the Soundcore app sends the mode in the first byte and 0 in the third, and 0 for the sensitivity byte the earbuds report as `FF`; OpenSCQ30 writes the mode twice. PairFree keeps the third byte as reported and writes 0 for `FF`. | User recording, GitHub issue #45, `data/soundcore/reports/A3959_01.65.txt`; `docs/soundcore/PROTOCOL.md` section 14 | No |
+| A3954 (Liberty 4 Pro) noise slider (1 to 11): on a real pair 1 to 5 is transparency and 7 to 11 noise cancelling; OpenSCQ30's a3954 module reads 1 to 5 as noise cancelling and 7 to 11 as transparency. A slider sent on the wrong side for its mode is moved back by the earbuds. | A user's Liberty 4 Pro, firmware 04.29 (pull request 42, issue #50 with a screen recording; `docs/soundcore/PROTOCOL.md` section 14) | No |
+| A3954 (Liberty 4 Pro) sound modes write: the Soundcore app sends five bytes (mode, slider, automatic pressure update, wind noise suppression, `FF`); OpenSCQ30's `SoundModes::bytes` sends four. | Soundcore 5.0.35, `A3954CmdService.M0` (`docs/soundcore/PROTOCOL.md` section 14) | No |
+| A3954 state: the app reads `easyChatOn` right after the spatial audio triple, then the dual-device audio focus byte, then the EQ compensation byte (pull request 42 split the second byte from the first). | Soundcore 5.0.35, `A3954AnalysisService.e1` | No |
 
 ## GalaxyBudsClient (Samsung)
 
@@ -33,6 +39,7 @@ brand's protocol doc. When it is reported, add the link; when the project fixes 
 | Finding a renamed pair by the model id in its service list: GalaxyBudsClient has the lookup, but its parsing reads the UUID's prefix instead of the id, so it never matches. | Samsung's Galaxy Buds plugin 9.0.10 (`BluetoothUuidUtil.getDeviceIdFromUUID`); `docs/samsung/PROTOCOL.md` section 4 | No |
 | Buds4 family state bytes 40 to 50: GalaxyBudsClient reads a hearing test value at 40, no auto adjust sound, and lighting at 50, so charging, extra clear calls and extra high ambient land on the wrong bytes. | Samsung's plugin; `docs/samsung/PROTOCOL.md` section 12 | No |
 | Buds4 family writes that differ: 121 (touch and hold's modes), 130 (ambient per earbud, no tone), 144 (touch lock, 10 bytes), 146 (touch and hold codes and each side's assistant), 175 (seamless connection, 1 = on), and the custom curve as equalizer 6 before 134 and 137. | Samsung's plugin; `docs/samsung/PROTOCOL.md` section 12 | No |
+| Galaxy Buds3 state bytes from 41: GalaxyBudsClient has head tracking at 41 and a lighting byte; Samsung's Buds3 plugin has auto adjust sound at 41, head tracking after it, no lighting byte, then adapt sound, the hot command version, voice boost, volume normalization and the digital assistant. Buds2 Pro revision 14 and later adds voice boost and volume normalization. | Samsung's Buds3 and Buds2 Pro plugins (`jellymgr`, `zenithmgr`); `docs/samsung/PROTOCOL.md` section 13 | No |
 | Models GalaxyBudsClient lacks: Buds On (SM-U600), H1 (SM-U700), T1 (SM-R545), with their model ids. | Samsung's plugin; `samsung_app` in `data/samsung/devices.json` | No |
 
 ## Gadgetbridge (Sony)
@@ -79,3 +86,36 @@ explicitly untested on hardware; this finding is also static vendor-app evidence
 | What | PairFree's evidence | Reported |
 |---|---|---|
 | BOS-RPC STATUS success: Earshot's BragiConnection accepts an absent or empty status body as success, and VirtualCrusher emits an empty STATUS. Skullcandy's SDK only recognizes a STATUS success when body byte 0 exists and equals zero; a missing byte follows its error path. Use the explicit success byte when building future PairFree support, pending contrary hardware evidence. | Skullcandy 5.0.6, `com/bragi/sdk/android/transport/rpc/l.invoke` (STATUS handling and getOrNull at payload offset 4); reference `app/src/main/kotlin/dev/earshot/bt/BragiConnection.kt` around 231-235 and `virtual/VirtualCrusher.kt` around 186-188; `docs/skullcandy/PROTOCOL.md` section 4 | No |
+
+## Huawei MBB reference comparisons
+
+The [Huawei model audit](huawei/MODELS.md) pins the public references and keeps their evidence separate from PairFree validation.
+
+| Difference | PairFree evidence | Reported |
+| --- | --- | --- |
+| The older OpenFreebuds Pro 3 profile labels preset 1 Bass and 2 Treble. | LibreBuds c7b0833 publishes a FreeBuds Pro 3 reply offering 2, 3, 5 and 9. PairFree uses the reported IDs with the matching profile labels. [Capture](https://github.com/librebuds/librebuds/blob/c7b0833/test-vectors/round2/equalizer.jsonl) | No |
+| LibreBuds and HuaweiPods offer settings the older AI Life app has no command for (spatial audio, rest reminders, paired devices and more). | HUAWEI Audio Connect 2.0.7.390 builds the same frames for them (docs/huawei/PROTOCOL.md section 15): confirmed from the maker's app, untried. | No |
+| Wind noise reduction is written as key 29 of `2B B4` for the FreeBuds SE 4 ANC. | Audio Connect's noise control screen writes `2B 94` and reads `2B 95` for the models its files flag for wind noise (the SE 4 ANC and SE 5 MAX). PairFree follows the app. | No |
+| The sound quality read (`2B A3`) is sent with an empty tag 1. | Audio Connect declares one byte for tag 1 and sends none (`d.q1`). PairFree follows the app. | No |
+| FreeBuds Pro 2 and 5i are offered press-and-hold choices. | Audio Connect's touch files for them (ZAA7, ZAA9, ZAAD) write no `2B 16` hold choice (the 5i only the call one), so PairFree offers none. | No |
+| The older OpenFreebuds EQ state request contains tags 1 through 8. | LibreBuds c7b0833 and HuaweiPods e2cf07e document the single tag 2 request, including FreeBuds 5 compatibility. [LibreBuds EQ facts](https://github.com/librebuds/librebuds/tree/c7b0833/android/protocol) | No |
+
+## OpenSCQ30: the voice prompt of the V20i and V40i (A3876, A3878)
+
+OpenSCQ30 (commit bc77a29) sets `voice_prompt` on these with `01 90` (`common/modules/flag.rs`, `flag!(VoicePrompt)`). The Soundcore app 5.0.35 shows
+their "voice prompt" switch from the state byte its parser names the touch tone (`A3876AnalysisService`, `A3878AnalysisService`) and writes it as the touch
+tone, `01 83` (`A3876MoreDataProvider`, `SoundcoreMoreVM.sendTouchToneCmd`). PairFree follows the app. Not tried on the earbuds, so which of the two (or
+both) the earbuds take is not known.
+
+## Baseus MH1 headphones control utility
+
+The collaborator supplied `Baseus_MH1_headphones_ctl-main.zip` with a Python utility and its vendor-app captures.
+The archive has no license file. PairFree uses the capture facts and independently implements the protocol.
+
+- Captured SDP and control packets confirm the Bowie MH1 raw serial route. The utility names `BA01` as both status and reset.
+  `HeadPhoneMainActivity` sends it as a status query, and the capture shows the status fields it returns.
+- The capture notes include eight-band custom EQ examples. Baseus 2.18.0's `EarEqDefaultRegulationPresenter`
+  establishes the encoding, and the custom EQ UI checks `AA31` for status 1.
+- The utility leaves sleep mode and some gesture assignments outside its scope. The APK supplies the sleep switch at
+  `SleepHelperViewModel.N`, the local timer in `SleepHelperActivity`, and the MH1 gesture lists under `assets/gesture/`.
+  See [Baseus protocol](baseus/PROTOCOL.md).
