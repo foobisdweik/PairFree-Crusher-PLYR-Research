@@ -27,7 +27,7 @@
 // Slave E021 (direct) and rewrites any that differ. It never creates a missing key or one with another length, and it
 // refuses analog values above +600, the safe maximum on this device (STREAM 369). The headset applies new values at the next volume step. At most 2 writes per key
 // per unchanged reading.
-// Usage: aux_guard [--log PATH] [--interval SECONDS] [--dry-run] [--duration SECONDS] [--no-freeze] [--ratio 10..20]
+// Usage: aux_guard [--log PATH] [--interval SECONDS] [--dry-run] [--duration SECONDS] [--no-freeze] [--ratio 0..20]
 //                  [--analog-gain CENTIDB (default 600, max 600)] [--no-gain] [--gain-every POLLS (default 20)]
 // --dry-run logs "would-set"/"would-nv" in place of sending. --duration stops after that many seconds (testing).
 // --no-freeze turns the F323 freeze and recovery off (F323 is still read and logged).
@@ -53,7 +53,8 @@ while let a = it.next() {
   case "--no-gain": enforceGain = false
   case "--gain-every": gainEvery = max(1, Int(it.next() ?? "") ?? 20)
   // Below 10 the line-in gain itself drops (index min(ratio, 10)), so only 10..20 keep aux at 0 dB.
-  case "--ratio": guard let r = UInt8(it.next() ?? ""), (10...20).contains(r) else { FileHandle.standardError.write("--ratio needs 10..20\n".data(using: .utf8)!); exit(64) }; safeRatio = r
+  // 0..9 are allowed on request (user, 2026-12-01); 0 mutes aux (-100 dB).
+  case "--ratio": guard let r = UInt8(it.next() ?? ""), (0...20).contains(r) else { FileHandle.standardError.write("--ratio needs 0..20\n".data(using: .utf8)!); exit(64) }; safeRatio = r
   default: FileHandle.standardError.write("unknown arg \(a)\n".data(using: .utf8)!); exit(64)
   }
 }
@@ -285,7 +286,8 @@ final class Guard: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
       }
     }
     if let w = gainFix() { queue = [w]; pump(); return }
-    let deviates = ratio != Int(safeRatio) || gain != 0
+    // Below 10 the target itself lowers the line-in gain, so only the ratio is checked there.
+    let deviates = ratio != Int(safeRatio) || (safeRatio >= 10 && gain != 0)
     if jack == 0 || !deviates { attempts = 0; gaveUp = false; schedulePoll(); return }
     if attempts >= 2 {
       if !gaveUp { emit(["kind": "gave-up", "ratio": ratio, "line_in_gain": gain]); gaveUp = true }
