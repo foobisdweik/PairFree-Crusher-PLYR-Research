@@ -63,6 +63,10 @@ digraph firmware_map {
     n_ram_0420F43C [id="n_ram_0420F43C", label="ram:0420F43C\naux path bytes", shape=cylinder];
     n_ram_0423F34B [id="n_ram_0423F34B", label="ram:0423F34B\nmax level", shape=cylinder];
     n_fn_082456A0 [id="n_fn_082456A0", label="fn:082456A0\njack-detect consumer", shape=box];
+    n_fn_082454BC [id="n_fn_082454BC", label="fn:082454BC\naux path writer", shape=box];
+    n_fn_082455A4 [id="n_fn_082455A4", label="fn:082455A4\naux route start/stop", shape=box];
+    n_nv_F323 [id="n_nv_F323", label="nv:F323\nsaved aux path", shape=cylinder];
+    n_ram_042479A0 [id="n_ram_042479A0", label="ram:042479A0\naux vote hold flag", shape=cylinder];
   }
   subgraph cluster_3 {
     label="boom mic detect"; fontname="Helvetica"; style=rounded;
@@ -157,6 +161,14 @@ digraph firmware_map {
   n_ev_grp10 -> n_fn_0824D6D8 [color="#0969da", style=solid, penwidth=1, tooltip="event 0x0F sets vote 1 [static] (STREAM 194)"];
   n_ev_grp10 -> n_fn_0824D700 [color="#0969da", style=solid, penwidth=1, tooltip="event 0x10 clears vote 1 [static] (STREAM 194)"];
   n_fn_0824D6D8 -> n_ram_0420F4D8 [color="#0969da", style=solid, penwidth=1, tooltip="vote byte [static] (STREAM 193)"];
+  n_fn_082456A0 -> n_fn_082454BC [color="#0969da", style=solid, penwidth=1, tooltip="event 0x7D writes path = jack value [static] (STREAM 343)"];
+  n_fn_082456A0 -> n_fn_082455A4 [color="#0969da", style=solid, penwidth=1, tooltip="event 0x7D starts or stops the aux route if the gate is 1 [static] (STREAM 343)"];
+  n_fn_082454BC -> n_ram_0420F43C [color="#0969da", style=solid, penwidth=1, tooltip="path byte F43D [static] (STREAM 342)"];
+  n_fn_082454BC -> n_nv_F323 [color="#0969da", style=solid, penwidth=1, tooltip="saves the path when save != 0 [static] (STREAM 342)"];
+  n_nv_F323 -> n_fn_082456A0 [color="#0969da", style=solid, penwidth=1, tooltip="value 0 disables the jack handler [static] (STREAM 343)"];
+  n_fn_082455A4 -> n_fn_0824D700 [color="#0969da", style=solid, penwidth=1, tooltip="clears vote 2 at jack 0 [static] (STREAM 344)"];
+  n_fn_082455A4 -> n_fn_0824D6D8 [color="#0969da", style=solid, penwidth=1, tooltip="sets vote 2 at jack 1 [static] (STREAM 344)"];
+  n_ram_042479A0 -> n_fn_082455A4 [color="#0969da", style=solid, penwidth=1, tooltip="flag 1 blocks the vote 2 set [static] (STREAM 344)"];
   n_race_2C82_000B -> n_ev_grp1_4C [color="#0969da", style=solid, penwidth=1, tooltip="1-byte ratio [static] (STREAM 73)"];
   n_ev_grp1_4C -> n_ram_0420F35C [color="#0969da", style=solid, penwidth=1, tooltip="set ratio [static] (STREAM 72)"];
   n_ev_key_210_211 -> n_ram_0420F35C [color="#0969da", style=solid, penwidth=1, tooltip="step +/- [static] (STREAM 70)"];

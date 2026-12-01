@@ -1,0 +1,5 @@
+start 06:49:03
+purpose: boom-mic plug/unplug with NVKEY F323 = "0" (30 00) on the Master; expect no path drop and no aux vote clear
+master: jack 04247684, aux path 0420F43C, votes 0420F4D8, mic flag 04247728, F323 via 0A0C. aux_guard running on the same link.
+stop 06:51:05 (user stop after test; watch ran 100.8 s, 4 Master values + F323, about 0.45 s per cycle)
+user report by ear: audio did not cut out

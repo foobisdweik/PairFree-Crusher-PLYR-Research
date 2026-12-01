@@ -2,7 +2,7 @@
 
 Master `SG200X v1.0.0.35` (AB1585 dual chip). Runtime address = file offset + `0x0806B000`.
 Slave addresses (marked `Slave`) use file offset + `0x08015000`; Slave RAM is `0x142xxxxx` (STREAM 124).
-Last synced with STREAM.md: 2026-11-28 (line 332).
+Last synced with STREAM.md: 2026-12-01 (line 369).
 
 ## Conventions
 
@@ -26,6 +26,8 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - reply: `05 5B 05 00 82 2C <status> 0B 00`, status 0 = ok [live]
 - a SET of 10 while the ratio is already 10 still runs the ratio-10 helper (prompt `0x30`); heard as a short blip per SET [live, inferred] (STREAM 303)
 - type: u8. range: 0..20 [static]
+- meaning: Game/Chat balance; 20 = 100 % Chat, 0 = 100 % Game, per the iOS app UI [live, user report] (STREAM 357)
+- aux (line-in) is on the Chat side; Bluetooth and dongle port 1 are on the Game side [inferred] (STREAM 358)
 - dongle mode: headset ratio read through the dongle `0x80` path = 20 [live] (STREAM 180)
 - dongle mode: SET over the `0x80` path works (19, then 20), status 00 [live] (STREAM 182)
 - dongle mode: Skull-HQ sends it to the agent recipient: `REMOTE` (`0x80`, the headset) when on the dongle [static, SDK source] (STREAM 165)
@@ -98,7 +100,7 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - `+4` type 1 port 1 record [static] (STREAM 176)
 - `+7` type 3 record; `+0xA` type 5 record [static] (STREAM 176)
 - `+0x13`, `+0x33` stream 0 / stream 1 active flags [static] (STREAM 176); meaning [inferred]
-- which port is game [open]
+- which port is game: port 1 probably, since it falls to 0 % at 20 = 100 % Chat [inferred] (STREAM 358)
 - live 2026-11-12: `+0` = `04`, `+1` = `01 00 64`, `+4` = `01 01 64` (100 % / 100 %), `+7`/`+0xA` zero [live] (STREAM 179)
 - live: flags `+0x13`, `+0x33` = 0 (no dongle stream active) [live] (STREAM 179)
 - live: levels 100/100 while the headset ratio is 20 (expected 100/0) [live] (STREAM 180); cause not known; "no re-send on link setup" is contradicted by the replug [live] (STREAM 185)
@@ -178,6 +180,7 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - dongle playback (Mac to "Dongle Game") and eject with no Skull-HQ left the mix at 8, gain at -193 and `F601` at 8; aux played after the eject [live] (STREAM 266)
 - ratios 10..20 all give 0 dB, because `fn:08221C08` caps the index at 10; steps above 10 only lower Bluetooth and dongle audio [static] (STREAM 268)
 - Mac workaround `aux_guard` sends SET ratio 10 while `ram:04247684` jack detect = 1 and the ratio is not 10 or this word is not 0; first SET 8 -> 10 gave gain -193 -> 0 [live] (STREAM 268, 269)
+- `aux_guard` target changed to ratio 20 on 2026-12-01; SET 10 -> 20 kept this word at 0 [live] (STREAM 356)
 
 ### fn:082206A8 level-to-gain lookup
 - `(level, 1 or 0, scenario 0..10)`; per scenario reads a header NVKEY (`E081`/`E082`/`E085`/`E086`/`E089`) and a table pair (`E010`/`E020`, `E011`/`E021`, `E012`/`E022`, `E014`/`E024`, `E015`/`E025`, `E017`/`E027`, `E018`/`E028`, `E05D`) [static] (STREAM 270)
@@ -200,6 +203,7 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - hardware range of the analog value is in DSP code (Xtensa), not disassembled [open] (STREAM 279)
 
 ### nv:E085 line-in volume map
+- seen: level 0..30 -> b `0 8 16 25 33 41 50 53 56 60 63 66 70 71 73 75 76 78 80 81 83 85 86 88 90 91 93 95 96 98 100`, 2026-12-01 [live] (STREAM 361)
 - 31 levels; one array all 0, one array of digital indices 0, 8, 16, 25 .. 98, 100 (level 30 -> 100) [live] (STREAM 271)
 - the 0..100 array is the digital index, because `E011[0]` = -120 dB would silence aux [inferred] (STREAM 272)
 - the 0..100 array indexes the analog table `nv:E021` too; the all-zero first array is not used by scenario 7 [static] (STREAM 276)
@@ -207,9 +211,13 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - Slave copy: 172 bytes, 16 levels, header `16 15 15 00` [live] (STREAM 275)
 
 ### nv:E011 line-in digital gain table
+- per level: 1-6 in 5 dB steps (-55 .. -30), 6-12 in 2 dB steps, 12-30 in 1 dB steps (-18 .. 0 dB), 2026-12-01 [live] (STREAM 361)
+- written (Master): levels 12-30 now even steps -18 -> +3.00 dB (about 1.17 dB), levels 0-12 unchanged, 2026-12-01 [live] (STREAM 363)
+- applied at 0.01 dB resolution (+1.83, +0.67 dB seen in `0x04211B84`) [live] (STREAM 364); too loud by ear, factory curve restored 07:34 [live] (STREAM 365)
 - type: 101 x i16, 0.01 dB. values -12000, -5900, then +50 per step to 0 at index 100; max 0 [live] (STREAM 271)
 
 ### nv:E021 line-in analog gain table
+- limit: +600 (+6.00 dB) is the safe maximum on this device; higher values cause damage [live, user report] (STREAM 369)
 - type: 101 x i32, 0.01 dB. every entry -200 (-2.00 dB); all analog tables `E020`-`E028` are the same [live] (STREAM 271)
 - Master bytes read 3 times, identical; backup in `audio-route/live/gain-nvkeys/read-1.jsonl` [live] (STREAM 274)
 - Slave copy: every entry -100 (-1.00 dB), equal to Slave image data [live, static] (STREAM 275, 280)
@@ -228,6 +236,16 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - by ear at +400: louder and clean [live] (STREAM 294)
 - by ear at +400 (Slave still -100): both ears equally loud, so the Master value probably sets both ears [live, inferred] (STREAM 295)
 - seen: Slave every entry +400 after a direct write on 2026-11-13 08:33 (factory -100 in `slave-read-1.jsonl`) [live] (STREAM 296)
+- seen: both chips still +400 on 2026-11-30 02:10 [live] (STREAM 335)
+- seen: both chips +400 and applied analog word 400 after a power cycle, 2026-12-01 [live] (STREAM 355)
+- written: both chips +600 (+6.00 dB), read-back match, 2026-12-01 [live] (STREAM 359)
+- applied: analog word 400 -> 600 at the first volume step after the write [live] (STREAM 360)
+- +600 sounded clean by ear [live, user report] (STREAM 362)
+- written: both chips +800 (+8.00 dB), read-back match; user's final value, 2026-12-01 [live] (STREAM 362)
+- restored: Master -200, Slave -100 (shipped values) at 07:38 after the user found it too loud, 2026-12-01 [live] (STREAM 366)
+- written: +800 then +600 on both chips (user's choice), read-backs match, 2026-12-01 [live] (STREAM 367)
+- `aux_guard` reads it about every 60 s and rewrites it to +600 if it differs [live: read path only] (STREAM 368)
+- seen: Master and Slave still every entry +400 on 2026-11-28 18:36, after a power-off/power-on/pairing prompt sequence; not reset to image or shipped values [live] (STREAM 333, 334)
 
 ### nv:E05D digital gain table (scenario 10)
 - type: 101 x i16, 0.01 dB. -9600, then -5700 + 100 per step to +4200; level map `E089` caps the index at 58 (0 dB) [live] (STREAM 271)
@@ -290,6 +308,7 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - seen: both back to 4 (`line_in` via 3) after an aux cable reseat [live] (STREAM 212)
 - seen: both 4 -> 2 at each aux unplug and 2 -> 4 at each plug, Mac and iPhone alike [live] (STREAM 216); aux audio normal by ear at every step [live] (STREAM 218, 219)
 - seen: `line_in` state 4 again with the Mac plugged in directly, 2026-11-11 [live] (STREAM 99)
+- seen: `line_in` 4 -> 2 -> 4 (about 2 s) and `line_out` 4 -> 2 -> 4 (about 12 s) at a boom-mic plug, restored without a cable reseat, 2026-12-01 [live] (STREAM 336)
 
 ### ram:0423F72C audio transmitter table (0x54 bytes each)
 - `+0` state (3 = running), `+1` DSP stream, `+0xC` 0x48-byte config [static]
@@ -327,6 +346,10 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - seen: 0 with the aux cable reported plugged in, no boom mic, 2026-11-25 [live] (STREAM 311)
 - seen: 1 after a reseat of both ends, MacBook jack as source, 2026-11-25 [live] (STREAM 312)
 - detect mechanism: source pulls the detect line low against the pull-up; amp output probably gives no DC path [inferred, unverified] (STREAM 115)
+- seen: 1 -> 0 about 3 s after a boom-mic plug, 1 again about 5 s later, aux cable untouched; no change at the unplug or the second plug, 2026-12-01 [live] (STREAM 336, 337)
+- the mic-plug 1 -> 0 is probably the pin reading high, not a pin reconfiguration: config cache and callback table unchanged 3-12 s after [inferred] (STREAM 338)
+- seen: 0 for about 0.7-1.7 s at each boom-mic plug and unplug (3 of 4 events; the 4th may fall between 0.9 s polls), 2026-12-01 [live] (STREAM 339)
+- by ear: aux cuts out twice in the first 2-3 s of each mic plug and unplug [live] (STREAM 340)
 
 ### pin:jackdet line-in detect pin (family B, index 1)
 - index source: `tbl:082FFC0E` = `0x01`; second detect pin `0x082FFC2E` = `0xFF` (none) [static] (STREAM 105)
@@ -335,6 +358,7 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - family B = SDK RTC GPIO (4 pins); config = digital input, pull-up on, pull-down off [inferred] (STREAM 109)
 - interrupt callback `fn:0824172C`, table `0x04212394 + 0x30 + 4*idx` [static] (STREAM 110)
 - which jack contact it connects to [open] (no schematic)
+- seen: `0x04212394..0x04212413` (config cache and callback table) unchanged 3-12 s after each boom-mic plug and unplug, 2026-12-01 [live] (STREAM 337)
 
 ### fn:0824172C jack-detect edge callback
 - with `0x04247685` = 1: cancel and repost module `0x27` event `0x7E`, delay 300 (debounce) [static] (STREAM 111); time unit [open]
@@ -363,12 +387,45 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - seen: `05 01 1E 01` again with the Mac plugged in directly, 2026-11-11 [live] (STREAM 99)
 - seen: `05 01 1E 00` (gate 0) with jack seen and the dongle linked, aux silent, 2026-11-12 [live] (STREAM 187)
 - seen: `05 01 12 01` (level 18) with jack seen, no dongle, 2026-11-14 [live] (STREAM 297)
+- seen: path 1 -> 0 for about 1.5 s at each boom-mic plug, 2026-12-01 [live] (STREAM 336)
+- seen: path 1 -> 0 for about 0.7-1.2 s right after a mic-plug jack dip ends, at plug and unplug, 2026-12-01 [live] (STREAM 339)
+- that drop is a reaction to the jack dip, not a separate trigger [inferred] (STREAM 341)
+- only writer of path `F43D`: `fn:082454BC` [static] (STREAM 342)
 
 ### ram:0423F34B max level
 - type: u8. seen: 30 [live]. source of `fn:0821E5D4` [static]
 
 ### fn:082456A0 jack-detect consumer
 - consumer of event `0x27/0x7D` from `fn:08241970`; acts on the route path [static] (STREAM 117)
+- on `0x7D` with jack value v: returns early only if `nv:F323` reads as 0; then `0x0824560C(v)` (posts group 1 / `0x26`), `fn:082454BC(v, 0)`, `0x0823FFC8(3, &v, 1)`, and `fn:082455A4(v)` if gate `F43F` != 0 [static] (STREAM 343)
+- group `0x1F`: event 4 = `fn:082454BC(v, 1)`, `0xFF` toggles; events 1/2 = `fn:082454BC(ev == 1, 0)`; event `0x94` = `fn:082455A4` [static] (STREAM 344)
+- group 2 key `0x200` posts `0x1F/4` with `0xFF` (toggle path) [static] (STREAM 344)
+- group 2 key `0x3E` flips `ram:042479A0` and sets or clears vote 2 to match [static] (STREAM 344)
+
+### fn:082454BC aux path writer
+- `(v, save)`: stores v to `0x0420F43D` at `0x082454D2`; if save != 0, writes v as decimal text to `nv:F323` [static] (STREAM 342)
+- callers: `0x0824583C`, `0x08245AA8`, `0x08245B14`, `0x08245B76`, all in `fn:082456A0` [static] (STREAM 342)
+- writes path 0 during a mic-plug jack dip, then 1 at the next jack event [inferred] (STREAM 346)
+
+### fn:082455A4 aux route start/stop
+- v == 1: route start on `*0x04247994`, and on `*0x0424799C` if `0x042479A1` == 0; set vote 2 if `ram:042479A0` == 0 [static] (STREAM 344)
+- v == 0: route stop on `*0x04247994`; if `0x042479A1` == 0, clear vote 2 and route stop on `*0x0424799C` [static] (STREAM 344)
+- only aux-vote clearer besides key `0x3E`; other `fn:0824D700` callers pass index 0 or 1 [static] (STREAM 344)
+- why the vote clear is read 1-2 s before the path drop [open] (STREAM 346)
+
+### nv:F323 saved aux path
+- type: decimal text, parsed with `0x082EA500` (strtol base 10) [static] (STREAM 343)
+- written by `fn:082454BC` when save != 0 [static] (STREAM 342)
+- seen: absent (status `0xFC`) on both chips, so the jack handler always runs [live] (STREAM 345)
+- seen: created on the Master by RACE `0x0A0D` as `31 00`, then set to `30 00` ("0"), with path 1 and jack 1, 2026-12-01 [live] (STREAM 349)
+- with "0": two mic-plug jack dips (5-14 s) left path and votes unchanged; no cut-out by ear, 2026-12-01 [live] (STREAM 350)
+- start-up with "0": path 0 although jack 1, aux silent; writing "1" does not restore the path, the next jack event does [live] (STREAM 353, 354)
+- `aux_guard` keeps it at "0" while path 1 and jack 1, and writes "1" when path 0 and "0"; freeze and unfreeze both seen 2026-12-01 [live] (STREAM 352, 353)
+- read at start-up (`0x082457B4`): 0 forces path 0 (aux off); non-zero or absent sets the path from the jack [static] (STREAM 347)
+- meaning: saved user aux on/off, toggled by event `0x1F/4` [inferred] (STREAM 348); "0" would disable aux at the next power-on, not hold it on [inferred] (STREAM 348)
+
+### ram:042479A0 aux vote hold flag
+- type: u8; flipped by key `0x3E`; when 1, `fn:082455A4(1)` does not set vote 2 [static] (STREAM 344)
 
 ## Subsystem: boom mic detect
 
@@ -485,6 +542,7 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - seen: `00 00 01 01` -> `00 00 00 01` at a boom-mic plug, not restored after unplug, 2026-11-12 [live] (STREAM 210)
 - index 0 set about 0.3-1.4 s after the Mac opens a SCO link (Sound Settings input meter), cleared when SCO closes; outranks aux [live] (STREAM 299)
 - index 0 = Bluetooth call (HFP/SCO) source [inferred] (STREAM 299)
+- seen: aux vote clear for about 0.5-1 s at each boom-mic plug and unplug, then set again, 2026-12-01 [live] (STREAM 339)
 
 ### ram:0420F4C4 MCU mask (u16)
 - writer `fn:0824D428`, sends `02 01 hi lo` over I2C [static]
@@ -765,6 +823,14 @@ Last synced with STREAM.md: 2026-11-28 (line 332).
 - ev:grp10 -> fn:0824D6D8 : event 0x0F sets vote 1 [static] (STREAM 194)
 - ev:grp10 -> fn:0824D700 : event 0x10 clears vote 1 [static] (STREAM 194)
 - fn:0824D6D8 -> ram:0420F4D8 : vote byte [static] (STREAM 193)
+- fn:082456A0 -> fn:082454BC : event 0x7D writes path = jack value [static] (STREAM 343)
+- fn:082456A0 -> fn:082455A4 : event 0x7D starts or stops the aux route if the gate is 1 [static] (STREAM 343)
+- fn:082454BC -> ram:0420F43C : path byte F43D [static] (STREAM 342)
+- fn:082454BC -> nv:F323 : saves the path when save != 0 [static] (STREAM 342)
+- nv:F323 -> fn:082456A0 : value 0 disables the jack handler [static] (STREAM 343)
+- fn:082455A4 -> fn:0824D700 : clears vote 2 at jack 0 [static] (STREAM 344)
+- fn:082455A4 -> fn:0824D6D8 : sets vote 2 at jack 1 [static] (STREAM 344)
+- ram:042479A0 -> fn:082455A4 : flag 1 blocks the vote 2 set [static] (STREAM 344)
 
 - race:2C82/000B -> ev:grp1/4C : 1-byte ratio [static] (STREAM 73)
 - ev:grp1/4C -> ram:0420F35C : set ratio [static] (STREAM 72)
