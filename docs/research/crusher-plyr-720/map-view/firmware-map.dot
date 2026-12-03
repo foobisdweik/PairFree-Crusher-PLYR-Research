@@ -105,6 +105,7 @@ digraph firmware_map {
   subgraph cluster_5 {
     label="Crusher bass driver (chip 0x11)"; fontname="Helvetica"; style=rounded;
     n_dev_11 [id="n_dev_11", label="dev:11\nCrusher bass driver", shape=component];
+    n_ram_04247C50 [id="n_ram_04247C50", label="ram:04247C50\nCrusher boost mode cache (u8)", shape=cylinder];
     n_ram_0420F4B0 [id="n_ram_0420F4B0", label="ram:0420F4B0\nCrusher level (current, target)", shape=cylinder];
     n_fn_0824D104 [id="n_fn_0824D104", label="fn:0824D104\nCrusher gain writer (level)", shape=box];
     n_pin_Slave_dial [id="n_pin_Slave_dial", label="pin:Slave:dial\nCrusher dial input", shape=octagon];
@@ -145,6 +146,8 @@ digraph firmware_map {
     n_race_port_cosys [id="n_race_port_cosys", label="race-port:cosys\nchip-to-chip RACE port", shape=ellipse];
   }
   n_race_2CD0__2CD9 -> n_ram_04247C36 [color="#1a7f37", style=solid, penwidth=2, tooltip="`2CD9` reads the EQ preset index [live] (STREAM 162, 230)"];
+  n_race_2CD0__2CD9 -> n_ram_04247C50 [color="#1a7f37", style=solid, penwidth=2, tooltip="`2CD8` reads the boost mode; Skull-HQ \"dynamic bass\" sets it [live] (STREAM 370, 371)"];
+  n_ram_04247C50 -> n_dev_11 [color="#0969da", style=solid, penwidth=1, tooltip="boost mode picks reg `0x27` `0x20` / `0x30` [static] (STREAM 32)"];
   n_pin_micdet -> n_fn_082434CC [color="#0969da", style=solid, penwidth=1, tooltip="interrupt on level change [static] (STREAM 202, 203)"];
   n_fn_082434CC -> n_ev_grp46_1 [color="#0969da", style=solid, penwidth=1, tooltip="debounce, delay 300 [static] (STREAM 203)"];
   n_ev_grp46_1 -> n_fn_08243664 [color="#0969da", style=solid, penwidth=1, tooltip="via fn:08233F64 [static] (STREAM 203)"];

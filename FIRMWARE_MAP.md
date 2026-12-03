@@ -2,7 +2,7 @@
 
 Master `SG200X v1.0.0.35` (AB1585 dual chip). Runtime address = file offset + `0x0806B000`.
 Slave addresses (marked `Slave`) use file offset + `0x08015000`; Slave RAM is `0x142xxxxx` (STREAM 124).
-Last synced with STREAM.md: 2026-12-01 (line 369).
+Last synced with STREAM.md: 2026-12-03 (line 389).
 
 ## Conventions
 
@@ -242,9 +242,15 @@ Last synced with STREAM.md: 2026-12-01 (line 369).
 - applied: analog word 400 -> 600 at the first volume step after the write [live] (STREAM 360)
 - +600 sounded clean by ear [live, user report] (STREAM 362)
 - written: both chips +800 (+8.00 dB), read-back match; user's final value, 2026-12-01 [live] (STREAM 362)
+- read +600 on every entry just before the +500 write; the earlier +800 (STREAM 362) had been changed back at an unrecorded time, 2026-12-01 [live] (STREAM 375)
+- written: both chips +500 (+5.00 dB), read-back match; user's later request, 2026-12-01 [live] (STREAM 375)
+- applied analog word `0x04211B98` read 500 after the +500 write, 2026-12-01 [live] (STREAM 376)
 - restored: Master -200, Slave -100 (shipped values) at 07:38 after the user found it too loud, 2026-12-01 [live] (STREAM 366)
 - written: +800 then +600 on both chips (user's choice), read-backs match, 2026-12-01 [live] (STREAM 367)
 - `aux_guard` reads it about every 60 s and rewrites it to +600 if it differs [live: read path only] (STREAM 368)
+- The legacy guard logged write attempts for both chips after reading +500 prefixes, then logged target matches on each chip on 2026-12-01 [live: historical guard log] (STREAM 384)
+- seen: all 101 entries on both chips read +600 before the 2026-12-03 correction and +500 after it, with byte-for-byte verification [live] (STREAM 385)
+- legacy launch agent now supplies an explicit +500 target; the first poll matched both tables [live] (STREAM 386)
 - seen: Master and Slave still every entry +400 on 2026-11-28 18:36, after a power-off/power-on/pairing prompt sequence; not reset to image or shipped values [live] (STREAM 333, 334)
 
 ### nv:E05D digital gain table (scenario 10)
@@ -389,6 +395,7 @@ Last synced with STREAM.md: 2026-12-01 (line 369).
 - seen: `05 01 12 01` (level 18) with jack seen, no dongle, 2026-11-14 [live] (STREAM 297)
 - seen: path 1 -> 0 for about 1.5 s at each boom-mic plug, 2026-12-01 [live] (STREAM 336)
 - seen: path 1 -> 0 for about 0.7-1.2 s right after a mic-plug jack dip ends, at plug and unplug, 2026-12-01 [live] (STREAM 339)
+- seen: path 0 with jack 1 after reconnect; a cable reseat reopened the path and restored aux by ear, 2026-12-03 [live] (STREAM 377, 378)
 - that drop is a reaction to the jack dip, not a separate trigger [inferred] (STREAM 341)
 - only writer of path `F43D`: `fn:082454BC` [static] (STREAM 342)
 
@@ -421,6 +428,7 @@ Last synced with STREAM.md: 2026-12-01 (line 369).
 - with "0": two mic-plug jack dips (5-14 s) left path and votes unchanged; no cut-out by ear, 2026-12-01 [live] (STREAM 350)
 - start-up with "0": path 0 although jack 1, aux silent; writing "1" does not restore the path, the next jack event does [live] (STREAM 353, 354)
 - `aux_guard` keeps it at "0" while path 1 and jack 1, and writes "1" when path 0 and "0"; freeze and unfreeze both seen 2026-12-01 [live] (STREAM 352, 353)
+- repeat recovery: guard read back "1" while the path stayed 0, then read back "0" after a cable reseat opened the path, 2026-12-03 [live] (STREAM 377, 378)
 - read at start-up (`0x082457B4`): 0 forces path 0 (aux off); non-zero or absent sets the path from the jack [static] (STREAM 347)
 - meaning: saved user aux on/off, toggled by event `0x1F/4` [inferred] (STREAM 348); "0" would disable aux at the next power-on, not hold it on [inferred] (STREAM 348)
 
@@ -585,6 +593,12 @@ Last synced with STREAM.md: 2026-12-01 (line 369).
 - drives the felt (haptic) bass only: at level 0 the 60 Hz test pulses still played through the speakers, with no haptic [live] (STREAM 330)
 - same over aux (mix ratio 10): haptic at level 100, none at level 0, audible bass at both [live] (STREAM 332)
 
+### ram:04247C50 Crusher boost mode cache (u8)
+- selects Crusher reg `0x27`: mode 0 -> `0x20`, mode 1 -> `0x30` [static] (STREAM 32)
+- seen 1 in an earlier trace [live] (STREAM 34); seen `0` -> `1` when Skull-HQ "dynamic bass" was turned on, 2026-12-01 [live] (STREAM 371)
+- meaning: 1 = dynamic bass (boost) on, 0 = off [live] (STREAM 370, 371)
+- no other Master word in 488 read changed with it, except the counter `0x0424770C` [live] (STREAM 371)
+
 ### ram:0420F4B0 Crusher level (current, target)
 - type: u8 x2. range: 0..100. ramp 20 per `CRUSHER_VOL` tick [static]
 - seen: `41 41`, `64 64` (dial max) [live]
@@ -679,9 +693,10 @@ Last synced with STREAM.md: 2026-12-01 (line 369).
 - registered range `2CD0-2CDA`, entry `tbl:082EFF84`, init `fn:0824CBC0` [static] (STREAM 148)
 - Slave has its own handler, Slave `0x0814CE44` [static] (STREAM 149)
 - channel argument only used to address the reply; `2CD4` stores it for a later reply [static] (STREAM 151)
-- answers over BLE: `2CD1`, `2CD8`, `2CD9` status 00 [live] (STREAM 161)
+- answers over BLE, relayed to the Master: `2CD1`, `2CD8`, `2CD9` status 00 [live] (STREAM 161); the Crusher watcher GETs in the Slave-named capture logs also relay to the Master [static] (STREAM 379)
 - `2CD1` level: from `0x0824CCBC()`; seen `0x3C` (60) 2026-11-12 [live] (STREAM 162)
 - `2CD8` boost mode: from `0x0824CF26()`; seen `01` 2026-11-12 [live] (STREAM 162)
+- `2CD8` is the Skull-HQ "dynamic bass" switch: seen `0` -> `1` when the user turned it on, 2026-12-01 [live] (STREAM 370)
 - `2CD9` EQ preset: byte `ram:04247C36`; seen `00` 2026-11-12 [live] (STREAM 162)
 - `2CD9` seen 4 -> 5 -> 7 while the HIGH FREQUENCY DROPOFF slider moved fully right, 2026-11-12 [live] (STREAM 230)
 - `2CD9` seen `0x07` -> `0x0E` -> `0x1D` while LOW FREQUENCY DROPOFF moved right, 2026-11-12 [live] (STREAM 235)
@@ -697,6 +712,8 @@ Last synced with STREAM.md: 2026-12-01 (line 369).
 - meaning: index of the (low, high) dropoff pair, 0 <= low <= high <= 7: sum over i < low of (8 - i), plus (high - low) [inferred] (STREAM 237)
 - the formula predicted `0x0D` before a move, and the headset then read `0x0D`; steps `0x14`, `0x0E`, `0x0D` also fit [live] (STREAM 238)
 - range 0..35 if the pair index holds [inferred] (STREAM 237)
+- stayed 7 after a HIGH FREQUENCY DROPOFF move to about 40%, within about 85 s; the move did not reach the headset, 2026-12-01 [live] (STREAM 372)
+- Master GET read 1 by 19:11:44 after the move and a profile save (7 at 19:09:04); the pair formula gives (low 0, high 1), not the predicted 3, 2026-12-01 [live] (STREAM 373, 379)
 
 ### ram:Slave:142028AC Slave flag after a Crusher Tuning change
 - seen: `00 20 03 00` -> `01 20 03 00` within the change window, 2026-11-12 [live] (STREAM 232)
@@ -708,6 +725,7 @@ Last synced with STREAM.md: 2026-12-01 (line 369).
 - seen `01` before and `00` after enabling multipoint (word `010131ff` -> `010031ff`), 2026-11-12 [live] (STREAM 240)
 - seen `00` in the three Crusher Tuning runs earlier that day [live] (STREAM 240)
 - meaning: maybe tied to multipoint, but the timing was not polled [open] (STREAM 240)
+- read `01` with multipoint on (word `010156ff` -> `010155ff`, byte 2 moved), so byte 1 does not simply follow multipoint, 2026-12-01 [live] (STREAM 374)
 
 ### flash:08348000 ROFS voice prompt files
 - `en-US.bin` layout: count u8, then `idx u8, present u8, [file id u16]`; 31 of 66 indexes have a file [static] (STREAM 249)
@@ -807,6 +825,8 @@ Last synced with STREAM.md: 2026-12-01 (line 369).
 
 ## Links
 - race:2CD0..2CD9 -> ram:04247C36 : `2CD9` reads the EQ preset index [live] (STREAM 162, 230)
+- race:2CD0..2CD9 -> ram:04247C50 : `2CD8` reads the boost mode; Skull-HQ "dynamic bass" sets it [live] (STREAM 370, 371)
+- ram:04247C50 -> dev:11 : boost mode picks reg `0x27` `0x20` / `0x30` [static] (STREAM 32)
 - pin:micdet -> fn:082434CC : interrupt on level change [static] (STREAM 202, 203)
 - fn:082434CC -> ev:grp46/1 : debounce, delay 300 [static] (STREAM 203)
 - ev:grp46/1 -> fn:08243664 : via fn:08233F64 [static] (STREAM 203)
@@ -937,6 +957,10 @@ Last synced with STREAM.md: 2026-12-01 (line 369).
 - Which Slave code, if any, uses its own `E085`/`E011`/`E021`; by ear they do not affect line-in balance (STREAM 275, 295).
 - Why `ev:grp1/93` does not lower Bluetooth at ratio 20. The Slave sets its Bluetooth word to -100 dB at ratio 20 (STREAM 127), yet Bluetooth was audible; find the gain word of the stream that actually plays.
 - Confirm that joystick left/right are key events `0x210`/`0x211` (they step the mix live, STREAM 259) by matching the key ids in the Slave key table.
+- Identify the joystick up/down volume path during Bluetooth playback. On macOS with the headset as the active stereo Bluetooth output, the user reported unchanged sound and slider position after up/down taps [live, user report] (STREAM 380, 381). The filtered host log had no matching event around the taps [live] (STREAM 382). The input path and cause remain [open].
+- Joystick up/down also failed in the iOS follow-up test [live, user report] (STREAM 383). Compare with a powered AUX volume step, which changed the applied line-in digital gain in an earlier capture [live] (STREAM 290).
+- Joystick volume adjustment worked in the follow-up AUX test [live, user report] (STREAM 387). This narrows the reported problem to Bluetooth playback conditions [inferred]; the Bluetooth volume event path remains [open].
+- A Mac Bluetooth repeat logged host absolute-volume changes for the keyboard controls and no separate joystick event [live] (STREAM 388). On iPhone, the first joystick-down press raised audible volume without moving the slider [live, user report] (STREAM 389). The source of the gain jump remains [open].
 - Why the saved ratio was 0.
 - Why `ram:0420F35C` stayed 20 after a SET to 19 (STREAM 192).
 - Names of ULL events `0x0F`/`0x10`/`0x11` (STREAM 197); live check of `ram:04247C1D` with the dongle linked and unplugged.

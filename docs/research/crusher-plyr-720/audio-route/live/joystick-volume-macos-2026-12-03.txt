@@ -1,0 +1,14 @@
+Snapshot at 2026-12-03T04:37:27-08:00 from mac_audio_watch --duration 0 (selected fields)
+{"default_out":"CRUSHER PLYR 720 XBOX","dev[CRUSHER PLYR 720 XBOX].out_ch":"2","dev[CRUSHER PLYR 720 XBOX].running":"1","dev[CRUSHER PLYR 720 XBOX].transport":"blue"}
+
+Read macOS unified log at 2026-12-03T04:37:39-08:00, standard log level, preceding 15 minutes.
+Filtered bluetoothd/coreaudiod messages for AVRCP, absolute volume, volume up/down and passthrough.
+Selected volume events from the last matching burst, with device addresses elided:
+2026-12-03 04:29:12.228 Df bluetoothd[184:44e6a3] [com.apple.bluetooth:Server.Remote] Setting absolute volume to 0x22 (~27%) on device <address elided>
+2026-12-03 04:29:12.272 Df bluetoothd[184:44e6a3] [com.apple.bluetooth:Server.A2DP] AVRCP REMOTE DEVICE: Volume changed to 26.771652
+2026-12-03 04:29:18.433 Df bluetoothd[184:44e6a3] [com.apple.bluetooth:Server.Remote] Setting absolute volume to 0x19 (~20%) on device <address elided>
+2026-12-03 04:29:18.433 Df bluetoothd[184:44e6a3] [com.apple.bluetooth:Server.Remote] Setting absolute volume to 0x17 (~18%) on device <address elided>
+2026-12-03 04:29:18.461 Df bluetoothd[184:44f0db] [com.apple.bluetooth:Server.A2DP] AVRCP REMOTE DEVICE: Volume changed to 19.685040
+2026-12-03 04:29:18.461 Df bluetoothd[184:44f0db] [com.apple.bluetooth:Server.A2DP] AVRCP REMOTE DEVICE: Volume changed to 18.110237
+No matching volume messages appeared after 04:29:18.461 through the query.
+The earlier volume activity had no correlated physical-button timestamps.
