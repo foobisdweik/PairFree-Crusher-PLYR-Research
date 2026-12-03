@@ -20,6 +20,7 @@ Follow the root `AGENTS.md`.
 - Do not increase the credit limit.
 - Do not change the selected model.
 - Stop when the acceptance criteria are satisfied.
+- Start paid delegated work only through the project worker after explicit approval and a fresh credit check. Follow its task scope and report any blocked tool permission.
 
 ## Coordination
 
@@ -28,6 +29,7 @@ Follow the root `AGENTS.md`.
 - Do not modify STREAM.md or FIRMWARE_MAP.md unless the coordinating agent explicitly assigns that responsibility.
 - Return proposed firmware findings with supporting evidence.
 - Do not independently merge branches.
+- Return proposed edits for coordinator review when the worker supplies inputs in the prompt. The coordinator runs validation locally and records actual CLI usage when available.
 
 ## Hardware
 

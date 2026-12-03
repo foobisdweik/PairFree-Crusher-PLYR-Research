@@ -1,0 +1,20 @@
+model_reasoning_effort = "medium"
+
+[features]
+hooks = true
+
+[[hooks.SessionStart]]
+matcher = "startup|compact|clear"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/.codex/hooks/context_budget.py"'
+timeout = 5
+
+[[hooks.PostToolUse]]
+matcher = "^(Bash|exec_command|shell_command|mcp__rea__.*)$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/.codex/hooks/context_budget.py"'
+timeout = 5
