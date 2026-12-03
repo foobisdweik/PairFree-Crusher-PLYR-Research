@@ -5,19 +5,22 @@
 // A write changes only the chip that receives it (STREAM 281). Master frames go through the relay (0x0D01 to
 // the partner), Slave frames go to the connected chip directly. Lengths are u16, because a whole E02x table is
 // a 414-byte inner frame (STREAM 282).
-// Usage: nv_write --key E021 --chip master|slave (--restore FILE | --fill-i32 V | --set-i32 I=V[,I=V...])
-//                 [--send] [--allow-positive] [--peer IDPREFIX]
+// Usage: nv_write --key E021 --chip master|slave (--restore FILE | --fill-i32 V | --set-i32 I=V[,I=V...] | --hex HEX)
+//                 [--create] [--send] [--allow-positive] [--peer IDPREFIX]
 // --restore FILE: data from a plyr_watch backup (JSON lines; "get:0A0C:<id>..." for the Master,
 //                 "sget:0A0C:<id>..." for the Slave). --fill-i32 / --set-i32: change i32 entries of a
 //                 "u16 count + count x i32" table (E02x analog gain, 0.01 dB) and keep everything else.
+// --hex HEX: raw new data, an even-length hex string of 1..16 bytes. --create (only with --hex): if the key is absent
+//                 (read status != 0), write HEX as a new key; an existing key still needs the same length.
 // Safety rules: the new data must have the same length as the key on the chip; in a count + i32 table the count field may not change;
-// an i32 entry above 0 needs --allow-positive, and above +400 (+4.00 dB, the firmware's own default) is refused.
+// an i32 entry above 0 needs --allow-positive, and above +600 (+6.00 dB) is refused. +600 is the safe maximum on this device (user,
+// 2026-12-01, STREAM 369): +800 was too loud and higher values cause damage; the DSP's analog range is still not measured.
 import CoreBluetooth
 import Foundation
 
 let svc = CBUUID(string: "5052494D-2DAB-0341-6972-6F6861424C45")
 let txU = "43484152-2DAB-3241-6972-6F6861424C45", rxU = "43484152-2DAB-3141-6972-6F6861424C45"
-let hardCap: Int32 = 400
+let hardCap: Int32 = 600
 
 func hex(_ b: [UInt8]) -> String { b.map { String(format: "%02x", $0) }.joined() }
 func unhex(_ s: String) -> [UInt8] {
@@ -35,7 +38,7 @@ func fail(_ m: String, _ code: Int32 = 64) -> Never { emit(["kind": "error", "ms
 
 // ---- arguments
 var keyId = 0, chip = "", restore: String? = nil, fill: Int32? = nil, sets: [(Int, Int32)] = []
-var send = false, allowPositive = false, peer: String? = nil
+var send = false, allowPositive = false, peer: String? = nil, hexData: [UInt8]? = nil, create = false
 var it = CommandLine.arguments.dropFirst().makeIterator()
 while let a = it.next() {
   switch a {
@@ -44,6 +47,13 @@ while let a = it.next() {
   case "--restore": restore = it.next()
   case "--fill-i32": fill = Int32(it.next()!)!
   case "--set-i32": for p in it.next()!.split(separator: ",") { let kv = p.split(separator: "="); sets.append((Int(kv[0])!, Int32(kv[1])!)) }
+  case "--hex":
+    let h = it.next() ?? ""
+    guard h.count % 2 == 0, (1...16).contains(h.count / 2), h.utf8.allSatisfy({ ($0 >= 48 && $0 <= 57) || ($0 >= 65 && $0 <= 70) || ($0 >= 97 && $0 <= 102) }) else {
+      fail("--hex needs an even-length hex string of 1..16 bytes")
+    }
+    hexData = unhex(h)
+  case "--create": create = true
   case "--send": send = true
   case "--allow-positive": allowPositive = true
   case "--peer": peer = it.next()!.uppercased()
@@ -51,7 +61,8 @@ while let a = it.next() {
   }
 }
 guard keyId > 0, chip == "master" || chip == "slave" else { fail("need --key HEX and --chip master|slave") }
-guard [restore != nil, fill != nil, !sets.isEmpty].filter({ $0 }).count == 1 else { fail("give exactly one of --restore, --fill-i32, --set-i32") }
+guard [restore != nil, fill != nil, !sets.isEmpty, hexData != nil].filter({ $0 }).count == 1 else { fail("give exactly one of --restore, --fill-i32, --set-i32, --hex") }
+guard !create || hexData != nil else { fail("--create is only valid with --hex") }
 
 // ---- frames
 func race(_ cmd: Int, _ payload: [UInt8]) -> [UInt8] { [5, 0x5a] + le16(2 + payload.count) + le16(cmd) + payload }
@@ -83,6 +94,7 @@ func backupData() -> [UInt8] {
   fail("no baseline line for \(prefix) in \(restore!)")
 }
 func newData(from cur: [UInt8]) -> [UInt8] {
+  if let h = hexData { return h }
   if restore != nil { return backupData() }
   guard let (n, _) = i32Table(cur) else { fail("key is not a u16 count + i32 table; --fill-i32/--set-i32 refused") }
   var d = cur
@@ -102,7 +114,7 @@ func check(_ cur: [UInt8], _ new: [UInt8]) {
     guard new[0] == cur[0], new[1] == cur[1] else { fail("count field would change; refused") }
   }
   if let (_, e) = i32Table(new) {
-    if let m = e.max(), m > hardCap { fail("entry \(m) is above the hard cap \(hardCap) (+4.00 dB); refused") }
+    if let m = e.max(), m > hardCap { fail("entry \(m) is above the hard cap \(hardCap) (+6.00 dB, the safe maximum); refused") }
     if let m = e.max(), m > 0, !allowPositive { fail("entry \(m) is above 0; needs --allow-positive") }
   }
 }
@@ -166,9 +178,16 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     return (Int(r[4]) | Int(r[5]) << 8, Array(r[6...]))
   }
   func handle(_ f: [UInt8]) {
-    guard let (cmd, pl) = reply(f), pl.count >= 3, Int(pl[1]) | Int(pl[2]) << 8 == keyId else { return }
+    guard let (cmd, pl) = reply(f) else { return }
+    // An absent-key reply may be shorter than 3 bytes and then has no key id to match; accept it only in read-before.
+    let shortAbsent = step == "read-before" && cmd == 0x0A0C && pl.count >= 1 && pl.count < 3
+    guard shortAbsent || (pl.count >= 3 && Int(pl[1]) | Int(pl[2]) << 8 == keyId) else { return }
     switch (step, cmd) {
     case ("read-before", 0x0A0C), ("read-after", 0x0A0C):
+      if step == "read-before" && pl[0] != 0 {
+        guard create, let h = hexData else { fail("key absent or unreadable (status \(pl[0])); use --hex with --create to create it", 3) }
+        createKey(Int(pl[0]), h); return
+      }
       guard pl[0] == 0, pl.count >= 5 else { fail("read status \(pl[0])", 3) }
       let n = Int(pl[3]) | Int(pl[4]) << 8
       guard pl.count == 5 + n else { fail("read reply length \(pl.count - 5), header says \(n)", 3) }
@@ -188,6 +207,16 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     want = newData(from: d); check(cur, want)
     let wf = writeFrame(want)
     emit(["kind": send ? "will-write" : "would-write", "unchanged": want == cur, "summary": summary(want),
+          "frame_bytes": wf.count, "frame_hex": hex(wf)])
+    guard send else { emit(["kind": "end", "result": "dry-run"]); exit(0) }
+    out("write", wf)
+  }
+  func createKey(_ status: Int, _ h: [UInt8]) {
+    timer?.cancel(); cur = []
+    emit(["kind": "before", "absent": true, "status": status])
+    want = h  // no current length, so check() is skipped
+    let wf = writeFrame(want)
+    emit(["kind": send ? "will-write" : "would-write", "create": true, "unchanged": false, "summary": summary(want),
           "frame_bytes": wf.count, "frame_hex": hex(wf)])
     guard send else { emit(["kind": "end", "result": "dry-run"]); exit(0) }
     out("write", wf)

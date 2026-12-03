@@ -1,0 +1,6 @@
+start 06:08:04
+purpose: why aux jack detect 0x04247686 goes 1 -> 0 at a boom-mic plug
+master: jack 04247684, mic flag 04247728, seen bits 04247C2C, votes 0420F4D8, aux path 0420F43C, line_in state word 042479DC, line_out 04247A20
+diff blocks at jack/mic change: 04212394+0x80 (pin config + interrupt table), 04247680+0x10, 04247720+0x10
+slave: 14235ED4. aux_guard LaunchAgent running on the same link.
+master 06:08:04
