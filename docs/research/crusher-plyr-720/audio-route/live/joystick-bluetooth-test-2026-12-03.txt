@@ -1,0 +1,7 @@
+2026-12-03, approximately 05:52:25–05:53:09 PST. Host-side unified log, debug level.
+User confirmed Bluetooth playback with AUX unplugged, an audible change from one Mac keyboard volume-down press, and uncertain loudness change from one subsequent headset joystick-down tap.
+One Core Audio and AVRCP volume event burst appeared at 05:52:36. No separate matching host volume or passthrough entry followed in the capture window. Button times were not independently marked. This is not a packet trace.
+2026-12-03 05:52:36.667 Df bluetoothd[184:46c450] [com.apple.bluetooth:Server.Remote] Setting absolute volume to 0x14 (~15%) on device <address>
+2026-12-03 05:52:36.672 Df bluetoothd[184:46c450] [com.apple.bluetooth:Server.Remote] Setting absolute volume to 0x11 (~14%) on device <address>
+2026-12-03 05:52:36.716 Df bluetoothd[184:46f453] [com.apple.bluetooth:Server.A2DP] AVRCP REMOTE DEVICE: Volume changed to 15.748032
+2026-12-03 05:52:36.716 Df bluetoothd[184:46f453] [com.apple.bluetooth:Server.A2DP] AVRCP REMOTE DEVICE: Volume changed to 13.385826

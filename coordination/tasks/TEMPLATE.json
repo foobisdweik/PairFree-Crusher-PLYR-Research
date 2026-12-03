@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "PLYR-000",
+  "owner": "copilot",
+  "baseline": "REPLACE_WITH_REVIEWED_FULL_COMMIT",
+  "category": "mechanical",
+  "creditCeiling": 30,
+  "objective": "Describe one bounded task.",
+  "inputs": [{"path": "tracked/file.txt", "first": 1, "last": 10}],
+  "excludedPaths": ["FIRMWARE_MAP.md", "STREAM.md", "all unrelated files"],
+  "permittedChanges": [],
+  "expectedOutputs": [],
+  "validationCommands": [],
+  "acceptanceCriteria": ["State an observable acceptance condition."],
+  "hardwareRestrictions": "No BLE, HID, writes, guard changes, or physical tests."
+}

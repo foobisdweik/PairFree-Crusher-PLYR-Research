@@ -19,6 +19,13 @@ jadx-out/
 btsnoop_hci.log*
 *.pcap
 *.pcapng
+/bt-solo.json
+/bt.jsonl
+/docs/research/crusher-plyr-720/audio-route/mic-plug/live/*/syslog.txt
+
+# Temporary Thumb disassembly windows from older helper versions
+/docs/research/crusher-plyr-720/audio-route/crusher-dial/scripts/win.bin
+/docs/research/crusher-plyr-720/audio-route/crusher-dial/scripts/win.o
 
 # Raw replies from SoundPEATS' server (tools/fetch_server_data.py). Vendor data: review before committing any of it.
 server_dump/
@@ -55,8 +62,9 @@ captures/
 .DS_Store
 Thumbs.db
 
-# Agent notes hold personal paths: kept on the owner machine only
+# Keep nested personal Claude notes local. The root file is shared project guidance.
 CLAUDE.md
+!/CLAUDE.md
 
 # Vendor firmware images, flash dumps, and Ghidra projects that embed them
 docs/research/**/current-firmware/*.bin

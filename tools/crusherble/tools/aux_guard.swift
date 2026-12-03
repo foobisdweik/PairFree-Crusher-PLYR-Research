@@ -117,6 +117,7 @@ final class Guard: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   var last: (ratio: Int, gain: Int, ull: Int, jack: Int, path: Int, f323: String)? = nil
   var nvAttempts = 0, nvGaveUp = false
   var pollCount = 0, gainTries: [String: Int] = [:], gainSeen: [String: String] = [:]
+  var lastGainBytes: [String: [UInt8]] = [:]
 
   func centralManagerDidUpdateState(_ cm: CBCentralManager) {
     if cm.state == .unauthorized { emit(["kind": "error", "msg": "bluetooth not authorized"]); exit(1) }
@@ -230,14 +231,21 @@ final class Guard: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     guard enforceGain else { return nil }
     for (key, id, slave, want) in [("e021m", 0xE021, false, wantE021), ("e021s", 0xE021, true, wantE021), ("e011m", 0xE011, false, factoryE011)] {
       guard let b = reading[key] else { continue }
-      guard b.count >= 5, b[0] == 0 else { log(key, "read-status-\(b[0])"); continue }
+      guard b.count >= 5, b[0] == 0 else { log(key, "read-status-\(b.first.map(String.init) ?? "missing")"); continue }
       let d = Array(b[5...])
-      guard d.count == want.count else { log(key, "length-\(d.count)-not-\(want.count)"); continue }
+      let reportedLength = Int(b[3]) | Int(b[4]) << 8
+      guard d.count == want.count, reportedLength == d.count else {
+        log(key, "unexpected-length-\(reportedLength)-\(d.count)-expected-\(want.count)")
+        continue
+      }
+      guard d.prefix(2) == want.prefix(2) else { log(key, "unexpected-entry-count"); continue }
+      if lastGainBytes[key] != d {
+        lastGainBytes[key] = d
+        gainTries[key] = 0
+      }
       if d == want { log(key, "ok"); gainTries[key] = 0; continue }
-      let state = "differs:" + String(hex(d).prefix(24))
-      if gainSeen[key] != state { gainTries[key] = 0 }
-      log(key, state)
       if gainTries[key, default: 0] >= 2 { log(key, "gave-up"); continue }
+      log(key, "differs:" + String(hex(d).prefix(24)))
       gainTries[key, default: 0] += 1
       if dryRun { emit(["kind": "would-gain", "table": key]); continue }
       emit(["kind": "gain-write", "table": key, "attempt": gainTries[key]!, "before_prefix": String(hex(d).prefix(24))])

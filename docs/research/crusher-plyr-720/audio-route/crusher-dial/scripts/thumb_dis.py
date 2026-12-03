@@ -1,10 +1,17 @@
 # dis.py <image> <base> <start> <end>: Thumb-2 listing at runtime addresses; resolves pc-relative literal words
-import sys,re,struct,subprocess,os
+from pathlib import Path
+import re, struct, subprocess, sys, tempfile
+
 img,base,s,e=sys.argv[1],*[int(x,16) for x in sys.argv[2:5]]
-d=open(img,"rb").read(); S=os.path.dirname(os.path.abspath(__file__)); L="/opt/homebrew/opt/llvm/bin"
-open(S+"/win.bin","wb").write(d[s-base:e-base])
-subprocess.run([L+"/llvm-objcopy","-I","binary","-O","elf32-littlearm","--rename-section=.data=.text,alloc,code,load,readonly","--strip-all",S+"/win.bin",S+"/win.o"],check=True)
-out=subprocess.run([L+"/llvm-objdump","-d","--triple=thumbv7em","--no-show-raw-insn",S+"/win.o"],capture_output=True,text=True).stdout
+d=Path(img).read_bytes()
+llvm=Path("/opt/homebrew/opt/llvm/bin")
+with tempfile.TemporaryDirectory(prefix="plyr-thumb-") as directory:
+    window=Path(directory)/"win.bin"
+    obj=Path(directory)/"win.o"
+    window.write_bytes(d[s-base:e-base])
+    subprocess.run([llvm/"llvm-objcopy","-I","binary","-O","elf32-littlearm",
+                    "--rename-section=.data=.text,alloc,code,load,readonly","--strip-all",window,obj],check=True)
+    out=subprocess.check_output([llvm/"llvm-objdump","-d","--triple=thumbv7em","--no-show-raw-insn",obj],text=True)
 go=False
 for ln in out.splitlines():
     if "<.text>:" in ln: go=True; continue

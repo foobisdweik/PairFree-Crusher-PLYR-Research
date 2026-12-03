@@ -1,0 +1,5 @@
+2026-12-03 user report, follow-up Bluetooth playback on iPhone.
+
+The first joystick-down tap caused a substantial increase in audible volume. The next two joystick-down taps produced no apparent change. Three presses of the iPhone hardware volume-down button worked normally. The user described the headset and phone controls as appearing independent, similar to Android with absolute Bluetooth volume disabled.
+
+The user clarified that the headset joystick did not move the iPhone volume slider. No synchronized packet trace or headset-side capture was taken. The active volume-control mode and the origin of the jump remain unverified.

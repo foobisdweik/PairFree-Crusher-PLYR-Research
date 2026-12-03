@@ -11,7 +11,8 @@
 //                 "sget:0A0C:<id>..." for the Slave). --fill-i32 / --set-i32: change i32 entries of a
 //                 "u16 count + count x i32" table (E02x analog gain, 0.01 dB) and keep everything else.
 // --hex HEX: raw new data, an even-length hex string of 1..16 bytes. --create (only with --hex): if the key is absent
-//                 (read status != 0), write HEX as a new key; an existing key still needs the same length.
+//                 (read status 0xFC), write HEX as a new key; an existing key still needs the same length.
+// E021 must already exist as a 406-byte table with 101 entries. Raw hex and creation are refused for E021.
 // Safety rules: the new data must have the same length as the key on the chip; in a count + i32 table the count field may not change;
 // an i32 entry above 0 needs --allow-positive, and above +600 (+6.00 dB) is refused. +600 is the safe maximum on this device (user,
 // 2026-12-01, STREAM 369): +800 was too loud and higher values cause damage; the DSP's analog range is still not measured.
@@ -21,6 +22,7 @@ import Foundation
 let svc = CBUUID(string: "5052494D-2DAB-0341-6972-6F6861424C45")
 let txU = "43484152-2DAB-3241-6972-6F6861424C45", rxU = "43484152-2DAB-3141-6972-6F6861424C45"
 let hardCap: Int32 = 600
+let analogGainKey = 0xE021
 
 func hex(_ b: [UInt8]) -> String { b.map { String(format: "%02x", $0) }.joined() }
 func unhex(_ s: String) -> [UInt8] {
@@ -42,7 +44,9 @@ var send = false, allowPositive = false, peer: String? = nil, hexData: [UInt8]? 
 var it = CommandLine.arguments.dropFirst().makeIterator()
 while let a = it.next() {
   switch a {
-  case "--key": keyId = Int(it.next()!, radix: 16)!
+  case "--key":
+    guard let key = UInt16(it.next() ?? "", radix: 16), key != 0 else { fail("--key needs a nonzero 16-bit hex ID") }
+    keyId = Int(key)
   case "--chip": chip = it.next()!
   case "--restore": restore = it.next()
   case "--fill-i32": fill = Int32(it.next()!)!
@@ -63,12 +67,21 @@ while let a = it.next() {
 guard keyId > 0, chip == "master" || chip == "slave" else { fail("need --key HEX and --chip master|slave") }
 guard [restore != nil, fill != nil, !sets.isEmpty, hexData != nil].filter({ $0 }).count == 1 else { fail("give exactly one of --restore, --fill-i32, --set-i32, --hex") }
 guard !create || hexData != nil else { fail("--create is only valid with --hex") }
+guard keyId != analogGainKey || (!create && hexData == nil) else {
+  fail("E021 requires an existing 101-entry table; --hex and --create are refused")
+}
+if keyId == analogGainKey, let maximum = ([fill].compactMap { $0 } + sets.map(\.1)).max(), maximum > hardCap {
+  fail("E021 entry \(maximum) is above the hard cap \(hardCap) (+6.00 dB); refused")
+}
 
 // ---- frames
 func race(_ cmd: Int, _ payload: [UInt8]) -> [UInt8] { [5, 0x5a] + le16(2 + payload.count) + le16(cmd) + payload }
 func wrap(_ inner: [UInt8]) -> [UInt8] { chip == "master" ? [5, 0x5a] + le16(4 + inner.count) + [1, 0x0d, 0, 2] + inner : inner }
 let readFrame = wrap(race(0x0A0C, le16(keyId) + le16(0x0100)))
-func writeFrame(_ data: [UInt8]) -> [UInt8] { wrap(race(0x0A0D, le16(keyId) + data)) }
+func writeFrame(_ data: [UInt8]) -> [UInt8] {
+  if keyId == analogGainKey { checkAnalogGain(data) }
+  return wrap(race(0x0A0D, le16(keyId) + data))
+}
 
 // ---- new data
 // Returns (count, entries) for a "u16 count + count x i32" table, or nil if the bytes do not have that shape.
@@ -77,6 +90,14 @@ func i32Table(_ d: [UInt8]) -> (Int, [Int32])? {
   let n = Int(d[0]) | Int(d[1]) << 8
   guard d.count == 2 + 4 * n else { return nil }
   return (n, (0..<n).map { i in Int32(bitPattern: UInt32(d[2+4*i]) | UInt32(d[3+4*i]) << 8 | UInt32(d[4+4*i]) << 16 | UInt32(d[5+4*i]) << 24) })
+}
+func checkAnalogGain(_ data: [UInt8]) {
+  guard let (count, entries) = i32Table(data), count == 101 else {
+    fail("E021 requires exactly 101 signed 32-bit entries; refused")
+  }
+  if let maximum = entries.max(), maximum > hardCap {
+    fail("E021 entry \(maximum) is above the hard cap \(hardCap) (+6.00 dB); refused")
+  }
 }
 func backupData() -> [UInt8] {
   let prefix = (chip == "master" ? "get:0A0C:" : "sget:0A0C:") + String(format: "%02X%02X", keyId & 255, keyId >> 8)
@@ -108,6 +129,10 @@ func newData(from cur: [UInt8]) -> [UInt8] {
 }
 func check(_ cur: [UInt8], _ new: [UInt8]) {
   guard new.count == cur.count else { fail("new length \(new.count) differs from the key on the chip (\(cur.count)); refused") }
+  if keyId == analogGainKey {
+    guard let (count, _) = i32Table(cur), count == 101 else { fail("existing E021 table does not have 101 entries; refused") }
+    checkAnalogGain(new)
+  }
   // Only a "u16 count + count x i32" table has a count field; other keys (for example a --restore of a
   // non-table key) may change their first two bytes.
   if i32Table(cur) != nil {
@@ -185,7 +210,7 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     switch (step, cmd) {
     case ("read-before", 0x0A0C), ("read-after", 0x0A0C):
       if step == "read-before" && pl[0] != 0 {
-        guard create, let h = hexData else { fail("key absent or unreadable (status \(pl[0])); use --hex with --create to create it", 3) }
+        guard pl[0] == 0xFC, create, let h = hexData else { fail("key absent or unreadable (status \(pl[0])); creation requires status 0xFC and --hex with --create", 3) }
         createKey(Int(pl[0]), h); return
       }
       guard pl[0] == 0, pl.count >= 5 else { fail("read status \(pl[0])", 3) }
