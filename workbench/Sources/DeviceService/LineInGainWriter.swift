@@ -82,11 +82,11 @@ struct LineInGainWriter {
         guard route.matches(true), route.canChange, route.aux.ull == 0 else {
             return "\(label) is saved. It applies when AUX sound next starts."
         }
-        let mix = route.aux.ratio
-        guard route.storedMix == mix else {
+        // The route check takes about a second, and the user can change the mix meanwhile. Send only a value read just now.
+        let bytes = try await transport.read(.guardMixRatio)
+        guard bytes.count == 1, let mix = bytes.first, mix <= 20, try await transport.read(.guardMixStored) == bytes else {
             return "\(label) is saved. Move the headset volume one step to apply it."
         }
-        let bytes = Data([mix])
         _ = try save(key: 0xF601, target: .master, prior: bytes, intended: bytes, operation: UUID())
         try check()
         try await transport.writeGuardMix(value: mix)

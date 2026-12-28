@@ -420,12 +420,23 @@ final class DeviceServiceTests: XCTestCase {
         XCTAssertEqual(transport.gainWrites, [.master, .slave])
         XCTAssertEqual(transport.writes.map(\.1), [Data([20])])
         XCTAssertEqual(service.backups().filter { $0.key == 0xE021 }.count, 2)
+        // A mix changed during the route check must be kept, not overwritten with the earlier value.
+        transport.onRead = { operation in
+            guard operation == .auxArbiterVotes else { return }
+            transport.data[.guardMixStored] = Data([15])
+            transport.data[.guardMixRatio] = Data([15])
+        }
+        try await service.setLineInBoost(false)
+        transport.onRead = nil
+        XCTAssertEqual(transport.writes.last?.1, Data([15]))
+        try await service.setLineInBoost(true)
+        XCTAssertEqual(transport.writes.count, 3)
         // Without line-in sound there is nothing to recalculate, so no mix is sent.
         transport.data[.auxStream] = Data([1, 5, 0, 0])
         transport.gainFailure = .slave
         do { try await service.setLineInBoost(false); XCTFail("Slave write failed") } catch {}
         XCTAssertEqual(service.state().lineInGain, .custom)
-        XCTAssertEqual(transport.writes.count, 1)
+        XCTAssertEqual(transport.writes.count, 3)
     }
 
     func testInterfacePriorityAndDrift() throws {
