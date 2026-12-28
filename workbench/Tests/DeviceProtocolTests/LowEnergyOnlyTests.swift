@@ -39,6 +39,16 @@ final class LowEnergyOnlyTests: XCTestCase {
         XCTAssertEqual(link.events.count, LowEnergyOnly.closeLimit + 1)
     }
 
+    func testDuplicatePairingsCloseOnlyASingleConnectedLink() {
+        typealias Pairing = (name: String, up: Bool)
+        let one: [Pairing] = [("old", false), ("current", true)]
+        XCTAssertEqual(HeadsetClassicLink.only(one) { $0.up }?.name, "current")
+        XCTAssertNil(HeadsetClassicLink.only(one), "Opening must not guess")
+        let both: [Pairing] = [("first", true), ("second", true)]
+        XCTAssertNil(HeadsetClassicLink.only(both) { $0.up })
+        XCTAssertEqual(HeadsetClassicLink.only([both[0]])?.name, "first")
+    }
+
     func testPairingErrorsNameTheFix() {
         XCTAssertTrue(BLETransport.explain(CBError(.peerRemovedPairingInformation))?.contains("Forget") == true)
         XCTAssertTrue(BLETransport.explain(CBATTError(.insufficientEncryption))?.contains("Accept") == true)

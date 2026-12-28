@@ -19,14 +19,15 @@ final class HeadsetClassicLink: NSObject, ClassicLink {
 
     var isUp: Bool { paired.contains { $0.isConnected() } }
 
-    // Never guess between two paired headsets.
-    private var device: IOBluetoothDevice? {
-        let devices = paired
-        return devices.count == 1 ? devices[0] : nil
-    }
+    func open() { _ = Self.only(paired)?.openConnection(self) }
+    // Another paired entry can share the name, so choose by which one is connected.
+    func close() { _ = Self.only(paired) { $0.isConnected() }?.closeConnection() }
 
-    func open() { _ = device?.openConnection(self) }
-    func close() { _ = device?.closeConnection() }
+    // Never guess between two matching headsets.
+    static func only<Device>(_ devices: [Device], where matches: (Device) -> Bool = { _ in true }) -> Device? {
+        let found = devices.filter(matches)
+        return found.count == 1 ? found[0] : nil
+    }
 
     // A target makes openConnection return at once. LowEnergyOnly checks the link itself.
     @objc func connectionComplete(_ device: IOBluetoothDevice, status: IOReturn) {}
