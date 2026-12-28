@@ -57,3 +57,7 @@ tools/crusherble/aux_guard_agent.sh uninstall
 ```
 
 Connect in **Device → Connect Headset**, choose one interface and review the changes before Apply. Restore factory picking before switching back. To return to the older owner, disconnect Workbench, restore the backed-up plist to its original location and bootstrap that LaunchAgent. The menu item only communicates through signed XPC and never connects to the headset directly.
+
+**BLE Only** in the Device menu and the menu bar item controls one helper setting, saved as `BLEOnly`. Both show the state the helper reports. When it is on, the helper opens the classic link if needed, scans for the Low Energy advertisement, verifies the headset over Low Energy and then closes classic. It checks every five seconds and closes a returning classic link up to three times per session. If the Low Energy session drops, classic opens again for discovery. Failed attempts back off to 64 seconds. Turning the setting off reopens classic.
+
+Memory 128520 records the evidence on v1.0.0.35: a Low Energy session kept working for 60 seconds with classic down, but no advertisement was seen without classic. Memory 128522 tracks what is still open. Low Energy uses a separate macOS pairing and identifier. The audio choice carries over to the first verified session after a switch. A backup can only be rolled back in the mode that created it. `tools/crusherble/tools/le_test.swift` repeats the measurement.

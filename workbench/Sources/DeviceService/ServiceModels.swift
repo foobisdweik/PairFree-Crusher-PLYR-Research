@@ -91,8 +91,11 @@ public struct ServiceState: Codable, Sendable {
               !path.stale, let bytes = path.latest?.raw, bytes.count == 4 else { return "AUX path unavailable" }
         return String(format: "AUX path %d · %.1f checks/s", Int(bytes[1]), routeHz ?? 0)
     }
+    public static let bleOnlyHelp = "Control the headset over Low Energy and close its classic Bluetooth link. " +
+        "This Mac cannot play sound over Bluetooth while this is on. Classic opens briefly for each new connection."
     public let status: String
     public let connected: Bool
+    public let bleOnly: Bool?
     public let identity: DeviceIdentity?
     public let sessionID: UUID?
     public let audioInterface: AudioInterface?

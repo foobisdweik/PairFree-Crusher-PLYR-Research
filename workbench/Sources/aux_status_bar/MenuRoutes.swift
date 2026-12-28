@@ -58,6 +58,10 @@ final class MenuRoutes: NSObject {
             } else {
                 menu.addItem(withTitle: "Connect Headset", action: #selector(connect), keyEquivalent: "").target = self
             }
+            let bleOnly = menu.addItem(withTitle: "BLE Only", action: #selector(toggleBLEOnly), keyEquivalent: "")
+            bleOnly.target = self
+            bleOnly.state = latest.bleOnly == true ? .on : .off
+            bleOnly.toolTip = ServiceState.bleOnlyHelp
         } else {
             label("No answer from the helper")
             label("Restart this item, or check the helper in Workbench")
@@ -94,6 +98,10 @@ final class MenuRoutes: NSObject {
 
     @objc private func connect() {
         performRequest(WireRequest("connect"))
+    }
+
+    @objc private func toggleBLEOnly(_ sender: NSMenuItem) {
+        performRequest(WireRequest("bleOnly", enabled: sender.state != .on))
     }
 
     @objc private func selectMode(_ sender: NSMenuItem) {

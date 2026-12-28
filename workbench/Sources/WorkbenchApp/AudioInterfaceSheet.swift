@@ -19,6 +19,9 @@ struct AudioInterfaceSheet: View {
                 }
             }.pickerStyle(.radioGroup)
             Text(mode.explanation).fixedSize(horizontal: false, vertical: true)
+            if mode == .bluetooth, model.service?.bleOnly == true {
+                Text("BLE Only is on, so this Mac cannot play sound over Bluetooth.").foregroundStyle(.orange)
+            }
             Divider()
             LabeledContent("Helper", value: model.service?.audioInterface?.title ??
                            (model.service?.guardEnabled == true ? "Custom AUX mix" : "No forced route"))

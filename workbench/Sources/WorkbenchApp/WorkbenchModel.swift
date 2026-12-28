@@ -383,6 +383,10 @@ struct GraphSelections: Equatable {
         report { let _: Bool = try await self.send(WireRequest(enabled ? "connect" : "disconnect")) }
     }
 
+    func setBLEOnly(_ enabled: Bool) {
+        report { let _: Bool = try await self.send(WireRequest("bleOnly", enabled: enabled)) }
+    }
+
     func setRecording(_ ids: [String]) {
         report { let _: Bool = try await self.send(WireRequest("record", ids: ids)) }
     }

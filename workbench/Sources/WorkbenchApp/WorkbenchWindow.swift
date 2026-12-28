@@ -76,6 +76,10 @@ struct WorkbenchWindow: View {
                         Button(model.service?.connected == true ? "Disconnect Headset" : "Connect Headset") {
                             model.connect(model.service?.connected != true)
                         }
+                        // The helper owns this setting, so the menu bar item always shows the same state.
+                        Toggle("BLE Only", isOn: Binding(get: { model.service?.bleOnly == true }, set: model.setBLEOnly))
+                            .disabled(model.service == nil)
+                            .help(ServiceState.bleOnlyHelp)
                         Divider()
                         Button("Audio Interface…") { showRouting = true }
                         Button(model.service?.guardEnabled == true ? "Disable AUX Mix Guard" : "Enable AUX Mix Guard…") {

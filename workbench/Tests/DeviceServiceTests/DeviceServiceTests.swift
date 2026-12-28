@@ -5,7 +5,7 @@ import XCTest
 
 @MainActor
 private final class FixtureTransport: DeviceTransport {
-    let fixtureIdentity = DeviceIdentity(identifier: UUID(), model: DeviceIdentity.supportedModel,
+    var fixtureIdentity = DeviceIdentity(identifier: UUID(), model: DeviceIdentity.supportedModel,
                                          firmware: DeviceIdentity.supportedFirmware)
     var identity: DeviceIdentity? { connected ? fixtureIdentity : nil }
     var sessionID: UUID?
@@ -37,6 +37,14 @@ private final class FixtureTransport: DeviceTransport {
 
     func start() { sessionID = UUID() }
     func stop() { sessionID = nil }
+
+    var bleOnly = false
+    func setBLEOnly(_ enabled: Bool) {
+        bleOnly = enabled
+        fixtureIdentity = DeviceIdentity(identifier: UUID(), model: DeviceIdentity.supportedModel,
+                                         firmware: DeviceIdentity.supportedFirmware)
+        if connected { sessionID = UUID() }
+    }
 
     func read(_ operation: ReadOperation) async throws -> Data {
         guard connected else { throw DeviceProtocolError.disconnected }
@@ -333,6 +341,47 @@ final class DeviceServiceTests: XCTestCase {
         XCTAssertTrue(transport.routeWrites.isEmpty)
         XCTAssertTrue(transport.writes.isEmpty)
         XCTAssertEqual(transport.reads.filter { $0 == .guardMixStored }.count, 1)
+    }
+
+    @MainActor
+    func testBLEOnlySwitchKeepsTheAudioChoiceForOneNewSession() async throws {
+        let transport = FixtureTransport()
+        transport.data[.auxSetter] = Data([0x4D,0x55,0x24,0x08])
+        transport.data[.auxLine] = Data([4,0,0,0])
+        transport.data[.auxStream] = Data([3,5,0,0])
+        transport.data[.guardMixStored] = Data([20])
+        transport.data[.guardMixRatio] = Data([20])
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let service = DeviceService(transport: transport, catalog: try catalog(), backupDirectory: directory)
+        service.start()
+        defer { service.stop() }
+        XCTAssertThrowsError(try service.setBLEOnly(true))
+        XCTAssertFalse(transport.bleOnly)
+        service.setGUIVisible(true)
+        try service.selectInterface(.aux, sessionID: XCTUnwrap(transport.sessionID))
+        func waitFor(_ text: String) async throws {
+            for _ in 0..<100 where !service.state().guardStatus.contains(text) {
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            XCTAssertTrue(service.state().guardStatus.contains(text), service.state().guardStatus)
+        }
+        try await waitFor("Line-in running")
+        let first = transport.identity
+        try service.setBLEOnly(true)
+        XCTAssertNotEqual(transport.identity, first)
+        XCTAssertEqual(service.state().bleOnly, true)
+        let polls = transport.reads.filter { $0 == .auxSetter }.count
+        for _ in 0..<100 where transport.reads.filter({ $0 == .auxSetter }).count == polls {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        try await waitFor("Line-in running")
+        XCTAssertEqual(service.state().audioInterface, .aux)
+        // Another headset, without a switch, still needs the user's approval.
+        transport.setBLEOnly(true)
+        try await waitFor("Different headset")
+        XCTAssertTrue(transport.writes.isEmpty)
+        XCTAssertTrue(transport.routeWrites.isEmpty)
     }
 
     func testInterfacePriorityAndDrift() throws {

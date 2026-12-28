@@ -22,7 +22,8 @@ import os
             let support = FileManager.default.homeDirectoryForCurrentUser
                 .appendingPathComponent("Library/Application Support/PLYR Workbench", isDirectory: true)
             let configuredPeer = UserDefaults.standard.string(forKey: "BLEPeer")
-            let transport = BLETransport(peer: configuredPeer.flatMap(UUID.init(uuidString:)))
+            let transport = BLETransport(peer: configuredPeer.flatMap(UUID.init(uuidString:)),
+                                         bleOnly: UserDefaults.standard.bool(forKey: Server.bleOnlyKey))
             let service = DeviceService(transport: transport, catalog: catalog,
                                         backupDirectory: support.appendingPathComponent("Backups", isDirectory: true),
                                         manageMacOutputs: true)
@@ -114,6 +115,7 @@ private final class Endpoint: NSObject, WorkbenchEndpoint {
 
 @MainActor private final class Server {
     static let connectKey = "ConnectOnStart"
+    static let bleOnlyKey = "BLEOnly"
     let service: DeviceService
     private var windows: Set<UUID> = []
     private var publishedGraph: FirmwareMap?
@@ -173,6 +175,10 @@ private final class Endpoint: NSObject, WorkbenchEndpoint {
             case "disconnect":
                 UserDefaults.standard.set(false, forKey: Self.connectKey)
                 service.stop()
+            case "bleOnly":
+                guard let enabled = request.enabled else { throw WorkbenchFault("Missing BLE Only setting.") }
+                try service.setBLEOnly(enabled)
+                UserDefaults.standard.set(enabled, forKey: Self.bleOnlyKey)
             case "interface":
                 guard let ids = request.ids, ids.count == 2, let mode = AudioInterface(rawValue: ids[0]),
                       let sessionID = UUID(uuidString: ids[1]) else { throw WorkbenchFault("Invalid route selection.") }

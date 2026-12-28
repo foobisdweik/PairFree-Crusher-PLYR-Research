@@ -15,9 +15,11 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
     public private(set) var identity: DeviceIdentity?
     public private(set) var sessionID: UUID?
     public private(set) var status = "Bluetooth transport stopped"
+    public private(set) var bleOnly: Bool
     public var connected: Bool { identity != nil && sessionID != nil }
 
     private var central: CBCentralManager?
+    private let configuredPeer: UUID?
     private var peer: UUID?
     private var peripheral: CBPeripheral?
     private var candidates: [UUID: CBPeripheral] = [:]
@@ -33,8 +35,10 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
     private var discoveryTask: Task<Void, Never>?
     private var connectionTask: Task<Void, Never>?
     private var reconnectTask: Task<Void, Never>?
+    private var classicTask: Task<Void, Never>?
     private var failedConnections = 0
     private let release = SubscriptionRelease()
+    private let lowEnergy = LowEnergyOnly(classic: HeadsetClassicLink())
 
     private struct Pending {
         let request: RACERequest
@@ -44,9 +48,24 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
         var reply: Result<Data, Error>?
     }
 
-    public init(peer: UUID? = nil) {
+    public init(peer: UUID? = nil, bleOnly: Bool = false) {
+        configuredPeer = peer
         self.peer = peer
+        self.bleOnly = bleOnly
         super.init()
+    }
+
+    public func setBLEOnly(_ enabled: Bool) {
+        guard enabled != bleOnly else { return }
+        bleOnly = enabled
+        // macOS identifies the headset separately over classic and Low Energy.
+        peer = configuredPeer
+        failedConnections = 0
+        if !enabled, running || lowEnergy.closedClassic { lowEnergy.restoreClassic() }
+        if running {
+            reset(enabled ? "Switching to Low Energy only" : "Switching to standard Bluetooth",
+                  error: DeviceProtocolError.disconnected)
+        }
     }
 
     public func start() {
@@ -111,23 +130,30 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
     private func discover() {
         guard running, let central, central.state == .poweredOn,
               peripheral == nil, discoveryTask == nil else { return }
-        let connected = central.retrieveConnectedPeripherals(withServices: [Self.vendor]).filter {
-            $0.name == Self.name && (peer == nil || $0.identifier == peer)
-        }
-        if connected.count == 1 {
-            attach(connected[0])
-            return
-        }
-        if connected.count > 1 {
-            retry("Multiple PLYR headsets found. A specific Bluetooth identifier is required.")
-            return
+        if bleOnly {
+            // An already connected peripheral uses the classic link. Only an advertisement leads to Low Energy.
+            lowEnergy.prepareDiscovery()
+        } else {
+            let connected = central.retrieveConnectedPeripherals(withServices: [Self.vendor]).filter {
+                $0.name == Self.name && (peer == nil || $0.identifier == peer)
+            }
+            if connected.count == 1 {
+                attach(connected[0])
+                return
+            }
+            if connected.count > 1 {
+                retry("Multiple PLYR headsets found. A specific Bluetooth identifier is required.")
+                return
+            }
         }
 
         status = "Looking for PLYR 720"
         candidates = [:]
         central.scanForPeripherals(withServices: [Self.vendor], options: nil)
+        // Low Energy discovery first waits for the classic link to open.
+        let limit = bleOnly ? 15 : 8
         discoveryTask = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(8)) } catch { return }
+            do { try await Task.sleep(for: .seconds(limit)) } catch { return }
             self?.completeDiscovery()
         }
     }
@@ -167,8 +193,10 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
         peripheral = device
         device.delegate = self
         central?.connect(device, options: nil)
+        // Low Energy pairs separately, and macOS may ask the user to accept it.
+        let limit = bleOnly ? 45 : 12
         connectionTask = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(12)) } catch { return }
+            do { try await Task.sleep(for: .seconds(limit)) } catch { return }
             self?.reset("Headset connection or identity check timed out", error: DeviceProtocolError.timeout)
         }
     }
@@ -189,11 +217,21 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
 
     private func dropped(_ device: CBPeripheral, error: Error?) {
         guard device === peripheral else { return }
-        let message = disconnecting ? status : error?.localizedDescription ?? "Headset disconnected"
+        let message = disconnecting ? status : Self.explain(error) ?? "Headset disconnected"
         device.delegate = nil
         peripheral = nil
         disconnecting = false
         reset(message, error: error ?? DeviceProtocolError.disconnected)
+    }
+
+    static func explain(_ error: Error?) -> String? {
+        if let error = error as? CBError, error.code == .peerRemovedPairingInformation {
+            return "The saved Low Energy pairing is out of date. Forget \(name) in Bluetooth settings."
+        }
+        if let error = error as? CBATTError, error.code == .insufficientEncryption || error.code == .insufficientAuthentication {
+            return "Accept the pairing request for \(name)."
+        }
+        return error?.localizedDescription
     }
 
     private func accepts(_ device: CBPeripheral) -> Bool {
@@ -251,7 +289,7 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
         guard error == nil, characteristic.isNotifying else {
             let detail = error.map { failure in
                 let cause = failure as NSError
-                return "\(cause.domain) \(cause.code) · \(cause.localizedDescription)"
+                return "\(cause.domain) \(cause.code) · \(Self.explain(failure) ?? "")"
             } ?? "Notifications remained disabled"
             Wire.record("subscription-failed", nil, error)
             reset("RACE notification subscription failed (\(detail))", error: DeviceProtocolError.disconnected)
@@ -317,13 +355,29 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
                 self.identity = candidate
                 self.sessionID = UUID()
                 self.identifying = false
-                self.failedConnections = 0
                 self.connectionTask?.cancel()
                 self.connectionTask = nil
                 self.status = "Connected · \(firmware)"
+                if self.bleOnly { self.keepClassicClosed(status: self.status) }
+                else { self.failedConnections = 0 }
             } catch {
                 guard self.accepts(device) else { return }
                 self.reset(error.localizedDescription, error: error)
+            }
+        }
+    }
+
+    private func keepClassicClosed(status connected: String) {
+        classicTask?.cancel()
+        classicTask = Task { [weak self] in
+            var checks = 0
+            while !Task.isCancelled {
+                guard let self, self.connected else { return }
+                self.status = connected + (self.lowEnergy.enforce() ? " · Low Energy only" : " · classic is still connected")
+                checks += 1
+                // A session that ends soon after classic closes keeps the longer retry delay.
+                if checks == 7 { self.failedConnections = 0 }
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
             }
         }
     }
@@ -400,6 +454,8 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
         connectionTask = nil
         reconnectTask?.cancel()
         reconnectTask = nil
+        classicTask?.cancel()
+        classicTask = nil
         central?.stopScan()
         if let current = pending {
             pending = nil
@@ -433,8 +489,10 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
     private func retry(_ message: String) {
         status = message
         guard running, central?.state == .poweredOn else { return }
-        let seconds = 1 << min(failedConnections, 4)
-        failedConnections = min(failedConnections + 1, 4)
+        // Low Energy discovery also calls the headset over classic, so space failed attempts further apart.
+        let limit = bleOnly ? 6 : 4
+        let seconds = 1 << min(failedConnections, limit)
+        failedConnections = min(failedConnections + 1, limit)
         reconnectTask?.cancel()
         reconnectTask = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(seconds)) } catch { return }

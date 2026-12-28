@@ -115,6 +115,8 @@ public protocol DeviceTransport: AnyObject {
     var sessionID: UUID? { get }
     var status: String { get }
     var connected: Bool { get }
+    var bleOnly: Bool { get }
+    func setBLEOnly(_ enabled: Bool)
     func start()
     func stop()
     func read(_ operation: ReadOperation) async throws -> Data

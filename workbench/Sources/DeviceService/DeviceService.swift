@@ -44,6 +44,7 @@ public final class DeviceService {
     private let outputGuard: MacOutputGuard?
     private var outputStatus: String?
     private var routeDevice: DeviceIdentity?
+    private var transportSwitched = false
     private var routeAttempts = 0
     private var settledPolls = 0
     private var originalMix: UInt8?
@@ -81,6 +82,7 @@ public final class DeviceService {
             outputGuard?.resetAttempts()
             outputStatus = outputGuard?.enforce(.factory)
             audioInterface = nil
+            transportSwitched = false
             guardEnabled = false
             guardStatus = "Enforcement stopped. Saved values remain. Apply Factory automatic to release."
         }
@@ -107,6 +109,20 @@ public final class DeviceService {
     public func setGUIVisible(_ visible: Bool) {
         guiVisible = visible
         ensureLoop()
+    }
+
+    public func setBLEOnly(_ enabled: Bool) throws {
+        guard guiVisible else {
+            throw DeviceServiceError.conflict("BLE Only can only be changed from Workbench or its menu bar item.")
+        }
+        guard !routeWriting else { throw DeviceServiceError.conflict("Wait for route verification to finish.") }
+        guard enabled != transport.bleOnly else { return }
+        // macOS gives the same headset another identifier on the other transport.
+        // Keep the user's audio choice for the first session after this switch.
+        transportSwitched = audioInterface != nil
+        guardRevision = UUID()
+        nextGuardPoll = nil
+        transport.setBLEOnly(enabled)
     }
 
     public func setGuardEnabled(_ enabled: Bool, mixRatio: UInt8 = 20) throws {
@@ -136,6 +152,7 @@ public final class DeviceService {
         guard !routeWriting else { throw DeviceServiceError.conflict("Wait for route verification to finish.") }
         if routeDevice != session.device { originalMix = nil }
         routeDevice = session.device
+        transportSwitched = false
         outputGuard?.resetAttempts()
         outputStatus = nil
         audioInterface = mode
@@ -156,7 +173,7 @@ public final class DeviceService {
         let rate = session != nil && recent.count > 1 ?
             Double(recent.count - 1) / max(0.001, now.timeIntervalSince(recent[0])) : 0
         return ServiceState(routeHz: rate, status: started ? transport.status : "Disconnected", connected: session != nil,
-                            identity: session?.device, sessionID: session?.id,
+                            bleOnly: transport.bleOnly, identity: session?.device, sessionID: session?.id,
                             audioInterface: audioInterface, outputStatus: outputStatus, guardEnabled: guardEnabled, guardStatus: guardStatus,
                             guardRatio: audioInterface == nil ? (guardEnabled ? guardRatio : nil) : audioInterface?.mix,
                             observations: catalog.observations.map { observation($0, session: session, now: now) },
@@ -431,6 +448,10 @@ public final class DeviceService {
     // observation, with a hard stop after a failed verification or repeated drift.
     private func pollInterface(_ mode: AudioInterface, session: ConnectedSession) async {
         guard !routePaused else { return }
+        if transportSwitched {
+            transportSwitched = false
+            routeDevice = session.device
+        }
         guard session.device == routeDevice else {
             guardStatus = "Different headset. Reapply to authorize this device."
             return
