@@ -4,6 +4,7 @@
 # session failed, 3 = no matching reply.
 # Purpose: find out whether these Skull-HQ (dongle/USB) settings also answer over Bluetooth.
 cd "${0:A:h}" || exit 1
+ble="${0:A:h:h:h:h:h:h}/tools/crusherble/ble.sh"
 mkdir -p live/skullhq-get
 typeset -A q
 q=(
@@ -19,6 +20,6 @@ q=(
   led-status-1       get:2C83:230001
 )
 for name in ${(ok)q}; do
-  swift query_ram.swift "${q[$name]}" > "live/skullhq-get/$name.json"
+  "$ble" query_ram "${q[$name]}" > "live/skullhq-get/$name.json"
   echo "$name (${q[$name]}): exit $?"
 done

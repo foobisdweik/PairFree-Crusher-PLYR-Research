@@ -26,7 +26,7 @@ Follow the root `AGENTS.md`.
 
 - Inspect Git status before making changes.
 - Do not modify files assigned to another active agent.
-- Do not modify STREAM.md or FIRMWARE_MAP.md unless the coordinating agent explicitly assigns that responsibility.
+- Use the automatic project context or run `python3 -I tools/memory.py resume "topic"` when tools are available. Keep historical Markdown frozen. The restricted worker uses only assigned excerpts and returns sourced proposals for integration.
 - Return proposed firmware findings with supporting evidence.
 - Do not independently merge branches.
 - Return proposed edits for coordinator review when the worker supplies inputs in the prompt. The coordinator runs validation locally and records actual CLI usage when available.

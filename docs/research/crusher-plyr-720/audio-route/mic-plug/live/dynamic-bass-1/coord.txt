@@ -1,0 +1,5 @@
+19:01:42 waiting for baselines
+19:02:12 waiting for baselines
+19:02:43 waiting for baselines
+19:03:04 Watchers ready. Turn on dynamic bass in Skull-HQ, then message Claude to stop.
+19:03:42 stop file seen

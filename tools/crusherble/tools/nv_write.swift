@@ -177,12 +177,21 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     step = s; timer?.cancel()
     let w = DispatchWorkItem { fail("no reply in step \(s)", 3) }; timer = w
     DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: w)
+    #if PLYR_TRACE
+    Wire.record("tx", Data(f))
+    #endif
     p!.writeValue(Data(f), for: tx!, type: .withResponse)
   }
   func peripheral(_ pp: CBPeripheral, didWriteValueFor ch: CBCharacteristic, error: Error?) {
+    #if PLYR_TRACE
+    Wire.record("ack", nil, error)
+    #endif
     if let e = error { fail("write error in step \(step): \(e)", 3) }
   }
   func peripheral(_ pp: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
+    #if PLYR_TRACE
+    Wire.record("rx", ch.value, error)
+    #endif
     rxBuf += [UInt8](ch.value ?? Data())
     while rxBuf.count >= 4 {
       guard rxBuf[0] == 5 else { rxBuf.removeFirst(); continue }

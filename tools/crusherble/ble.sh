@@ -1,10 +1,17 @@
 #!/bin/zsh
-# Run one CrusherBLE tool so that it has the app's Bluetooth grant. Prints the tool's stdout, then its stderr
-# on stderr, and exits with the tool's exit status. Example: tools/crusherble/ble.sh query_ram mmi-state
-here=${0:A:h}; app=$here/build/CrusherBLE.app
+# Preserve the signed launcher's stdout, stderr and exit code. The run directory
+# survives even if this shell dies before the helper returns.
+here=${0:A:h}
+app=/Applications/CrusherBLE.app
 [[ -d $app ]] || { echo "build first: $here/build.sh" >&2; exit 1; }
-t=$(mktemp -d); trap 'rm -rf $t' EXIT
-# -W waits for the app to quit, -n starts a new instance each time, -g keeps it in the background.
-open -W -n -g --stdout $t/out --stderr $t/err --env CRUSHERBLE_STATUS=$t/status --env CRUSHERBLE_CWD=$PWD -a $app --args "$@"
-cat $t/out; cat $t/err >&2
-exit $(cat $t/status 2>/dev/null || echo 125)
+memory=$here/../memory.py
+t=$(python3 -I "$memory" begin "$@") || exit 125
+open -W -n -g --stdout "$t/out" --stderr "$t/err" --env "PLYR_RUN=$t" \
+  --env "CRUSHERBLE_STATUS=$t/status" --env "CRUSHERBLE_CWD=$PWD" -a "$app" --args "$@"
+code=$(cat "$t/status" 2>/dev/null || echo 125)
+cat "$t/out"; cat "$t/err" >&2
+if [[ $1 == dump_ram && $code == 0 && -f $4 ]]; then
+  cp -- "$4" "$t/dump.bin"
+fi
+python3 -I "$memory" finish "$t" "$code" || echo "Memory import deferred: $t" >&2
+exit "$code"

@@ -2,7 +2,7 @@
 
 Master `SG200X v1.0.0.35` (AB1585 dual chip). Runtime address = file offset + `0x0806B000`.
 Slave addresses (marked `Slave`) use file offset + `0x08015000`; Slave RAM is `0x142xxxxx` (STREAM 124).
-Last synced with STREAM.md: 2026-12-03 (line 389).
+Last synced with STREAM.md: 2026-12-06 (line 408).
 
 ## Conventions
 
@@ -489,6 +489,7 @@ Last synced with STREAM.md: 2026-12-03 (line 389).
 
 ### fn:Slave:08143144 Slave module-event receiver
 - module `0x23` event 10: `ram:Slave:14235ED6` = data[0] [static] (STREAM 208)
+- module `0x23` event `0x00` calls the Crusher dial-level sender without requiring movement [static] (STREAM 391)
 
 ### ram:Slave:14235ED6 Slave copy of the mic flag
 - type: u8; 1 = mic in [static] (STREAM 208)
@@ -584,20 +585,27 @@ Last synced with STREAM.md: 2026-12-03 (line 389).
 ## Subsystem: Crusher bass driver (chip 0x11)
 
 ### dev:11 Crusher bass driver
+- IC part number and register documentation [open]; the Xbox FCC exhibit shows the board layout, with unreadable IC markings (STREAM 406, 407)
 - I2C port 0, address `0x11`, descriptor `ram:0420F4B4` [live]
 - reg `0x45` run control: `0x80` run, `0` standby [static]
 - reg `0x2C` gain from `ram:04247C3C` table [static]
 - reg `0x2D` gets the same gain byte right after reg `0x2C`, via `fn:0824D104` [static] (STREAM 313); one per channel [inferred] (STREAM 313)
-- reg `0x27` mode: `0x20` or `0x30`, cache `ram:04247C50` [static]
+- reg `0x27` mode: `0x20` off or `0x30` on in firmware .30, .32, .33, .34, and .35, compared with `0x10` off or `0x20` on in .29. Cache `ram:04247C50` [static] (STREAM 401, 404)
+- .34 and .35 change the pre-run init writes to regs `0x33`–`0x36` compared with .33. All six reviewed releases retain the same default gain table and write `0x18` to both gain registers at init [static] (STREAM 405)
 - not called by aux events [static]
 - drives the felt (haptic) bass only: at level 0 the 60 Hz test pulses still played through the speakers, with no haptic [live] (STREAM 330)
 - same over aux (mix ratio 10): haptic at level 100, none at level 0, audible bass at both [live] (STREAM 332)
+
+### nv:F673 Saved Crusher Bass Boost mode
+- one mode byte saved when `2CD7` requests a change [static] (STREAM 401)
+- applied to Crusher driver mode during boot [static] (STREAM 30)
 
 ### ram:04247C50 Crusher boost mode cache (u8)
 - selects Crusher reg `0x27`: mode 0 -> `0x20`, mode 1 -> `0x30` [static] (STREAM 32)
 - seen 1 in an earlier trace [live] (STREAM 34); seen `0` -> `1` when Skull-HQ "dynamic bass" was turned on, 2026-12-01 [live] (STREAM 371)
 - meaning: 1 = dynamic bass (boost) on, 0 = off [live] (STREAM 370, 371)
 - no other Master word in 488 read changed with it, except the counter `0x0424770C` [live] (STREAM 371)
+- active 20-byte Crusher gain table matched byte-for-byte before and after Boost was enabled [live] (STREAM 402)
 
 ### ram:0420F4B0 Crusher level (current, target)
 - type: u8 x2. range: 0..100. ramp 20 per `CRUSHER_VOL` tick [static]
@@ -617,6 +625,7 @@ Last synced with STREAM.md: 2026-12-03 (line 389).
 - dial 100 -> table entry 19; dial 0 -> `0x80` [static] (STREAM 313)
 - `0x80` gave no felt haptic over Bluetooth, 2026-11-28 [live] (STREAM 330); mute code or minimum gain [open] (STREAM 330)
 - level 95 -> table entry 18; the dial maximum can leave level 95 [live + static] (STREAM 326)
+- factory entries 18 and 19 both hold 0x17; levels 95 and 100 send the same drive code with factory table data [static] (STREAM 390)
 
 ### pin:Slave:dial Crusher dial input
 - read on the Slave; raw sample in `ram:Slave:14235EE4` [live, values] (STREAM 228)
@@ -685,8 +694,8 @@ Last synced with STREAM.md: 2026-12-03 (line 389).
 ### race:0003 Crusher control (RACE id 0x0003)
 - handler `fn:0824C114` (range `0000-0003`) [static] (STREAM 148, 322)
 - sub 0: get level; sub 1: set level min(v, 100); sub 2: set gate [static] (STREAM 322)
-- sub 3: 21-byte reply from `0x0824D0E8(buf + 1, 20)` [static] (STREAM 322); gain table read [inferred] (STREAM 322)
-- sub 4: check 20 bytes, then `0x081C6324(0xF5FD, data, 20)` [static] (STREAM 322); writes the gain table NVKEY [inferred] (STREAM 322)
+- sub 3: 21-byte reply with 20 active gain-table bytes copied from `0x04247C3C` by `0x0824D0E8` [static] (STREAM 322, 390)
+- sub 4: `0x0824D0CC` checks length 20 and copies the bytes to the active table at `0x04247C3C`; handler then calls `0x081C6324(0xF5FD, data, 20)` [static] (STREAM 322, 390)
 
 ### race:2CD0..2CD9 Crusher control
 - handler `fn:0824C864` [static]
@@ -695,7 +704,11 @@ Last synced with STREAM.md: 2026-12-03 (line 389).
 - channel argument only used to address the reply; `2CD4` stores it for a later reply [static] (STREAM 151)
 - answers over BLE, relayed to the Master: `2CD1`, `2CD8`, `2CD9` status 00 [live] (STREAM 161); the Crusher watcher GETs in the Slave-named capture logs also relay to the Master [static] (STREAM 379)
 - `2CD1` level: from `0x0824CCBC()`; seen `0x3C` (60) 2026-11-12 [live] (STREAM 162)
+- stock Skullcandy iOS 5.0.7 used the direct BLE `2CD1` getter after a low slider tap; 36 replies reported 0 before disconnect [live] (STREAM 393)
+- stock Skullcandy iOS 5.0.7 sent a direct BLE `2CD0` write with a one-byte level (observed `01`) and received status `00` [live] (STREAM 394)
+- after the level-1 write with the physical dial left at maximum, `2CD1` reported 1 through 41 seconds and still reported 1 after app reconnect at 4 minutes 20 seconds [live] (STREAM 395, 396)
 - `2CD8` boost mode: from `0x0824CF26()`; seen `01` 2026-11-12 [live] (STREAM 162)
+- stock Crusher Bass Boost switch on sent direct BLE `2CD7` with byte `01` and received status `00`; next intensity read still 20 [live] (STREAM 398)
 - `2CD8` is the Skull-HQ "dynamic bass" switch: seen `0` -> `1` when the user turned it on, 2026-12-01 [live] (STREAM 370)
 - `2CD9` EQ preset: byte `ram:04247C36`; seen `00` 2026-11-12 [live] (STREAM 162)
 - `2CD9` seen 4 -> 5 -> 7 while the HIGH FREQUENCY DROPOFF slider moved fully right, 2026-11-12 [live] (STREAM 230)
@@ -704,10 +717,12 @@ Last synced with STREAM.md: 2026-12-03 (line 389).
 - Skull-HQ is the only app that exposes these controls (user report) [inferred] (STREAM 229)
 - writer of NVKEY `0xF5FD` (gain table): `race:0003` sub 4 [static, inferred] (STREAM 322)
 - `2CD0` set level: posts `ev:grp1/89` with notify 0, no direct setter call [static] (STREAM 319)
+- Skullcandy iOS 5.0.6 includes a Crusher level setter symbol and lists the Xbox model for BLE; this does not establish a live level-write route for v1.0.0.35 [static, open] (STREAM 392)
 - `2CD2` gate: `fn:0824A308(pkt[6] != 0)` [static] (STREAM 321)
 
 ### ram:04247C36 Crusher Tuning dropoff pair index (u8)
 - byte 2 of the word `0x04247C34` (`04 0A pp 00`) [live] (STREAM 225)
+- live Master preset read `00` on 2026-12-06. The equivalent frequencies remain unverified [live, open] (STREAM 408)
 - seen: 0 (2026-11-11); 4, 7, `0x0E`, `0x1D`, and one transient read of 3 (2026-11-12) [live] (STREAM 230, 235)
 - meaning: index of the (low, high) dropoff pair, 0 <= low <= high <= 7: sum over i < low of (8 - i), plus (high - low) [inferred] (STREAM 237)
 - the formula predicted `0x0D` before a move, and the headset then read `0x0D`; steps `0x14`, `0x0E`, `0x0D` also fit [live] (STREAM 238)
@@ -827,6 +842,7 @@ Last synced with STREAM.md: 2026-12-03 (line 389).
 - race:2CD0..2CD9 -> ram:04247C36 : `2CD9` reads the EQ preset index [live] (STREAM 162, 230)
 - race:2CD0..2CD9 -> ram:04247C50 : `2CD8` reads the boost mode; Skull-HQ "dynamic bass" sets it [live] (STREAM 370, 371)
 - ram:04247C50 -> dev:11 : boost mode picks reg `0x27` `0x20` / `0x30` [static] (STREAM 32)
+- race:2CD0..2CD9 -> nv:F673 : `2CD7` saves a changed Boost mode byte [static] (STREAM 401)
 - pin:micdet -> fn:082434CC : interrupt on level change [static] (STREAM 202, 203)
 - fn:082434CC -> ev:grp46/1 : debounce, delay 300 [static] (STREAM 203)
 - ev:grp46/1 -> fn:08243664 : via fn:08233F64 [static] (STREAM 203)
@@ -925,6 +941,7 @@ Last synced with STREAM.md: 2026-12-03 (line 389).
 - ram:Slave:14235EE8 -> ram:Slave:142028C0 : divisor of position = 100 * ch6 / ch0 [static] (STREAM 314)
 - fn:Slave:0814D278 -> ram:Slave:142028C0 : position byte 0, level byte 1 with a +/- 4 dead band [static] (STREAM 315)
 - fn:Slave:0814D278 -> fn:Slave:0814D234 : on a level change [static] (STREAM 315)
+- fn:Slave:08143144 -> fn:Slave:0814D234 : module `0x23` event `0x00` resends the dial level even while stationary [static] (STREAM 391)
 - fn:Slave:0814D234 -> fn:Slave:081430EE : module 1 event 0x89 {level, notify 1} [static] (STREAM 317)
 - fn:Slave:081430EE -> ev:grp1/89 : chip message 0x110F to the Master [static send] (STREAM 317); Master receive path [inferred] (STREAM 318)
 - race:2CD0..2CD9 -> ev:grp1/89 : 2CD0 posts {pkt[6], notify 0} [static] (STREAM 319)

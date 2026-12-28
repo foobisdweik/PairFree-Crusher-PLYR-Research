@@ -5,7 +5,7 @@
 // "unsolicited" (a frame no request asked for), "block" (a RAM range read word by word at start and end).
 // Sends only READ_ADDRESS and GET frames. Run through tools/crusherble/ble.sh (needs the Bluetooth grant).
 // Usage: plyr_watch [--addr 0xADDR ...] [--saddr 0xADDR ...] [--get IIII[:PAYLOAD] ...] [--sget IIII[:PAYLOAD] ...] [--block 0xSTART:0xLEN ...]
-//                   [--duration SECONDS] [--stop-file PATH] [--peer IDPREFIX]
+//                   [--duration SECONDS] [--stop-file PATH] [--peer IDPREFIX] [--samples] [--ready-file PATH]
 //                   [--diff-block 0xSTART:0xLEN ...] [--sdiff-block 0xSTART:0xLEN ...] [--trigger KEYPREFIX ...] [--settle SECONDS]
 // --diff-block: read the range once after the start blocks (the diff base). Then, each time a polled key that
 // matches a --trigger prefix (all keys if none) changes and then stays quiet for --settle seconds (default 2),
@@ -48,6 +48,8 @@ func sgetReq(_ s: String) -> Req {
 }
 
 var peer: String? = nil
+var samples = false
+var readyFile: String? = nil
 var addrs: [Req] = [], blocks: [(UInt32, UInt32)] = [], duration = 60.0, stopFile: String? = nil
 var diffBlocks: [(UInt32, UInt32, Bool)] = [], triggers: [String] = [], settle = 2.0
 var it = CommandLine.arguments.dropFirst().makeIterator()
@@ -66,6 +68,8 @@ while let a = it.next() {
   case "--trigger": triggers.append(it.next()!)
   case "--settle": settle = Double(it.next()!)!
   case "--duration": duration = Double(it.next()!)!
+  case "--samples": samples = true
+  case "--ready-file": readyFile = it.next()
   case "--stop-file": stopFile = it.next()
   case "--peer": peer = it.next()!.uppercased()  // CoreBluetooth identifier prefix, when more than one PLYR link is open
   default: FileHandle.standardError.write("unknown arg \(a)\n".data(using: .utf8)!); exit(64)
@@ -74,12 +78,15 @@ while let a = it.next() {
 let t0 = Date()
 func emit(_ o: [String: Any]) {
   var r = o; r["t"] = (Date().timeIntervalSince(t0) * 1000).rounded() / 1000
+  if samples { r["monotonic_ns"] = DispatchTime.now().uptimeNanoseconds }
   print(String(data: try! JSONSerialization.data(withJSONObject: r, options: [.sortedKeys]), encoding: .utf8)!); fflush(stdout)
 }
 
 final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   var c: CBCentralManager!; var p: CBPeripheral?; var tx: CBCharacteristic?
   var queue: [Req] = []; var pending: Req?; var pendingSince = Date(); var last: [String: String] = [:]
+  var requestNS: UInt64 = 0
+  var successfulReads = 0
   var phase = "start"; var cycle = 0; var pollStart: Date? = nil; var blockOut: [String: String] = [:]; var rxBuf: [UInt8] = []
   var diffBase: [String: String] = [:], diffOut: [String: String] = [:], dirty = false, lastTrig = Date(), diffStart = Date()
   func centralManagerDidUpdateState(_ cm: CBCentralManager) {
@@ -95,7 +102,8 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     p = ps[0]; p!.delegate = self; cm.connect(p!, options: nil)
   }
   func centralManager(_ cm: CBCentralManager, didDiscover pp: CBPeripheral, advertisementData a: [String: Any], rssi r: NSNumber) {
-    guard p == nil, (a[CBAdvertisementDataLocalNameKey] as? String ?? pp.name) == "BLE-CRUSHER PLYR 720" else { return }
+    guard p == nil, (a[CBAdvertisementDataLocalNameKey] as? String ?? pp.name) == "BLE-CRUSHER PLYR 720",
+          peer == nil || pp.identifier.uuidString.hasPrefix(peer!) else { return }
     cm.stopScan(); emit(["kind": "found-advertising"]); p = pp; pp.delegate = self; cm.connect(pp, options: nil)
   }
   func centralManager(_ cm: CBCentralManager, didConnect pp: CBPeripheral) { pp.discoverServices([svc]) }
@@ -124,12 +132,17 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   // --duration counts from the first poll, so a long start block does not eat the watch window.
   func stopNow() -> Bool { Date().timeIntervalSince(pollStart ?? Date()) > duration || (stopFile.map { FileManager.default.fileExists(atPath: $0) } ?? false) }
   func tick() {
+    if samples && pollStart != nil && stopNow() && pending == nil { finish() }
     if pending != nil && Date().timeIntervalSince(pendingSince) > 1.5 { emit(["kind": "timeout", "key": pending!.key]); pending = nil; pump() }
   }
   func pump() {
     guard pending == nil else { return }
     if queue.isEmpty { nextPhase(); if queue.isEmpty { return } }
     let r = queue.removeFirst(); pending = r; pendingSince = Date()
+    if samples { requestNS = DispatchTime.now().uptimeNanoseconds }
+    #if PLYR_TRACE
+    Wire.record("tx", Data(r.frame))
+    #endif
     p!.writeValue(Data(r.frame), for: tx!, type: .withResponse)
   }
   func queueDiff() { diffOut = [:]; diffStart = Date()
@@ -154,15 +167,26 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   }
   func startPoll() { pollStart = Date(); emit(["kind": "poll-start"]); pollNext() }
   func pollNext() {
+    if successfulReads == addrs.count, successfulReads > 0, let path = readyFile {
+      do {
+        try Data().write(to: URL(fileURLWithPath: path), options: .atomic)
+        readyFile = nil
+      } catch {
+        emit(["kind": "error", "msg": "could not write ready file: \(error)"]); exit(1)
+      }
+    }
     if stopNow() { phase = "block-end"; queueBlocks(); if queue.isEmpty { finish() }; return }
     if dirty && Date().timeIntervalSince(lastTrig) >= settle {
       dirty = false; phase = "diff"; emit(["kind": "diff-start"]); queueDiff(); return
     }
-    phase = "poll"; cycle += 1; queue = addrs
+    phase = "poll"; cycle += 1; queue = addrs; successfulReads = 0
   }
   func emitBlocks(_ when: String) { if !blocks.isEmpty { emit(["kind": "block", "when": when, "words": blockOut]) } }
   func finish() { emit(["kind": "end", "cycles": cycle]); exit(0) }
   func peripheral(_ pp: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
+    #if PLYR_TRACE
+    Wire.record("rx", ch.value, error)
+    #endif
     rxBuf += [UInt8](ch.value ?? Data())
     // Split the stream into RACE frames: 05 <type> <len u16 LE> <len bytes>.
     while rxBuf.count >= 4 {
@@ -199,8 +223,13 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     emit(["kind": "unsolicited", "hex": hex(f)])
   }
   func record(_ key: String, _ v: String, status: UInt8) {
+    if samples && phase == "poll" {
+      emit(["kind": "sample", "key": key, "value": v, "status": Int(status),
+            "cycle": cycle, "request_ns": requestNS])
+    }
     if phase == "block-start" || phase == "block-end" { blockOut[key] = v; return }
     if phase == "diff-base" || phase == "diff" { diffOut[key] = v; return }
+    if status == 0 { successfulReads += 1 }
     if let old = last[key] { if old != v {
       emit(["kind": "change", "key": key, "from": old, "to": v, "cycle": cycle])
       if !diffBlocks.isEmpty && (triggers.isEmpty || triggers.contains { key.hasPrefix($0) }) { dirty = true; lastTrig = Date() }
@@ -209,9 +238,17 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     last[key] = v
   }
   func peripheral(_ pp: CBPeripheral, didWriteValueFor ch: CBCharacteristic, error: Error?) {
+    #if PLYR_TRACE
+    Wire.record("ack", nil, error)
+    #endif
     if let e = error { emit(["kind": "write_error", "msg": "\(e)"]) }
   }
 }
 let w = W(); w.c = CBCentralManager(delegate: w, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: false])
+if samples, let path = stopFile {
+  Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
+    if FileManager.default.fileExists(atPath: path) && w.pending == nil { w.finish() }
+  }
+}
 DispatchQueue.main.asyncAfter(deadline: .now() + duration + 120) { emit(["kind": "error", "msg": "hard deadline"]); exit(2) }
 RunLoop.main.run()

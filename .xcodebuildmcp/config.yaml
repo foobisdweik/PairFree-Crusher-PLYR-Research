@@ -1,0 +1,7 @@
+schemaVersion: 1
+sessionDefaults:
+  projectPath: ios/AuxGuard/AuxGuard.xcodeproj
+  scheme: AuxGuard
+  configuration: Debug
+  simulatorName: iPhone 17
+  useLatestOS: true

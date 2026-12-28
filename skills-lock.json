@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "swiftui-expert-skill": {
+      "commit": "62bd760f005093d1e2e4de5db156e456a5f96400",
+      "computedHash": "187f7d0b9b9103f0935460c1b8060a77131c5ef24fa0d6757f5f5afdd23b7966",
+      "skillPath": "skills/swiftui-expert-skill/SKILL.md",
+      "source": "AvdLee/SwiftUI-Agent-Skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -2,7 +2,83 @@
 
 Implement a separate macOS application inside the existing Skullcandy Crusher PLYR 720 Xbox firmware research repository. The application must become a replacement for the official headset controls and a tool for ongoing firmware research. The map already exists. Do not restart the research project or replace its source of truth.
 
-Read and follow the root `AGENTS.md` and existing `CLAUDE.md`. Read the current `FIRMWARE_MAP.md` and `STREAM.md` in full. Treat them as newer than examples in this prompt if the repository has progressed. Preserve the research workflow for both Claude Code and Codex. Both agents may perform research and contribute code.
+Read and follow the root `AGENTS.md` and existing `CLAUDE.md`. Resume from SQLite project memory and retrieve relevant source records. Treat them as newer than examples in this prompt if the repository has progressed. Preserve the research workflow for Claude Code, Codex, and GitHub Copilot. All three agents may perform research and contribute code. Codex is the initial coordinating agent. Complete Stage 0 before beginning application implementation.
+
+## 0. Prepare the three-agent development environment
+
+Complete this stage inside the existing repository. Do not merely describe the setup. Create and verify the project-local configuration, scripts, and documentation that the following sections require. If an operation needs user authentication, payment settings, system permissions, or approval, report that specific blocker and continue with independent safe work. Do not alter unrelated user settings.
+
+### 0.1. Inspect and verify prerequisites
+
+- Find the actual repository root, current branch, worktrees, tracked and ignored files, and uncommitted changes. Do not initialize a nested repository, reset, stash, overwrite, or commit unrelated user changes.
+- Inspect the installed Xcode, active SDK, Swift, Git, Python 3, Homebrew, Ghidra, Claude Code, Codex CLI, and Copilot CLI. Check `tmux`, `rg`, `jq`, and `gh` if the workflow needs them. Reuse existing tools. Verify current installation instructions before installing missing tools. Ask before installing system-wide software or changing the active Xcode selection.
+- Inspect available Apple Development signing identities and existing helper signing settings. Do not export private keys or change the existing identity. Verify whether the new helper requires a separate Bluetooth grant.
+- Run `python3 -I tools/firmware_map.py` and `python3 -I tools/firmware_map_graph.py` from the repository root. Preserve existing research and record any failures. Do not change research facts merely to make a check pass.
+- Verify the installed Copilot CLI supports explicit model selection, non-interactive prompts, and credit limits. Inspect `copilot --help` and the installed version's documentation. Use current official documentation if necessary. Do not assume that a model ID or flag is available. Do not spend credits just to check whether a model is available.
+
+### 0.2. Shared instructions and agent responsibilities
+
+Update the existing root `AGENTS.md` with the durable coordination and budget rules below. Merge them into the existing instructions without deleting research, application, or hardware requirements. Preserve the existing `CLAUDE.md` and its hooks. Make Claude Code import `AGENTS.md` if its current configuration does not already do so. Create or update `.github/copilot-instructions.md` with concise Copilot-specific instructions. Inspect nested instructions and resolve contradictions explicitly. Do not assume one instruction file automatically overrides another.
+
+- Codex coordinates application architecture, native graph implementation, integration, and complex development. It may also conduct firmware research.
+- Claude Code concentrates on firmware tracing, interpretation, experiment planning, and maintaining the research records. It may also develop application code.
+- Copilot concentrates on bounded implementation, mechanical research, tests, and independent review. It may conduct deeper research when assigned and when its budget permits. Prefer low-cost Copilot work for bulk Ghidra exports, address and cross-reference tables, parser fixtures, response decoding, snapshot comparison, build diagnosis, and focused code review.
+- Preserve the existing Claude `mechanical` subagent workflow. Explicitly permit an approved, credit-limited Copilot worker as an alternative for suitable mechanical tasks. Do not launch both workers for the same task without a reason and approval. The coordinating agent verifies all results and retains responsibility for interpretation and acceptance of new research facts.
+- All agents must use the existing evidence conventions, stable IDs, validation tools, and hardware safety rules. Delegated workers submit proposed findings with source locations. The assigned research integrator publishes sourced findings through the project memory API.
+- No agent may claim that another agent completed or approved work without evidence. Do not launch recursive agent chains. No application runtime code may invoke an AI provider. Development-only delegation is separate from the application's local research interface.
+
+### 0.3. Git worktrees and shared resources
+
+Use the existing repository as the integration repository. Create separate Git worktrees for Claude Code, Codex, and Copilot, using `agents/claude`, `agents/codex`, and `agents/copilot` if these names are available. Reuse compatible existing worktrees rather than creating duplicates. Derive paths from the actual repository root. Place the worktrees outside that root, for example in a sibling directory named `<repository>-worktrees`.
+
+- Establish a reviewed, committed baseline before creating worktrees. Do not silently commit existing user changes. If necessary, ask the user to approve the baseline or continue in the current checkout until it exists.
+- Preserve large firmware images, captures, and Ghidra projects. Determine whether each asset is tracked, ignored, or outside Git. Worktrees share Git history, not uncommitted files. Document how each worktree accesses required research assets without unnecessary copies. Do not delete or move assets without approval. Do not allow concurrent modification of a shared Ghidra project.
+- Make task boundaries explicit. Assign file ownership for each active task. Agents must check their branch, status, and assigned paths before editing. Use separate branches or worktrees for concurrent edits. Do not force checkout, reset, or merge another agent's changes.
+- Preserve evidence and stable IDs through the shared SQLite project memory API. Keep imported Markdown frozen.
+- Review commits and test results before integrating them. Never automatically merge a worker branch. Refresh a worktree from the reviewed integration branch before assigning a dependent task. Do not pretend that commits or local edits appear instantly in other worktrees.
+- Maintain one hardware session owner across every worktree. Until the new backend works, coordinate use of the existing signed helper and `aux_guard` manually. Do not start a competing BLE process, change guard state, or perform hardware writes during environment setup. The new backend must serialize hardware access for all agents.
+
+### 0.4. Copilot Pro budget and delegation policy
+
+The user has a total allowance of 1,500 GitHub AI credits per month across Copilot surfaces. Treat this as a shared spending limit, not an allowance per agent or per CLI invocation. The user must retain control of that allowance. Do not assume that all 1,500 credits remain available.
+
+Use a provisional project allocation of 450 credits for focused implementation, 300 for independent review, 300 for mechanical work and tests, 150 for debugging, and 300 reserved for exceptional tasks. This is a planning allocation, not a claim about remaining credits. The user may change it. Never spend the reserve without approval.
+
+- Default to an available, inexpensive coding model. Evaluate GPT-6 Luna or MAI Code 2 Flash if available and economical. Use the model identifier reported by the installed CLI. Do not use automatic model selection or silently substitute a more expensive model. Verify current model pricing and availability before configuring the default. Keep the chosen model configurable by the user rather than hardcoding an unverified ID.
+- Use a soft limit of 30 AI credits for a routine delegated CLI response. A larger limit (50 for complex implementation, 75 for difficult debugging, or at most 100 for exceptional research) requires explicit user approval. These are ceilings, not fixed charges. Verify the current minimum and semantics. GitHub documents `--max-ai-credits` as a soft limit, so usage may exceed it. It is not a hard monthly or session-wide spending guarantee.
+- Use one bounded non-interactive prompt per approved worker invocation. Do not enable Autopilot, automatic retries, parallel worker launches, or nested AI delegation. Stop when the task is complete or when blocked. Do not start another invocation without a fresh budget check and authorization.
+- Give the worker exact inputs, relevant file ranges, permitted edits, output locations, validation commands, and acceptance criteria. Tell it which parts of the repository it must not inspect. Use targeted searches before reading large files. Do not require a mechanical worker to read the entire firmware map, log, or disassembly. It must still follow applicable project instructions.
+- Prefer deterministic scripts and existing tools for mechanical operations that require no AI judgment. Do not spend model credits to run a command whose result the coordinating agent can inspect directly.
+- Grant only task-specific tool permissions. Never use `--allow-all`, `--allow-all-tools`, `--yolo`, or automatic approval as a workaround. If an operation requires approval, stop and report it. Copilot does not receive independent authorization to write to the headset.
+- Do not launch a paid Copilot task during bootstrap. Obtain explicit user approval for actual credit consumption. Before approved work, check the user-provided or verified remaining monthly credits. Record the requested cap, model, task ID, timestamps, completion status, and actual credits when the CLI provides them. Track outstanding reservations conservatively. If actual usage is unavailable, mark it unknown and retain the reservation until reconciled. Do not invent a billing API or estimate actual usage from token counts alone. Do not expose authentication tokens in logs.
+- Recommend that the user configure GitHub billing to prevent additional paid usage. The user must confirm this setting and remaining credits. A local ledger cannot see every desktop, CLI, or GitHub.com session and cannot guarantee an account-wide limit. Do not change billing settings or initiate purchases.
+
+Official references for current CLI behavior: `https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/set-session-limit`, `https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference`, and `https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions`.
+
+### 0.5. Create the environment tooling
+
+Inspect existing naming conventions before adding files. Reuse equivalent scripts rather than duplicate them. Create and document the following project-local artifacts unless an existing equivalent fulfills the same requirements:
+
+| Artifact | Required behavior |
+| --- | --- |
+| `DEVELOPMENT.md` | Exact verified setup, authentication, signing, workspace paths, worktree management, task handoffs, merge procedures, budget policy, and hardware ownership. |
+| `scripts/setup-workspace.sh` | Repeatable prerequisite checks and worktree setup. Default to a check or dry-run mode. Require explicit execution for changes. Detect dirty trees, branch conflicts, missing dependencies, and missing research assets. Never delete or reset a worktree. |
+| `scripts/copilot-worker.sh` | Run one approved bounded task in the assigned Copilot worktree. Verify the selected model and supported credit flag. Default to a 30-credit soft limit. Reject unapproved overrides and missing budget confirmation. Log the task and result. Fail safely if permissions or limits cannot be enforced. Do not grant unrestricted tools. |
+| `scripts/launch-workspace.sh` | Create or attach to a `tmux` session with separate Claude, Codex, and Copilot windows rooted in their worktrees. Do not automatically send prompts or invoke paid AI sessions. Reuse an existing session safely. |
+| `coordination/tasks/` | Versioned task templates and assignments with unique IDs, owner, baseline commit, exact paths, permitted changes, expected outputs, credit ceiling, acceptance tests, and hardware restrictions. |
+| `coordination/results/` | Versioned reviewed result reports with commit IDs, evidence, test outcomes, limitations, and follow-up actions. |
+
+Keep mutable task locks, active reservations, raw worker logs, and other live coordination state in one shared local directory outside the worktrees. Document its exact path, access permissions, and recovery procedure. Do not use three independent copies of a ledger or lock file. Use a reliable exclusive lock for budget reservations and hardware ownership, with a documented way to recover stale locks. A lock protects only participants that obey it. Do not claim it controls legacy tools or external desktop sessions unless verified. Keep credentials, sensitive logs, and device backups out of tracked files.
+
+The coordinating agent may invoke the launcher for user-approved development tasks after setup. Use the actual Copilot command syntax discovered locally. A typical invocation is `copilot --model MODEL_ID --max-ai-credits 30 -p TASK_TEXT`; it is not a license to bypass tool approvals. The launcher must not interpret arbitrary task text as shell commands. Verify its argument handling with a fake CLI or dry-run tests, not a billable model call.
+
+### 0.6. Bootstrap acceptance criteria
+
+- Report installed tool versions, missing prerequisites, selected SDK, signing availability, actual repository and worktree paths, and map validation results.
+- Confirm that all agent instructions are consistent and preserve existing project rules. Review the diff before committing. Never auto-commit unrelated research or user work.
+- Verify script syntax, repeatability, safe failure on dirty worktrees, budget reservation handling, and task-path handling. Use fixtures or a fake CLI for tests. Do not start hardware experiments or spend Copilot credits during these checks.
+- Report what remains for the user to authenticate, approve, or configure, including billing settings. Document how to launch each agent manually. Do not claim all three agents are active unless verified.
+- Once the environment is ready, proceed with Sections 1–11 in the appropriate Codex worktree. If the current session cannot change its working directory, document the exact launch command and preserve completed bootstrap work. Do not build in an unassigned worktree. Continue safe independent work when a prerequisite blocks only one stage.
 
 ## 1. Inspect the repository before implementation
 
@@ -33,7 +109,7 @@ Use a native macOS application bundle and a separately managed signed helper. Pr
 
 ## 3. Existing research map integration
 
-Keep `FIRMWARE_MAP.md` authoritative for research facts and `STREAM.md` authoritative for research history. On each GUI application launch, load a fresh snapshot of the map and validate it. No automatic refresh, file watcher, GUI map edits, or GUI writes to the research log. A restart loads changes made by the agents.
+Use SQLite for research facts and history. On each GUI application launch, load a fresh snapshot of the map and validate it. No automatic refresh, file watcher, GUI map edits, or GUI writes to the research log. A restart loads changes made by the agents.
 
 Import the entire map immediately. Preserve subsystem membership, stable IDs, titles, addresses, evidence tags, link directions, descriptions, provenance, retired status, and unknown values. Handle compound headings with multiple IDs, chip-specific ID prefixes, command ranges, and any valid existing identifiers. Do not assume every node has a memory address or can be sampled.
 
@@ -95,7 +171,7 @@ No GUI raw RACE console, no automatic `STREAM.md` entry generation, no clickable
 
 Implement Ghidra navigation from node context menus where the map contains an address tied to a known firmware image. Validate the target program and address space before navigating. Detect whether a supported existing Ghidra bridge is present and integrate it rather than inventing an API. If unavailable, report the missing integration and provide a copyable target/image/address descriptor. Do not open an address in the wrong firmware image.
 
-Provide a documented local agent interface, preferably a CLI with versioned JSON input/output backed by the same service. It must allow agents to inspect the loaded graph, look up canonical IDs and occurrences, retrieve observations, evidence and history, capture before/after snapshots, compare values, and request Ghidra navigation. Provide a controlled route for an agent to prepare and run explicitly authorized research operations. No automatic launch of Codex, Claude Code, or Copilot, and no agent-provider-specific dependency. Do not expose arbitrary write access through the GUI or unrestricted IPC. The user will alert their active agent when a command or relationship requires research. Unknown commands remain disabled until that agent researches and validates them.
+Provide a documented local agent interface, preferably a CLI with versioned JSON input/output backed by the same service. It must allow agents to inspect the loaded graph, look up canonical IDs and occurrences, retrieve observations, evidence and history, capture before/after snapshots, compare values, and request Ghidra navigation. Provide a controlled route for an agent to prepare and run explicitly authorized research operations. No automatic launch of Codex, Claude Code, or Copilot from the application or helper, and no agent-provider-specific runtime dependency. Approved development-only Copilot delegation under Section 0 is permitted. Do not expose arbitrary write access through the GUI or unrestricted IPC. The user will alert their active agent when a command or relationship requires research. Unknown commands remain disabled until that agent researches and validates them.
 
 ## 8. Apply, persistence, safety, and rollback
 
@@ -129,12 +205,13 @@ Import the complete map but implement live control bindings for the Crusher subs
 
 Start with verified getters and RAM observations. Implement the intensity control, dynamic bass control, and gate control only as their actual writes and verification become established. The gate-off side effect must be shown before Apply. Use linked numeric controls for low/high dropoff only after resolving their valid mapping and actual device operation. Implement reusable EQ curve editing support, but do not bind curve points to unsupported filter operations or invent frequency/gain limits. Leave incomplete controls visibly disabled with a reason. Preserve research tasks for unresolved Crusher Tuning behavior, including the December 1 discrepancy between the predicted index and saved index.
 
-Record each new discovery in `STREAM.md`, then update `FIRMWARE_MAP.md` and regenerate the existing view. Do not run exploratory writes simply to satisfy this milestone. Use agent-supervised research with explicit user approval when hardware writes are necessary.
+Publish each new discovery through project memory. Do not run exploratory writes simply to satisfy this milestone. Use agent-supervised research with explicit user approval when hardware writes are necessary.
 
 ## 11. Development stages and acceptance criteria
 
 Work in small, testable stages. Keep the project buildable. Do not stop after creating a design document or mock UI.
 
+0. **Development environment:** Complete the bootstrap and coordination requirements in Section 0. Verify the worktrees, instructions, scripts, and credit controls without spending Copilot credits or writing to the headset.
 1. **Repository and model:** Inspect existing code. Establish the application target and data definitions. Import the real map, validate canonical IDs and links, and retain all subsystems. Add fixture tests against the actual map grammar.
 2. **Native graph:** Implement system-wide canvas, automatic layout, independent coloring, focus menu, search, collapsing, cross-links, shared occurrences, context menus, Tab display, and undo/redo. Verify navigation with the real map and a large synthetic test graph. Synthetic data is for tests only.
 3. **BLE helper:** Reuse protocol implementations. Sign and launch the helper on the target Mac. Validate persistent connection, automatic routing, stale state, fair sampling, and helper survival across GUI closure and reopening. No hardware writes required for this stage.

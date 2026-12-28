@@ -67,6 +67,8 @@ digraph firmware_map {
     n_fn_082455A4 [id="n_fn_082455A4", label="fn:082455A4\naux route start/stop", shape=box];
     n_nv_F323 [id="n_nv_F323", label="nv:F323\nsaved aux path", shape=cylinder];
     n_ram_042479A0 [id="n_ram_042479A0", label="ram:042479A0\naux vote hold flag", shape=cylinder];
+    n_race_0900_000A [id="n_race_0900_000A", label="race:0900/000A\nMaster MMI AUX path setter", shape=cds];
+    n_race_0901_000A [id="n_race_0901_000A", label="race:0901/000A\nMaster MMI logical AUX path getter", shape=cds];
   }
   subgraph cluster_3 {
     label="boom mic detect"; fontname="Helvetica"; style=rounded;
@@ -90,8 +92,8 @@ digraph firmware_map {
   }
   subgraph cluster_4 {
     label="aux arbiter and MCU 0x58"; fontname="Helvetica"; style=rounded;
-    n_fn_0824D6D8 [id="n_fn_0824D6D8", label="fn:0824D6D8\nvote set / vote clear", shape=box];
-    n_fn_0824D700 [id="n_fn_0824D700", label="fn:0824D700\nvote set / vote clear", shape=box];
+    n_fn_0824D6D8 [id="n_fn_0824D6D8", label="fn:0824D6D8\nvote set", shape=box];
+    n_fn_0824D700 [id="n_fn_0824D700", label="fn:0824D700\nvote clear", shape=box];
     n_ev_grp10 [id="n_ev_grp10", label="ev:grp10\nULL service events (dispatcher `0x0824A…", shape=hexagon];
     n_fn_08237DB4 [id="n_fn_08237DB4", label="fn:08237DB4\nULL callback -> ev:grp10", shape=box];
     n_ram_04247C1D [id="n_ram_04247C1D", label="ram:04247C1D\nULL active flag", shape=cylinder];
@@ -101,10 +103,20 @@ digraph firmware_map {
     n_pin_P0_5 [id="n_pin_P0_5", label="pin:P0.5\nMCU 0x58 output, mask bit 2", shape=octagon];
     n_dev_58 [id="n_dev_58", label="dev:58\ncompanion MCU (N76E003 class)", shape=component];
     n_flash_087EC000 [id="n_flash_087EC000", label="flash:087EC000\nMCU 0x58 image", shape=cylinder];
+    n_fn_081E634C [id="n_fn_081E634C", label="fn:081E634C\nULL audio manager mute control (Master)", shape=box];
+    n_fn_082790F4 [id="n_fn_082790F4", label="fn:082790F4\nA2DP stream suspend request (Master)", shape=box];
+    n_fn_081E0C88 [id="n_fn_081E0C88", label="fn:081E0C88\nULL CIS disconnect request (Master)", shape=box];
+    n_fn_081E3F4C [id="n_fn_081E3F4C", label="fn:081E3F4C\nULL message dispatcher (Master)", shape=box];
+    n_fn_08213774 [id="n_fn_08213774", label="fn:08213774\nBluetooth music state query (Master)", shape=box];
+    n_fn_081F3D50 [id="n_fn_081F3D50", label="fn:081F3D50\nMaster RACE 1680 word read", shape=box];
+    n_ram_0423D524 [id="n_ram_0423D524", label="ram:0423D524\nBluetooth source records (Master, six s…", shape=cylinder];
+    n_fn_0820F558 [id="n_fn_0820F558", label="fn:0820F558\nMaster Bluetooth audio event dispatcher", shape=box];
+    n_ram_0423B074 [id="n_ram_0423B074", label="ram:0423B074\nULL downlink request, mute and lifecycl…", shape=cylinder];
   }
   subgraph cluster_5 {
     label="Crusher bass driver (chip 0x11)"; fontname="Helvetica"; style=rounded;
     n_dev_11 [id="n_dev_11", label="dev:11\nCrusher bass driver", shape=component];
+    n_nv_F673 [id="n_nv_F673", label="nv:F673\nSaved Crusher Bass Boost mode", shape=cylinder];
     n_ram_04247C50 [id="n_ram_04247C50", label="ram:04247C50\nCrusher boost mode cache (u8)", shape=cylinder];
     n_ram_0420F4B0 [id="n_ram_0420F4B0", label="ram:0420F4B0\nCrusher level (current, target)", shape=cylinder];
     n_fn_0824D104 [id="n_fn_0824D104", label="fn:0824D104\nCrusher gain writer (level)", shape=box];
@@ -126,6 +138,7 @@ digraph firmware_map {
     n_ram_0420F49C [id="n_ram_0420F49C", label="ram:0420F49C\nbyte 1 changed with multipoint", shape=cylinder];
     n_flash_08348000 [id="n_flash_08348000", label="flash:08348000\nROFS voice prompt files", shape=cylinder];
     n_fn_0824C864 [id="n_fn_0824C864", label="fn:0824C864\nCrusher RACE handler", shape=box];
+    n_ram_04247C14 [id="n_ram_04247C14", label="ram:04247C14\nCrusher lifecycle flag", shape=cylinder];
   }
   subgraph cluster_6 {
     label="RACE dispatch and dongle/ULL2 transport"; fontname="Helvetica"; style=rounded;
@@ -144,10 +157,86 @@ digraph firmware_map {
     n_fn_081E3DD0 [id="n_fn_081E3DD0", label="fn:081E3DD0\nULL service action (action, data, len),…", shape=box];
     n_fn_dongle_08133A9C [id="n_fn_dongle_08133A9C", label="fn:dongle:08133A9C\nULL service action, dongle", shape=box];
     n_race_port_cosys [id="n_race_port_cosys", label="race-port:cosys\nchip-to-chip RACE port", shape=ellipse];
+    n_fn_081D2C64 [id="n_fn_081D2C64", label="fn:081D2C64\nATCI port frame filter (Master)", shape=box];
+    n_fn_081D2800 [id="n_fn_081D2800", label="fn:081D2800\nATCI registered command lookup (Master)", shape=box];
   }
+  subgraph cluster_7 {
+    label="Idle shutdown and motion wake"; fontname="Helvetica"; style=rounded;
+    n_nv_F308 [id="n_nv_F308", label="nv:F308\nMaster idle timer settings", shape=cylinder];
+    n_ram_04247476 [id="n_ram_04247476", label="ram:04247476\nMaster idle settings cache", shape=cylinder];
+    n_fn_08236500 [id="n_fn_08236500", label="fn:08236500\nIdle delay selection", shape=box];
+    n_ev_grp13_00 [id="n_ev_grp13_00", label="ev:grp13/00\nIdle timeout", shape=hexagon];
+    n_fn_08235EF8 [id="n_fn_08235EF8", label="fn:08235EF8\nRecheck idle conditions", shape=box];
+    n_ev_grp1_05 [id="n_ev_grp1_05", label="ev:grp1/05\nDelayed power-off request", shape=hexagon];
+    n_fn_0823988C [id="n_fn_0823988C", label="fn:0823988C\nPower-down sequence", shape=box];
+    n_fn_0824A33C [id="n_fn_0824A33C", label="fn:0824A33C\nPrepare for motion wake", shape=box];
+    n_ev_grp1_B1 [id="n_ev_grp1_B1", label="ev:grp1/B1\nMaster to Slave sleep preparation", shape=hexagon];
+    n_ev_Slave_grp1_BF [id="n_ev_Slave_grp1_BF", label="ev:Slave:grp1/BF\nDelayed sensor setup", shape=hexagon];
+    n_nv_Slave_F5E0 [id="n_nv_Slave_F5E0", label="nv:Slave:F5E0\nMotion threshold setting", shape=cylinder];
+    n_ram_Slave_142028AD [id="n_ram_Slave_142028AD", label="ram:Slave:142028AD\nMotion threshold byte", shape=cylinder];
+    n_fn_Slave_08136178 [id="n_fn_Slave_08136178", label="fn:Slave:08136178\nMotion sensor configuration", shape=box];
+    n_race_2C15 [id="n_race_2C15", label="race:2C15\nSet Master idle timer configuration", shape=cds];
+    n_race_2C16 [id="n_race_2C16", label="race:2C16\nGet Master idle timer configuration", shape=cds];
+    n_race_2C82_0001 [id="n_race_2C82_0001", label="race:2C82/0001\nSet Master idle timer configuration (co…", shape=cds];
+    n_race_2C83_0001 [id="n_race_2C83_0001", label="race:2C83/0001\nGet Master idle timer configuration (co…", shape=cds];
+    n_nv_F600 [id="n_nv_F600", label="nv:F600\nMaster operating mode flag", shape=cylinder];
+    n_ram_04247C24 [id="n_ram_04247C24", label="ram:04247C24\nMaster operating mode flag cache", shape=cylinder];
+    n_nv_Slave_F600 [id="n_nv_Slave_F600", label="nv:Slave:F600\nSlave operating mode flag", shape=cylinder];
+    n_ram_Slave_14235ED5 [id="n_ram_Slave_14235ED5", label="ram:Slave:14235ED5\nSlave operating mode flag cache", shape=cylinder];
+    n_nv_F5E0 [id="n_nv_F5E0", label="nv:F5E0\nMaster F5E0 queried key", shape=cylinder];
+    n_nv_Slave_F308 [id="n_nv_Slave_F308", label="nv:Slave:F308\nSlave F308 queried key", shape=cylinder];
+    n_ram_04246B3A [id="n_ram_04246B3A", label="ram:04246B3A\nMaster battery charging override flag", shape=cylinder];
+    n_fn_0822EAE8 [id="n_fn_0822EAE8", label="fn:0822EAE8\nMaster charger current selection", shape=box];
+    n_dev_6B [id="n_dev_6B", label="dev:6B\nMaster battery charger I2C device", shape=component];
+    n_fn_0824A404 [id="n_fn_0824A404", label="fn:0824A404\nMaster USB configuration selection", shape=box];
+    n_fn_0823E980 [id="n_fn_0823E980", label="fn:0823E980\nMaster key event decoding", shape=box];
+    n_fn_Slave_081435C0 [id="n_fn_Slave_081435C0", label="fn:Slave:081435C0\nSlave key event decoding", shape=box];
+    n_fn_08240074 [id="n_fn_08240074", label="fn:08240074\nMaster RACE state notification forwardi…", shape=box];
+  }
+  n_ram_0423B074 -> n_fn_081E634C [color="#0969da", style=solid, penwidth=1, tooltip="The downlink mute path tests state +7 equal to 2 and +1 nonzero before setting latch +0. It can skip the requested operation when these gates fail. [static] (STREAM 572)"];
+  n_fn_0820F558 -> n_ram_0423D524 [color="#0969da", style=solid, penwidth=1, tooltip="Events 3C001204 and successful 1205 set record byte +6D to 1. Events 1206/1207 clear it. The 1202/1203 teardown path also clears +6D and the +50 pointer. Lookup 0 compares that pointer across six records at 0423D524 + 90h times slot. [static] (STREAM 567)"];
+  n_tbl_082F9BB8 -> n_fn_081F3D50 [color="#0969da", style=solid, penwidth=1, tooltip="The 1680 range entry points to 081F3E14. Type 5A and ID 1680 dispatch to the word reader. Selector zero returns status, selector, echoed address and one four-byte word in an 11-byte payload. [static] (STREAM 564)"];
+  n_fn_081E3F4C -> n_fn_081E0C88 [color="#0969da", style=solid, penwidth=1, tooltip="Message 8 reaches the conditional CIS disconnect logic only for role 2 at 0423B01C. Other roles hit BX LR at 081E8E62. The headset app initializes role 1. [static] (STREAM 558)"];
+  n_fn_081E3F4C -> n_fn_081E634C [color="#0969da", style=solid, penwidth=1, tooltip="Role 1 message 5 routes payload types 2, 4, 6 to (0,1) for uplink mute. Message 6 uses (0,0) for these types and (1,0) for others, so a downlink mute may be undone by firmware. [static] (STREAM 557)"];
+  n_race_2CD0__2CD9 -> n_dev_11 [color="#0969da", style=solid, penwidth=1, tooltip="Master command 2CD4 requests standby before posting event B9h. The driver read helper requests run after its register 46h read attempt, including its failure path. This getter can transiently change register 45h independently of the lifecycle flag. [static] (STREAM 545)"];
+  n_race_2CD0__2CD9 -> n_dev_11 [color="#0969da", style=solid, penwidth=1, tooltip="After a successful preset read, 2CD5 posts group 1 event BA with slot 1 and 105 bytes. The handler reads register 46h, replaces all 105 payload bytes, submits 46h plus the payload, then requests run. The preset reply does not check completion of that transfer. [static] (STREAM 540)"];
+  n_race_2CD0__2CD9 -> n_ram_04247C36 [color="#0969da", style=solid, penwidth=1, tooltip="Master 2CD5 stores the original preset byte in RAM even if loading fails. For this command, bytes 1 through 36 select NVKEY F700 through F723 for a 105-byte read. Zero wraps to index 255 and fails the key check before the read. A cached zero cannot identify the active filter. [static] (STREAM 539)"];
+  n_fn_082456A0 -> n_fn_0824A404 [color="#0969da", style=solid, penwidth=1, tooltip="AUX state event 1/26 sets 04247C1A and requests USB mode reevaluation. Active AUX selects mode 4 with F600 clear. [static] (STREAM 527)"];
+  n_fn_082456A0 -> n_ram_0420F43C [color="#0969da", style=solid, penwidth=1, tooltip="Additional direct writer. Group 1 event 29 clears 0420F43D directly, bypassing the F323 jack-event filter and calling route stop when the gate is open. [static] (STREAM 526)"];
+  n_race_0901_000A -> n_ram_0420F43C [color="#0969da", style=solid, penwidth=1, tooltip="Returns logical AUX path byte 0420F43D with FF normalized to 0. Separate from jack detection and actual stream state. [static] (STREAM 524)"];
+  n_race_0900_000A -> n_nv_F323 [color="#0969da", style=solid, penwidth=1, tooltip="Event 1F/4 requests the logical path even with jack 0 and attempts to save the decimal digit plus NUL to F323. Route start/stop requires gate 0420F43F nonzero. [static] (STREAM 523)"];
+  n_race_0900_000A -> n_fn_082456A0 [color="#0969da", style=solid, penwidth=1, tooltip="Master command 0900 module 000A, request type 5A, accepts a single value byte 0 or 1. Callback slot 0423BE44 points to 0824554D. The callback posts group 1F event 4 and acknowledges before route completion. [static] (STREAM 522)"];
+  n_ram_04247C24 -> n_fn_08240074 [color="#0969da", style=solid, penwidth=1, tooltip="Nonzero bypasses state notification forwarding routine 08240074, 0823FFC8, and 08240254. [static] (STREAM 504)"];
+  n_ram_Slave_14235ED5 -> n_fn_Slave_081435C0 [color="#0969da", style=solid, penwidth=1, tooltip="Nonzero causes Slave decoder 081435C0 to convert raw key/event 0x2318 to FF FF. [static] (STREAM 501)"];
+  n_ram_04247C24 -> n_fn_0823E980 [color="#0969da", style=solid, penwidth=1, tooltip="Nonzero causes decoder 0823E980 to convert raw key/event 0x2318 to FF FF, preserving other raw events. [static] (STREAM 500)"];
+  n_ram_04247C24 -> n_fn_0824A404 [color="#0969da", style=solid, penwidth=1, tooltip="Nonzero forces USB configuration selection 1 at 0824A43C regardless of the other flags; event 8F gate 0824B154 also skips normal USB reconfiguration. [static] (STREAM 498)"];
+  n_fn_0822EAE8 -> n_dev_6B [color="#0969da", style=solid, penwidth=1, tooltip="Returns value inserted into bits 5:0 of charger register 2 cache at 0822ED04/0822ED0A, 0822EDDC/0822EDE2 and 0822F302. The queued register operation is issued by 0822EC6C. [static] (STREAM 494)"];
+  n_ram_04246B3A -> n_fn_0822EAE8 [color="#0969da", style=solid, penwidth=1, tooltip="At 0822EAFA nonzero override forces charge-current code to zero. Normal code is selected via 04246B3C, battery-state table and state byte 0420F1A0. [static] (STREAM 493)"];
+  n_ram_04247C24 -> n_ram_04246B3A [color="#0969da", style=solid, penwidth=1, tooltip="At 0824A8F2 the startup routine passes the mode flag to 0822EE88, storing it at 04246B3A and setting 0420F1B4 to 1 before invoking callback with 3. [static] (STREAM 492)"];
+  n_ram_Slave_14235ED5 -> n_fn_Slave_08136178 [color="#0969da", style=solid, penwidth=1, tooltip="Nonzero bypasses the BF event sensor setup at 0x0814C280. [static] (STREAM 463)"];
+  n_ram_04247C24 -> n_fn_0824A33C [color="#0969da", style=solid, penwidth=1, tooltip="Nonzero bypasses the idle motion preparation at 0x0824A348, so this branch skips Master interrupt arming and Slave B1. 0x0824A33C still returns zero and the caller proceeds with idle power-down. [static] (STREAM 462)"];
+  n_nv_Slave_F600 -> n_ram_Slave_14235ED5 [color="#0969da", style=solid, penwidth=1, tooltip="Slave startup 0x0814BE16 reads one byte and normalizes zero/nonzero to 0/1 in the RAM flag. [static] (STREAM 461)"];
+  n_nv_F600 -> n_ram_04247C24 [color="#0969da", style=solid, penwidth=1, tooltip="Master startup at 0x0824A8CC requests one byte and on successful read normalizes zero/nonzero to 0/1 in the RAM flag. [static] (STREAM 460)"];
+  n_ram_04247476 -> n_race_2C83_0001 [color="#0969da", style=solid, penwidth=1, tooltip="0x0823FB60 copies four u16 fields after status and config ID 0001 into 2C83 response (11 payload bytes). [static] (STREAM 456)"];
+  n_ram_04247476 -> n_race_2C16 [color="#0969da", style=solid, penwidth=1, tooltip="0x0823F440 copies four u16 fields after status 0 into 2C16 response (9 payload bytes). [static] (STREAM 455)"];
+  n_race_2C82_0001 -> n_nv_F308 [color="#0969da", style=solid, penwidth=1, tooltip="Master handler 0x0823F786 calls the same validated setter and timer reevaluation after decoding config 0001. [static] (STREAM 454)"];
+  n_race_2C15 -> n_nv_F308 [color="#0969da", style=solid, penwidth=1, tooltip="Master handler 0x0823FEE8 dispatches to 0x08236540 to set the cache and write the eight-byte F308 key, then on success cancels and reevaluates the event timer through 0x082365F4. [static] (STREAM 453)"];
+  n_ram_Slave_142028AD -> n_fn_Slave_08136178 [color="#0969da", style=solid, penwidth=1, tooltip="The byte is passed to each indirect register 0x4B, 0x4C and 0x4D. Register 0x27 receives 3 and with argument two zero register 0x2E receives 7. [static] (STREAM 434)"];
+  n_ev_Slave_grp1_BF -> n_fn_Slave_08136178 [color="#0969da", style=solid, penwidth=1, tooltip="Slave slot 0x0814C0F4 points to 0x0814C280. When 0x14235ED5 is zero, calls 0x0813615C and 0x08136178(threshold,0). [static] (STREAM 433)"];
+  n_nv_Slave_F5E0 -> n_ram_Slave_142028AD [color="#0969da", style=solid, penwidth=1, tooltip="Slave 0x0814BE30 requests one byte and uses 0x20 on read failure. [static] (STREAM 432)"];
+  n_ev_grp1_B1 -> n_ev_Slave_grp1_BF [color="#0969da", style=solid, penwidth=1, tooltip="Slave jump slot 0x0814C0BC points to 0x0814C24A which posts group 1 event 0xBF after 1000. [static] (STREAM 431)"];
+  n_fn_0824A33C -> n_ev_grp1_B1 [color="#0969da", style=solid, penwidth=1, tooltip="For policy 2 with 0x04247C2D and 0x04247C24 both zero, sets the former, calls 0x0824A208(1) and sends group 1 event 0xB1 via 0x0823E550. [static] (STREAM 430)"];
+  n_fn_08235EF8 -> n_fn_0824A33C [color="#0969da", style=solid, penwidth=1, tooltip="Passes the result of 0x082363C4 before dispatching the delayed power request. [static] (STREAM 429)"];
+  n_ev_grp1_05 -> n_fn_0823988C [color="#0969da", style=solid, penwidth=1, tooltip="Master 0x08239A5C gated case 1 event 5 calls 0x0823988C with second argument 1. [static] (STREAM 427)"];
+  n_fn_08235EF8 -> n_ev_grp1_05 [color="#0969da", style=solid, penwidth=1, tooltip="Policy result 2 posts group 1 event 5 with delay 3000 at 0x08235F8E. [static] (STREAM 426)"];
+  n_ev_grp13_00 -> n_fn_08235EF8 [color="#0969da", style=solid, penwidth=1, tooltip="0x082360CC switches to 0x08235FB0 on expiry. Its entry calls the policy check, which reevaluates 0x082363C4. [static] (STREAM 425)"];
+  n_fn_08236500 -> n_ev_grp13_00 [color="#0969da", style=solid, penwidth=1, tooltip="0x08236024 and 0x08236134 pass the calculated delay to 0x0823181C for group 0x13 event 0. [static] (STREAM 424)"];
+  n_ram_04247476 -> n_fn_08236500 [color="#0969da", style=solid, penwidth=1, tooltip="Select +2 for zero or +6 for nonzero input, clamp to at least 20 and multiply by 1000. [static] (STREAM 423)"];
+  n_nv_F308 -> n_ram_04247476 [color="#0969da", style=solid, penwidth=1, tooltip="Master 0x08236598 requests eight bytes. On read failure the four little-endian halfwords default to 1, 600, 1, 1800. [static] (STREAM 422)"];
   n_race_2CD0__2CD9 -> n_ram_04247C36 [color="#1a7f37", style=solid, penwidth=2, tooltip="`2CD9` reads the EQ preset index [live] (STREAM 162, 230)"];
   n_race_2CD0__2CD9 -> n_ram_04247C50 [color="#1a7f37", style=solid, penwidth=2, tooltip="`2CD8` reads the boost mode; Skull-HQ \"dynamic bass\" sets it [live] (STREAM 370, 371)"];
   n_ram_04247C50 -> n_dev_11 [color="#0969da", style=solid, penwidth=1, tooltip="boost mode picks reg `0x27` `0x20` / `0x30` [static] (STREAM 32)"];
+  n_race_2CD0__2CD9 -> n_nv_F673 [color="#0969da", style=solid, penwidth=1, tooltip="`2CD7` saves a changed Boost mode byte [static] (STREAM 401)"];
   n_pin_micdet -> n_fn_082434CC [color="#0969da", style=solid, penwidth=1, tooltip="interrupt on level change [static] (STREAM 202, 203)"];
   n_fn_082434CC -> n_ev_grp46_1 [color="#0969da", style=solid, penwidth=1, tooltip="debounce, delay 300 [static] (STREAM 203)"];
   n_ev_grp46_1 -> n_fn_08243664 [color="#0969da", style=solid, penwidth=1, tooltip="via fn:08233F64 [static] (STREAM 203)"];
@@ -244,6 +333,7 @@ digraph firmware_map {
   n_ram_Slave_14235EE8 -> n_ram_Slave_142028C0 [color="#0969da", style=solid, penwidth=1, tooltip="divisor of position = 100 * ch6 / ch0 [static] (STREAM 314)"];
   n_fn_Slave_0814D278 -> n_ram_Slave_142028C0 [color="#0969da", style=solid, penwidth=1, tooltip="position byte 0, level byte 1 with a +/- 4 dead band [static] (STREAM 315)"];
   n_fn_Slave_0814D278 -> n_fn_Slave_0814D234 [color="#0969da", style=solid, penwidth=1, tooltip="on a level change [static] (STREAM 315)"];
+  n_fn_Slave_08143144 -> n_fn_Slave_0814D234 [color="#0969da", style=solid, penwidth=1, tooltip="module `0x23` event `0x00` resends the dial level even while stationary [static] (STREAM 391)"];
   n_fn_Slave_0814D234 -> n_fn_Slave_081430EE [color="#0969da", style=solid, penwidth=1, tooltip="module 1 event 0x89 {level, notify 1} [static] (STREAM 317)"];
   n_fn_Slave_081430EE -> n_ev_grp1_89 [color="#0969da", style=solid, penwidth=1, tooltip="chip message 0x110F to the Master [static send] (STREAM 317); Master receive path [inferred] (STREAM 318)"];
   n_race_2CD0__2CD9 -> n_ev_grp1_89 [color="#0969da", style=solid, penwidth=1, tooltip="2CD0 posts {pkt[6], notify 0} [static] (STREAM 319)"];

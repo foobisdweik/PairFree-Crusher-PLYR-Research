@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "plyr-memory": {
+      "command": "python3",
+      "args": [
+        "-I",
+        "tools/memory.py",
+        "mcp"
+      ]
+    }
+  }
+}

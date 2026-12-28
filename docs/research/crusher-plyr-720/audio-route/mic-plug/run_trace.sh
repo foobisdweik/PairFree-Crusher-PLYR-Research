@@ -19,7 +19,7 @@ G=(2C83:0C00 2C83:0D00 2C83:0600 2C83:0700 2C80)
 args=(); for a in $A; do args+=(--addr $a); done; for g in $G; do args+=(--get $g); done
 args+=(--block 0x04247600:0x700 --duration $secs)
 echo "started (poll window starts after the ~35 s start block) $(date '+%H:%M:%S'); headset watch ${secs}s plus block reads"
-open -W -n -g --stdout $PWD/$out/plyr.jsonl --stderr $PWD/$out/plyr.err -a $root/tools/crusherble/build/CrusherBLE.app --args plyr_watch $args
+open -W -n -g --stdout $PWD/$out/plyr.jsonl --stderr $PWD/$out/plyr.err -a /Applications/CrusherBLE.app --args plyr_watch $args
 kill $macpid $logpid 2>/dev/null; rm -f $macw
 bt > $out/bt-after.txt
 echo "ended $(date '+%H:%M:%S')"; wc -l $out/*.jsonl $out/syslog.txt

@@ -57,11 +57,22 @@ final class Query:NSObject,CBCentralManagerDelegate,CBPeripheralDelegate {
  }
  func peripheral(_ p:CBPeripheral,didUpdateNotificationStateFor c:CBCharacteristic,error:Error?){
   guard !sent else{return};guard error == nil,c.isNotifying,let t=tx else{finish("subscription failed");return}
-  sent=true;log("request",["hex":packet.map{String(format:"%02x",$0)}.joined()]);p.writeValue(packet,for:t,type:.withResponse)
+  sent=true;log("request",["hex":packet.map{String(format:"%02x",$0)}.joined()]);
+    #if PLYR_TRACE
+    Wire.record("tx", packet)
+    #endif
+  p.writeValue(packet,for:t,type:.withResponse)
   DispatchQueue.main.asyncAfter(deadline:.now()+4){self.finish("response window completed")}
  }
- func peripheral(_ p:CBPeripheral,didWriteValueFor c:CBCharacteristic,error:Error?){log("write_ack",["error":error.map{String(describing:$0)} ?? "none"])}
+ func peripheral(_ p:CBPeripheral,didWriteValueFor c:CBCharacteristic,error:Error?){
+    #if PLYR_TRACE
+    Wire.record("ack", nil, error)
+    #endif
+  log("write_ack",["error":error.map{String(describing:$0)} ?? "none"])}
  func peripheral(_ p:CBPeripheral,didUpdateValueFor c:CBCharacteristic,error:Error?){
+    #if PLYR_TRACE
+    Wire.record("rx", c.value, error)
+    #endif
   let b=c.value ?? Data();log("notification",["hex":b.map{String(format:"%02x",$0)}.joined(),"error":error.map{String(describing:$0)} ?? "none"])
  }
 }

@@ -37,6 +37,9 @@ final class Dump: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   func send() {
     guard data.count < count else { finish("complete"); return }
     guard let p = peripheral, let t = tx else { return }
+    #if PLYR_TRACE
+    Wire.record("tx", packet(next))
+    #endif
     p.writeValue(packet(next), for: t, type: .withResponse)
     timer?.invalidate()
     // Resend the same address if no reply arrives; give up after 5 tries.
@@ -67,6 +70,9 @@ final class Dump: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     send()
   }
   func peripheral(_ p: CBPeripheral, didUpdateValueFor c: CBCharacteristic, error: Error?) {
+    #if PLYR_TRACE
+    Wire.record("rx", c.value, error)
+    #endif
     let b = [UInt8](c.value ?? Data())
     // Relay reply: 05 5D 15 00 01 0D 00 02 05 5B 0D 00 80 16 <status> 00? <addr 4> <data 4>; match on the echoed address.
     // Bytes 4-5 are the relay opcode 0x0D01 and bytes 6-7 the relay ID; accept only the Master (0x0200) that the request targets.

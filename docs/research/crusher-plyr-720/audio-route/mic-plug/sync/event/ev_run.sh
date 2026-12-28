@@ -4,7 +4,7 @@
 # Usage: ev_run.sh <run-name> <timeout-seconds>. Env: ADDRS (Master), SADDRS (Slave plyr_watch args), COORD (coordinator script in this folder, default ev_coord.py), MEXTRA (more Master plyr_watch args).
 here=${0:A:h}; root=${here:h:h:h:h:h:h:h}; out=${here:h:h}/live/$1; tmo=${2:-1200}
 mkdir -p $out; stop=$out/STOP; rm -f $stop
-app=$root/tools/crusherble/build/CrusherBLE.app
+app=/Applications/CrusherBLE.app
 A=(); for a in ${=ADDRS}; do A+=(--addr $a); done
 open -W -n -g --stdout $out/master.jsonl --stderr $out/master.err -a $app --args plyr_watch $A ${=MEXTRA} --duration $tmo --stop-file $stop & p1=$!
 sleep 0.5
