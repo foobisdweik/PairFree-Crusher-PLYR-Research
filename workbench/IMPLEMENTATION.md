@@ -2,7 +2,7 @@
 
 1. Validate the read-only SQLite graph snapshot at launch and index every canonical definition and documented edge. Keep executable bindings and viewport state outside the research records.
 2. Present a SwiftUI window with an AppKit graph canvas, navigation, independent subsystem state, and a selection inspector. Target Apple Silicon and macOS 14.
-3. Bundle a separately signed per-user launchd agent. Use two Mach XPC services for same-user inspection and code-signing-verified GUI operations. Register with Service Management. Initiate Bluetooth only on the user's Connect action and serialize all device traffic.
+3. Bundle a separately signed per-user launchd agent. Use two Mach XPC services for same-user inspection and code-signing-verified GUI operations. Register with Service Management. Initiate Bluetooth only on the user's Connect action. A helper restart keeps that choice until the user disconnects. Serialize all device traffic.
 4. Bind the captured Crusher observations and AUX diagnostics. Only the Master intensity edit has a typed Apply path. Dynamic bass and gate remain read-only. Preserve the December 1 tuning discrepancy in the inspector.
 5. Expose recording, snapshots and the versioned CLI. Offer a precise Ghidra descriptor when a compatible live navigation bridge cannot be verified. Keep the integrated AUX guard opt-in and preserve the current legacy service.
 6. Test parser, graph, protocol and service fixtures, then install and smoke-test the signed bundle. The active legacy guard owns the BLE session. Service lifecycle tests can run without initiating Bluetooth.

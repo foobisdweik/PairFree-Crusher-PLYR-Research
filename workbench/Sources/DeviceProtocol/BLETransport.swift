@@ -34,6 +34,7 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
     private var connectionTask: Task<Void, Never>?
     private var reconnectTask: Task<Void, Never>?
     private var failedConnections = 0
+    private let release = SubscriptionRelease()
 
     private struct Pending {
         let request: RACERequest
@@ -239,6 +240,13 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
     }
 
     public func peripheral(_ device: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
+        if disconnecting, device === peripheral, characteristic.uuid == Self.rxID {
+            // A late reply to the original subscribe request can still arrive here.
+            guard error != nil || !characteristic.isNotifying else { return }
+            Wire.record("unsubscribed", nil, error)
+            release.finish()
+            return
+        }
         guard accepts(device), characteristic === rx else { return }
         guard error == nil, characteristic.isNotifying else {
             let detail = error.map { failure in
@@ -376,6 +384,7 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
     }
 
     private func reset(_ message: String, error: Error) {
+        let subscribed = rx
         status = message
         identity = nil
         sessionID = nil
@@ -400,9 +409,20 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
         if let peripheral, peripheral.state != .disconnected, central?.state == .poweredOn {
             if !disconnecting {
                 disconnecting = true
-                central?.cancelPeripheralConnection(peripheral)
+                let disconnect = { [weak self] in
+                    guard let self, self.disconnecting, self.peripheral === peripheral,
+                          self.central?.state == .poweredOn else { return }
+                    self.central?.cancelPeripheralConnection(peripheral)
+                }
+                if let subscribed, peripheral.state == .connected {
+                    release.begin(unsubscribe: { peripheral.setNotifyValue(false, for: subscribed) },
+                                  disconnect: disconnect)
+                } else {
+                    disconnect()
+                }
             }
         } else {
+            release.cancel()
             peripheral?.delegate = nil
             peripheral = nil
             disconnecting = false

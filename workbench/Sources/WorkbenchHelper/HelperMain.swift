@@ -28,8 +28,11 @@ import os
                                         manageMacOutputs: true)
             let server = Server(service: service)
             do {
-                try server.checkLegacyOwner()
-                service.start()
+                // Stay idle until the user has chosen Connect. A restart keeps that choice.
+                if UserDefaults.standard.bool(forKey: Server.connectKey) {
+                    try server.checkLegacyOwner()
+                    service.start()
+                }
             } catch {
                 log.info("BLE waiting for legacy owner to exit")
             }
@@ -110,6 +113,7 @@ private final class Endpoint: NSObject, WorkbenchEndpoint {
 }
 
 @MainActor private final class Server {
+    static let connectKey = "ConnectOnStart"
     let service: DeviceService
     private var windows: Set<UUID> = []
     private var publishedGraph: FirmwareMap?
@@ -164,8 +168,10 @@ private final class Endpoint: NSObject, WorkbenchEndpoint {
             switch request.command {
             case "connect":
                 try checkLegacyOwner()
+                UserDefaults.standard.set(true, forKey: Self.connectKey)
                 service.start()
             case "disconnect":
+                UserDefaults.standard.set(false, forKey: Self.connectKey)
                 service.stop()
             case "interface":
                 guard let ids = request.ids, ids.count == 2, let mode = AudioInterface(rawValue: ids[0]),
