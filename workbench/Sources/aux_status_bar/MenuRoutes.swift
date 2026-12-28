@@ -59,9 +59,31 @@ final class MenuRoutes: NSObject {
                 menu.addItem(withTitle: "Connect Headset", action: #selector(connect), keyEquivalent: "").target = self
             }
         } else {
-            label("Register the helper in Workbench")
+            label("No answer from the helper")
+            label("Restart this item, or check the helper in Workbench")
         }
         menu.addItem(withTitle: "Open Workbench", action: #selector(openApp), keyEquivalent: "").target = self
+    }
+
+    func addLifecycle(_ menu: NSMenu) {
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Restart Menu Bar Item", action: #selector(restart), keyEquivalent: "").target = self
+        let item = menu.addItem(withTitle: "Quit Menu Bar Item", action: #selector(quit), keyEquivalent: "q")
+        item.target = self
+        item.toolTip = "Returns at the next login. The helper and AUX guard keep running."
+    }
+
+    @objc private func restart() { perform(MenuLifecycle.restart) }
+
+    @objc private func quit() { perform(MenuLifecycle.quit) }
+
+    private func perform(_ action: () throws -> Void) {
+        do { try action() } catch {
+            let alert = NSAlert()
+            alert.messageText = "PLYR Workbench"
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
     }
 
     @objc private func openApp() { NSWorkspace.shared.open(application) }

@@ -49,14 +49,17 @@ func lastLines() -> [[String: Any]] {
   menu.removeAllItems()
   #if PLYR_MENU
   routes.populate(menu)
+  defer { routes.addLifecycle(menu) }
   if !alive { return }
   menu.addItem(NSMenuItem.separator())
   #endif
   menu.addItem(withTitle: "Guard process: \(alive ? "running" : "NOT running")", action: nil, keyEquivalent: "")
   menu.addItem(withTitle: "BLE link: \(link)", action: nil, keyEquivalent: "")
   menu.addItem(withTitle: "Last reading: \(detail)", action: nil, keyEquivalent: "")
+  #if !PLYR_MENU
   menu.addItem(NSMenuItem.separator())
   menu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+  #endif
 }
 MainActor.assumeIsolated {
   refresh()

@@ -110,6 +110,11 @@ if [[ "$mode" != --launch-only ]]; then
             if [[ -n "$helper_pid" ]]; then
                 launchctl kill SIGTERM "$helper_job"
             fi
+            # The helper refuses a menu item whose bundle was replaced. launchd restarts it.
+            menu_job="gui/$(id -u)/local.plyr.aux-status-bar"
+            if launchctl print "$menu_job" >/dev/null 2>&1; then
+                launchctl kill SIGTERM "$menu_job" || echo "Restart the PLYR menu bar item by hand." >&2
+            fi
         fi
     else
         ditto "$app" "$installed"
