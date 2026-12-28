@@ -1,0 +1,780 @@
+{
+  "version": 1,
+  "observations": [
+    {
+      "id": "crusher.get.level",
+      "mapID": "race:2CD0..2CD9",
+      "name": "Intensity getter",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "crusherLevel",
+      "evidence": "STREAM 161, 162",
+      "components": [
+        {
+          "id": "level",
+          "name": "Intensity",
+          "offset": 0,
+          "encoding": "u8",
+          "role": "measured",
+          "unit": "%",
+          "minimum": 0,
+          "maximum": 100
+        }
+      ]
+    },
+    {
+      "id": "crusher.get.boost",
+      "mapID": "race:2CD0..2CD9",
+      "name": "Dynamic bass getter",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "crusherBoost",
+      "evidence": "STREAM 161, 162, 370; raw Master relay capture",
+      "components": [
+        {
+          "id": "boost",
+          "name": "Dynamic bass",
+          "offset": 0,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "crusher.get.preset",
+      "mapID": "race:2CD0..2CD9",
+      "name": "Preset getter",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "crusherPreset",
+      "evidence": "STREAM 161, 162, 230, 235, 373; raw Master relay capture",
+      "components": [
+        {
+          "id": "preset",
+          "name": "Preset index",
+          "offset": 0,
+          "encoding": "u8",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "crusher.ram.level",
+      "mapID": "ram:0420F4B0",
+      "name": "Crusher level",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "level",
+      "evidence": "STREAM 34, 225, 320, 324–326",
+      "components": [
+        {
+          "id": "current",
+          "name": "Current",
+          "offset": 0,
+          "encoding": "u8",
+          "role": "measured",
+          "unit": "%",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "id": "target",
+          "name": "Firmware target",
+          "offset": 1,
+          "encoding": "u8",
+          "role": "target",
+          "unit": "%",
+          "minimum": 0,
+          "maximum": 100
+        }
+      ]
+    },
+    {
+      "id": "crusher.ram.gate",
+      "mapID": "ram:0420F4A0",
+      "name": "Crusher gate",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "gate",
+      "evidence": "STREAM 34, 225, 321, 323",
+      "components": [
+        {
+          "id": "gate",
+          "name": "Crusher gate",
+          "offset": 0,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "crusher.ram.boost",
+      "mapID": "ram:04247C50",
+      "name": "Dynamic bass cache",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "boost",
+      "evidence": "STREAM 34, 371",
+      "components": [
+        {
+          "id": "boost",
+          "name": "Dynamic bass",
+          "offset": 0,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "crusher.ram.preset",
+      "mapID": "ram:04247C36",
+      "name": "Tuning preset index",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "preset",
+      "evidence": "STREAM 225, 230, 235, 373 (byte 2 of 0x04247C34)",
+      "components": [
+        {
+          "id": "preset",
+          "name": "Preset index",
+          "offset": 2,
+          "encoding": "u8",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "crusher.dial.position",
+      "mapID": "ram:Slave:142028C0",
+      "name": "Crusher dial position and level",
+      "target": "slave",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "dialPosition",
+      "evidence": "STREAM 228, 314, 315, 326, 328",
+      "components": [
+        {
+          "id": "position",
+          "name": "Dial position",
+          "offset": 0,
+          "encoding": "u8",
+          "role": "measured",
+          "unit": "%",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "id": "level",
+          "name": "Dial level",
+          "offset": 1,
+          "encoding": "u8",
+          "role": "measured",
+          "unit": "%",
+          "minimum": 0,
+          "maximum": 100
+        }
+      ]
+    },
+    {
+      "id": "crusher.dial.wiper",
+      "mapID": "ram:Slave:14235EE4",
+      "name": "Filtered dial wiper",
+      "target": "slave",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "dialWiper",
+      "evidence": "STREAM 228, 314",
+      "components": [
+        {
+          "id": "wiper",
+          "name": "Filtered wiper",
+          "offset": 0,
+          "encoding": "u32le",
+          "role": "measured",
+          "unit": "ADC counts"
+        }
+      ]
+    },
+    {
+      "id": "crusher.dial.reference",
+      "mapID": "ram:Slave:14235EE8",
+      "name": "Filtered dial reference",
+      "target": "slave",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "dialReference",
+      "evidence": "STREAM 228, 314",
+      "components": [
+        {
+          "id": "reference",
+          "name": "Filtered reference",
+          "offset": 0,
+          "encoding": "u32le",
+          "role": "measured",
+          "unit": "ADC counts"
+        }
+      ]
+    },
+    {
+      "id": "aux.jack",
+      "mapID": "ram:04247684",
+      "name": "AUX jack detection",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "auxJack",
+      "evidence": "STREAM 87, 113, 377\u2013378",
+      "components": [
+        {
+          "id": "detected",
+          "name": "Jack detected",
+          "offset": 2,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "aux.path",
+      "mapID": "ram:0420F43C",
+      "name": "Current AUX path",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "auxPath",
+      "evidence": "STREAM 87, 187, 377\u2013378",
+      "components": [
+        {
+          "id": "path",
+          "name": "Path open",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "measured"
+        },
+        {
+          "id": "level",
+          "name": "Line-in level",
+          "offset": 2,
+          "encoding": "u8",
+          "role": "measured"
+        },
+        {
+          "id": "gate",
+          "name": "Gate",
+          "offset": 3,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "aux.saved-path",
+      "mapID": "nv:F323",
+      "name": "Saved AUX path",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "auxSavedPath",
+      "evidence": "STREAM 342\u2013354, 377\u2013378",
+      "components": [
+        {
+          "id": "saved",
+          "name": "Saved path",
+          "offset": 0,
+          "encoding": "asciiFlag",
+          "role": "stored"
+        }
+      ]
+    },
+    {
+      "id": "aux.mix",
+      "mapID": "race:2C83/000B",
+      "name": "Game/chat mix getter",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "auxMix",
+      "evidence": "STREAM 268\u2013269, 356",
+      "components": [
+        {
+          "id": "ratio",
+          "name": "Mix ratio",
+          "offset": 0,
+          "encoding": "u8",
+          "role": "measured",
+          "minimum": 0,
+          "maximum": 20
+        }
+      ]
+    },
+    {
+      "id": "aux.saved-mix",
+      "mapID": "nv:F601",
+      "name": "Saved game/chat mix",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "auxSavedMix",
+      "evidence": "STREAM 263, 266",
+      "components": [
+        {
+          "id": "saved",
+          "name": "Saved mix ratio",
+          "offset": 0,
+          "encoding": "u8",
+          "role": "stored",
+          "minimum": 0,
+          "maximum": 20
+        }
+      ]
+    },
+    {
+      "id": "aux.gain",
+      "mapID": "ram:0423F364",
+      "name": "Line-in gain word",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "auxGain",
+      "evidence": "STREAM 242, 244, 263, 268",
+      "components": [
+        {
+          "id": "gain",
+          "name": "Line-in gain",
+          "offset": 0,
+          "encoding": "centiDecibels",
+          "role": "measured",
+          "unit": "dB"
+        }
+      ]
+    },
+    {
+      "id": "aux.ull",
+      "mapID": "ram:04247C1D",
+      "name": "ULL active flag",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "auxULL",
+      "evidence": "STREAM 194, 263, 266\u2013267",
+      "components": [
+        {
+          "id": "active",
+          "name": "ULL active",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "aux.votes",
+      "mapID": "ram:0420F4D8",
+      "name": "AUX arbiter votes",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "auxVotes",
+      "evidence": "STREAM 187, 193\u2013194, 299, 339",
+      "components": [
+        {
+          "id": "vote0",
+          "name": "Vote 0",
+          "offset": 0,
+          "encoding": "bool",
+          "role": "measured"
+        },
+        {
+          "id": "vote1",
+          "name": "Dongle vote",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "measured"
+        },
+        {
+          "id": "vote2",
+          "name": "AUX vote",
+          "offset": 2,
+          "encoding": "bool",
+          "role": "measured"
+        },
+        {
+          "id": "vote3",
+          "name": "Vote 3",
+          "offset": 3,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "aux.mcu-mask",
+      "mapID": "ram:0420F4C4",
+      "name": "Companion MCU mask",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "auxMask",
+      "evidence": "STREAM 48, 87, 187, 216",
+      "components": [
+        {
+          "id": "mask",
+          "name": "Output mask",
+          "offset": 0,
+          "encoding": "u16le",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "bt.activity.0",
+      "mapID": "ram:0423D524",
+      "name": "A2DP slot 0 activity flag",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "a2dp0",
+      "evidence": "PLYRMemory 127641\u2013127643 (Master .35 static trace)",
+      "components": [
+        {
+          "id": "activity",
+          "name": "Slot 0 stream flag",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "bt.activity.1",
+      "mapID": "ram:0423D524",
+      "name": "A2DP slot 1 activity flag",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "a2dp1",
+      "evidence": "PLYRMemory 127641\u2013127643 (Master .35 static trace)",
+      "components": [
+        {
+          "id": "activity",
+          "name": "Slot 1 stream flag",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "bt.activity.2",
+      "mapID": "ram:0423D524",
+      "name": "A2DP slot 2 activity flag",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "a2dp2",
+      "evidence": "PLYRMemory 127641\u2013127643 (Master .35 static trace)",
+      "components": [
+        {
+          "id": "activity",
+          "name": "Slot 2 stream flag",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "bt.activity.3",
+      "mapID": "ram:0423D524",
+      "name": "A2DP slot 3 activity flag",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "a2dp3",
+      "evidence": "PLYRMemory 127641\u2013127643 (Master .35 static trace)",
+      "components": [
+        {
+          "id": "activity",
+          "name": "Slot 3 stream flag",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "bt.activity.4",
+      "mapID": "ram:0423D524",
+      "name": "A2DP slot 4 activity flag",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "a2dp4",
+      "evidence": "PLYRMemory 127641\u2013127643 (Master .35 static trace)",
+      "components": [
+        {
+          "id": "activity",
+          "name": "Slot 4 stream flag",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "bt.activity.5",
+      "mapID": "ram:0423D524",
+      "name": "A2DP slot 5 activity flag",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "a2dp5",
+      "evidence": "PLYRMemory 127641\u2013127643 (Master .35 static trace)",
+      "components": [
+        {
+          "id": "activity",
+          "name": "Slot 5 stream flag",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "ull.downlink",
+      "mapID": "ram:0423B074",
+      "name": "ULL downlink flags",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "ullDownlink",
+      "evidence": "PLYRMemory 127656\u2013127657 (Master .35 static trace)",
+      "components": [
+        {
+          "id": "mute",
+          "name": "Mute latch",
+          "offset": 0,
+          "encoding": "bool",
+          "role": "measured"
+        },
+        {
+          "id": "requested",
+          "name": "Playback requested",
+          "offset": 1,
+          "encoding": "bool",
+          "role": "target"
+        }
+      ]
+    },
+    {
+      "id": "ull.lifecycle",
+      "mapID": "ram:0423B074",
+      "name": "ULL downlink lifecycle",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "ullLifecycle",
+      "evidence": "PLYRMemory 127656\u2013127657 (Master .35 static trace)",
+      "components": [
+        {
+          "id": "state",
+          "name": "Lifecycle code",
+          "offset": 3,
+          "encoding": "u8",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "ull.phase",
+      "mapID": "ram:0423B074",
+      "name": "ULL secondary lifecycle",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "ullPhase",
+      "evidence": "PLYRMemory 127656 (Master .35 static trace)",
+      "components": [
+        {
+          "id": "phase",
+          "name": "Secondary code",
+          "offset": 0,
+          "encoding": "u8",
+          "role": "measured"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "crusher.intensity",
+      "mapID": "race:2CD0..2CD9",
+      "name": "Intensity",
+      "kind": "number",
+      "targets": [
+        "master"
+      ],
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "fields": [
+        {
+          "id": "level",
+          "name": "Intensity",
+          "minimum": 0,
+          "maximum": 100,
+          "unit": "%"
+        }
+      ],
+      "readObservationIDs": [
+        "crusher.get.level",
+        "crusher.ram.level",
+        "crusher.ram.gate"
+      ],
+      "dependencyMapIDs": [
+        "ram:0420F4B0",
+        "ev:grp1/89"
+      ],
+      "writeOperation": "stockIntensity",
+      "persistence": "volatile",
+      "verificationObservationIDs": ["crusher.get.level", "crusher.ram.level", "crusher.ram.gate"],
+      "disabledReason": "",
+      "sideEffect": "The gate must be on. A large increase can ramp before the current level reaches the target."
+    },
+    {
+      "id": "crusher.dynamic-bass",
+      "mapID": "race:2CD0..2CD9",
+      "name": "Dynamic bass",
+      "kind": "boolean",
+      "targets": [
+        "master"
+      ],
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "fields": [
+        {
+          "id": "boost",
+          "name": "Dynamic bass"
+        }
+      ],
+      "readObservationIDs": [
+        "crusher.get.boost",
+        "crusher.ram.boost"
+      ],
+      "dependencyMapIDs": [
+        "ram:04247C50"
+      ],
+      "verificationObservationIDs": [],
+      "disabledReason": "Skull-HQ changes the 2CD8 getter and mode cache. The 2CD7 BLE setter and persistence are unverified."
+    },
+    {
+      "id": "crusher.gate",
+      "mapID": "race:2CD0..2CD9",
+      "name": "Crusher gate",
+      "kind": "boolean",
+      "targets": [
+        "master"
+      ],
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "fields": [
+        {
+          "id": "gate",
+          "name": "Crusher gate"
+        }
+      ],
+      "readObservationIDs": [
+        "crusher.ram.gate"
+      ],
+      "dependencyMapIDs": [
+        "ram:0420F4A0",
+        "ram:0420F4B0"
+      ],
+      "verificationObservationIDs": [],
+      "disabledReason": "The Master handler for 2CD2 is traced. A captured BLE setter and verified read-back are required.",
+      "sideEffect": "Turning the gate off forces intensity to zero and blocks the dial. Turning it on leaves intensity at zero."
+    },
+    {
+      "id": "crusher.dropoff",
+      "mapID": "race:2CD0..2CD9",
+      "name": "Tuning dropoff",
+      "kind": "linkedNumbers",
+      "targets": [
+        "master"
+      ],
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "fields": [
+        {
+          "id": "low",
+          "name": "Low frequency"
+        },
+        {
+          "id": "high",
+          "name": "High frequency"
+        }
+      ],
+      "readObservationIDs": [
+        "crusher.get.preset",
+        "crusher.ram.preset"
+      ],
+      "dependencyMapIDs": [
+        "ram:04247C36"
+      ],
+      "verificationObservationIDs": [],
+      "disabledReason": "The dropoff mapping and save behavior are unresolved. The December 1 save returned preset 1 after a prediction of 3."
+    },
+    {
+      "id": "crusher.eq",
+      "mapID": "race:2CD0..2CD9",
+      "name": "Crusher EQ",
+      "kind": "eqCurve",
+      "targets": [
+        "master"
+      ],
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "fields": [],
+      "readObservationIDs": [
+        "crusher.get.preset"
+      ],
+      "dependencyMapIDs": [
+        "ram:04247C36"
+      ],
+      "verificationObservationIDs": [],
+      "disabledReason": "Supported filter operations and safe frequency and gain limits are unverified."
+    },
+    {
+      "id": "crusher.preset",
+      "mapID": "race:2CD0..2CD9",
+      "name": "Tuning preset",
+      "kind": "dropdown",
+      "targets": [
+        "master"
+      ],
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "fields": [
+        {
+          "id": "preset",
+          "name": "Preset"
+        }
+      ],
+      "readObservationIDs": [
+        "crusher.get.preset",
+        "crusher.ram.preset"
+      ],
+      "dependencyMapIDs": [
+        "ram:04247C36"
+      ],
+      "verificationObservationIDs": [],
+      "disabledReason": "The supported preset indices and BLE setter behavior are unverified."
+    }
+  ]
+}
