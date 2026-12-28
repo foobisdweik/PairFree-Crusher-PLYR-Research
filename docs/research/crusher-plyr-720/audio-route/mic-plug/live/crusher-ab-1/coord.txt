@@ -1,0 +1,2 @@
+14:00:49 Watchers ready. Keep the dial at 100 and wait for Claude.
+14:02:31 stop file seen

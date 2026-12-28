@@ -1,0 +1,4 @@
+19:11:41 waiting for baselines
+19:12:12 waiting for baselines
+19:12:33 Watchers ready. Save the profile in Skull-HQ, then message Claude to stop.
+19:13:35 stop file seen

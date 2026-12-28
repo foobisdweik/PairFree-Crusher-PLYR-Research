@@ -1,0 +1,40 @@
+{
+  "events" : [
+    {
+      "kind" : "connected",
+      "time" : 1794548841.8537331
+    },
+    {
+      "hex" : "055a0e00010d0002055a06000c0a01f60200",
+      "kind" : "request",
+      "time" : 1794548842.6685262
+    },
+    {
+      "error" : "none",
+      "hex" : "055c0300033101",
+      "kind" : "notification",
+      "time" : 1794548842.6708479
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794548842.781991
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794548842.7845678
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1000010d0002055b08000c0a0001f6010009",
+      "kind" : "notification",
+      "time" : 1794548842.838136
+    }
+  ],
+  "query" : "Master READ_NVKEY_RESP_NVID F601 max2 bytes",
+  "reply" : "reply ok",
+  "scope" : "One documented state query. No settings, NVKEY writes, or firmware commands.",
+  "status" : "response window completed"
+}

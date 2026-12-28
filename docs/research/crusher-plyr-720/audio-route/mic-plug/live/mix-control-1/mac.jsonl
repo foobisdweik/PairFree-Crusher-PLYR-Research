@@ -1,0 +1,197 @@
+{"kind":"baseline","state":{"default_in":"CRUSHER PLYR 720 XBOX","default_out":"External Headphones","dev[CRUSHER PLYR 720 XBOX].alive":"1","dev[CRUSHER PLYR 720 XBOX].in_ch":"0","dev[CRUSHER PLYR 720 XBOX].in_jack":"99","dev[CRUSHER PLYR 720 XBOX].in_source":"","dev[CRUSHER PLYR 720 XBOX].out_ch":"2","dev[CRUSHER PLYR 720 XBOX].out_jack":"99","dev[CRUSHER PLYR 720 XBOX].out_source":"","dev[CRUSHER PLYR 720 XBOX].running":"0","dev[CRUSHER PLYR 720 XBOX].transport":"blue","dev[External Headphones].alive":"1","dev[External Headphones].in_ch":"0","dev[External Headphones].in_jack":"99","dev[External Headphones].in_source":"","dev[External Headphones].out_ch":"2","dev[External Headphones].out_jack":"99","dev[External Headphones].out_source":"External Headphones","dev[External Headphones].running":"0","dev[External Headphones].transport":"bltn","dev[MacBook Pro Microphone].alive":"1","dev[MacBook Pro Microphone].in_ch":"1","dev[MacBook Pro Microphone].in_jack":"99","dev[MacBook Pro Microphone].in_source":"MacBook Pro Microphone","dev[MacBook Pro Microphone].out_ch":"0","dev[MacBook Pro Microphone].out_jack":"99","dev[MacBook Pro Microphone].out_source":"","dev[MacBook Pro Microphone].running":"0","dev[MacBook Pro Microphone].transport":"bltn","dev[MacBook Pro Speakers].alive":"1","dev[MacBook Pro Speakers].in_ch":"0","dev[MacBook Pro Speakers].in_jack":"99","dev[MacBook Pro Speakers].in_source":"","dev[MacBook Pro Speakers].out_ch":"2","dev[MacBook Pro Speakers].out_jack":"99","dev[MacBook Pro Speakers].out_source":"MacBook Pro Speakers","dev[MacBook Pro Speakers].running":"0","dev[MacBook Pro Speakers].transport":"bltn"},"t":0.13}
+{"from":"0","key":"dev[External Headphones].running","kind":"change","t":339.28399999999999,"to":"1"}
+{"from":"1","key":"dev[External Headphones].running","kind":"change","t":339.79399999999998,"to":"0"}
+{"from":"External Headphones","key":"default_out","kind":"change","t":415.24900000000002,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"1","key":"dev[External Headphones].alive","kind":"change","t":415.24900000000002,"to":"(none)"}
+{"from":"0","key":"dev[External Headphones].in_ch","kind":"change","t":415.24900000000002,"to":"(none)"}
+{"from":"99","key":"dev[External Headphones].in_jack","kind":"change","t":415.24900000000002,"to":"(none)"}
+{"from":"","key":"dev[External Headphones].in_source","kind":"change","t":415.24900000000002,"to":"(none)"}
+{"from":"2","key":"dev[External Headphones].out_ch","kind":"change","t":415.24900000000002,"to":"(none)"}
+{"from":"99","key":"dev[External Headphones].out_jack","kind":"change","t":415.24900000000002,"to":"(none)"}
+{"from":"External Headphones","key":"dev[External Headphones].out_source","kind":"change","t":415.24900000000002,"to":"(none)"}
+{"from":"0","key":"dev[External Headphones].running","kind":"change","t":415.24900000000002,"to":"(none)"}
+{"from":"bltn","key":"dev[External Headphones].transport","kind":"change","t":415.24900000000002,"to":"(none)"}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_in","kind":"change","t":840.096,"to":"MacBook Pro Microphone"}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_out","kind":"change","t":840.096,"to":"MacBook Pro Speakers"}
+{"from":"1","key":"dev[CRUSHER PLYR 720 XBOX].alive","kind":"change","t":840.096,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].in_ch","kind":"change","t":840.096,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].in_jack","kind":"change","t":840.096,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].in_source","kind":"change","t":840.096,"to":"(none)"}
+{"from":"2","key":"dev[CRUSHER PLYR 720 XBOX].out_ch","kind":"change","t":840.096,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].out_jack","kind":"change","t":840.096,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].out_source","kind":"change","t":840.096,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":840.096,"to":"(none)"}
+{"from":"blue","key":"dev[CRUSHER PLYR 720 XBOX].transport","kind":"change","t":840.096,"to":"(none)"}
+{"from":"MacBook Pro Microphone","key":"default_in","kind":"change","t":877.98800000000006,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"MacBook Pro Speakers","key":"default_out","kind":"change","t":877.98800000000006,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].alive","kind":"change","t":877.98800000000006,"to":"1"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_ch","kind":"change","t":877.98800000000006,"to":"0"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_jack","kind":"change","t":877.98800000000006,"to":"99"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_source","kind":"change","t":877.98800000000006,"to":""}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_ch","kind":"change","t":877.98800000000006,"to":"2"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_jack","kind":"change","t":877.98800000000006,"to":"99"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_source","kind":"change","t":877.98800000000006,"to":""}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":877.98800000000006,"to":"0"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].transport","kind":"change","t":877.98800000000006,"to":"blue"}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_in","kind":"change","t":961.30200000000002,"to":""}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_out","kind":"change","t":961.303,"to":""}
+{"from":"1","key":"dev[CRUSHER PLYR 720 XBOX].alive","kind":"change","t":961.303,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].in_ch","kind":"change","t":961.303,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].in_jack","kind":"change","t":961.303,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].in_source","kind":"change","t":961.303,"to":"(none)"}
+{"from":"2","key":"dev[CRUSHER PLYR 720 XBOX].out_ch","kind":"change","t":961.303,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].out_jack","kind":"change","t":961.303,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].out_source","kind":"change","t":961.303,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":961.303,"to":"(none)"}
+{"from":"blue","key":"dev[CRUSHER PLYR 720 XBOX].transport","kind":"change","t":961.303,"to":"(none)"}
+{"from":"(none)","key":"dev[].alive","kind":"change","t":961.303,"to":"1"}
+{"from":"(none)","key":"dev[].in_ch","kind":"change","t":961.303,"to":"0"}
+{"from":"(none)","key":"dev[].in_jack","kind":"change","t":961.303,"to":"99"}
+{"from":"(none)","key":"dev[].in_source","kind":"change","t":961.303,"to":""}
+{"from":"(none)","key":"dev[].out_ch","kind":"change","t":961.303,"to":"2"}
+{"from":"(none)","key":"dev[].out_jack","kind":"change","t":961.303,"to":"99"}
+{"from":"(none)","key":"dev[].out_source","kind":"change","t":961.303,"to":""}
+{"from":"(none)","key":"dev[].running","kind":"change","t":961.303,"to":"0"}
+{"from":"(none)","key":"dev[].transport","kind":"change","t":961.303,"to":"\u0000\u0000\u0000\u0000"}
+{"from":"","key":"default_in","kind":"change","t":962.08100000000002,"to":"MacBook Pro Microphone"}
+{"from":"","key":"default_out","kind":"change","t":962.08100000000002,"to":"MacBook Pro Speakers"}
+{"from":"1","key":"dev[].alive","kind":"change","t":962.08100000000002,"to":"(none)"}
+{"from":"0","key":"dev[].in_ch","kind":"change","t":962.08100000000002,"to":"(none)"}
+{"from":"99","key":"dev[].in_jack","kind":"change","t":962.08100000000002,"to":"(none)"}
+{"from":"","key":"dev[].in_source","kind":"change","t":962.08100000000002,"to":"(none)"}
+{"from":"2","key":"dev[].out_ch","kind":"change","t":962.08100000000002,"to":"(none)"}
+{"from":"99","key":"dev[].out_jack","kind":"change","t":962.08100000000002,"to":"(none)"}
+{"from":"","key":"dev[].out_source","kind":"change","t":962.08100000000002,"to":"(none)"}
+{"from":"0","key":"dev[].running","kind":"change","t":962.08100000000002,"to":"(none)"}
+{"from":"\u0000\u0000\u0000\u0000","key":"dev[].transport","kind":"change","t":962.08100000000002,"to":"(none)"}
+{"from":"MacBook Pro Microphone","key":"default_in","kind":"change","t":972.69299999999998,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"MacBook Pro Speakers","key":"default_out","kind":"change","t":972.69399999999996,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].alive","kind":"change","t":972.95100000000002,"to":"1"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_ch","kind":"change","t":972.95100000000002,"to":"0"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_jack","kind":"change","t":972.95100000000002,"to":"99"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_source","kind":"change","t":972.95100000000002,"to":""}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_ch","kind":"change","t":972.95100000000002,"to":"2"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_jack","kind":"change","t":972.95100000000002,"to":"99"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_source","kind":"change","t":972.95100000000002,"to":""}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":972.95100000000002,"to":"0"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].transport","kind":"change","t":972.95100000000002,"to":"blue"}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_in","kind":"change","t":1284.7280000000001,"to":""}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_out","kind":"change","t":1284.7280000000001,"to":""}
+{"from":"1","key":"dev[CRUSHER PLYR 720 XBOX].alive","kind":"change","t":1284.7280000000001,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].in_ch","kind":"change","t":1284.7280000000001,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].in_jack","kind":"change","t":1284.7280000000001,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].in_source","kind":"change","t":1284.7280000000001,"to":"(none)"}
+{"from":"2","key":"dev[CRUSHER PLYR 720 XBOX].out_ch","kind":"change","t":1284.7280000000001,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].out_jack","kind":"change","t":1284.7280000000001,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].out_source","kind":"change","t":1284.729,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":1284.729,"to":"(none)"}
+{"from":"blue","key":"dev[CRUSHER PLYR 720 XBOX].transport","kind":"change","t":1284.729,"to":"(none)"}
+{"from":"(none)","key":"dev[].alive","kind":"change","t":1284.729,"to":"1"}
+{"from":"(none)","key":"dev[].in_ch","kind":"change","t":1284.729,"to":"0"}
+{"from":"(none)","key":"dev[].in_jack","kind":"change","t":1284.729,"to":"99"}
+{"from":"(none)","key":"dev[].in_source","kind":"change","t":1284.729,"to":""}
+{"from":"(none)","key":"dev[].out_ch","kind":"change","t":1284.729,"to":"2"}
+{"from":"(none)","key":"dev[].out_jack","kind":"change","t":1284.729,"to":"99"}
+{"from":"(none)","key":"dev[].out_source","kind":"change","t":1284.729,"to":""}
+{"from":"(none)","key":"dev[].running","kind":"change","t":1284.729,"to":"0"}
+{"from":"(none)","key":"dev[].transport","kind":"change","t":1284.729,"to":"\u0000\u0000\u0000\u0000"}
+{"from":"","key":"default_in","kind":"change","t":1285.2639999999999,"to":"MacBook Pro Microphone"}
+{"from":"","key":"default_out","kind":"change","t":1285.53,"to":"MacBook Pro Speakers"}
+{"from":"1","key":"dev[].alive","kind":"change","t":1285.53,"to":"(none)"}
+{"from":"0","key":"dev[].in_ch","kind":"change","t":1285.53,"to":"(none)"}
+{"from":"99","key":"dev[].in_jack","kind":"change","t":1285.53,"to":"(none)"}
+{"from":"","key":"dev[].in_source","kind":"change","t":1285.53,"to":"(none)"}
+{"from":"2","key":"dev[].out_ch","kind":"change","t":1285.53,"to":"(none)"}
+{"from":"99","key":"dev[].out_jack","kind":"change","t":1285.53,"to":"(none)"}
+{"from":"","key":"dev[].out_source","kind":"change","t":1285.53,"to":"(none)"}
+{"from":"0","key":"dev[].running","kind":"change","t":1285.53,"to":"(none)"}
+{"from":"\u0000\u0000\u0000\u0000","key":"dev[].transport","kind":"change","t":1285.53,"to":"(none)"}
+{"from":"MacBook Pro Microphone","key":"default_in","kind":"change","t":1311.9359999999999,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"MacBook Pro Speakers","key":"default_out","kind":"change","t":1311.9359999999999,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].alive","kind":"change","t":1312.192,"to":"1"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_ch","kind":"change","t":1312.192,"to":"0"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_jack","kind":"change","t":1312.192,"to":"99"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_source","kind":"change","t":1312.192,"to":""}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_ch","kind":"change","t":1312.193,"to":"2"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_jack","kind":"change","t":1312.193,"to":"99"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_source","kind":"change","t":1312.193,"to":""}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":1312.193,"to":"0"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].transport","kind":"change","t":1312.193,"to":"blue"}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_in","kind":"change","t":1687.1010000000001,"to":""}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_out","kind":"change","t":1687.1010000000001,"to":""}
+{"from":"1","key":"dev[CRUSHER PLYR 720 XBOX].alive","kind":"change","t":1687.1010000000001,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].in_ch","kind":"change","t":1687.1020000000001,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].in_jack","kind":"change","t":1687.1020000000001,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].in_source","kind":"change","t":1687.1020000000001,"to":"(none)"}
+{"from":"2","key":"dev[CRUSHER PLYR 720 XBOX].out_ch","kind":"change","t":1687.1020000000001,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].out_jack","kind":"change","t":1687.1020000000001,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].out_source","kind":"change","t":1687.1020000000001,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":1687.1020000000001,"to":"(none)"}
+{"from":"blue","key":"dev[CRUSHER PLYR 720 XBOX].transport","kind":"change","t":1687.1020000000001,"to":"(none)"}
+{"from":"(none)","key":"dev[].alive","kind":"change","t":1687.1020000000001,"to":"1"}
+{"from":"(none)","key":"dev[].in_ch","kind":"change","t":1687.1020000000001,"to":"0"}
+{"from":"(none)","key":"dev[].in_jack","kind":"change","t":1687.1020000000001,"to":"99"}
+{"from":"(none)","key":"dev[].in_source","kind":"change","t":1687.1020000000001,"to":""}
+{"from":"(none)","key":"dev[].out_ch","kind":"change","t":1687.1020000000001,"to":"2"}
+{"from":"(none)","key":"dev[].out_jack","kind":"change","t":1687.1020000000001,"to":"99"}
+{"from":"(none)","key":"dev[].out_source","kind":"change","t":1687.1020000000001,"to":""}
+{"from":"(none)","key":"dev[].running","kind":"change","t":1687.1020000000001,"to":"0"}
+{"from":"(none)","key":"dev[].transport","kind":"change","t":1687.1020000000001,"to":"\u0000\u0000\u0000\u0000"}
+{"from":"","key":"default_in","kind":"change","t":1687.627,"to":"MacBook Pro Microphone"}
+{"from":"","key":"default_out","kind":"change","t":1688.153,"to":"MacBook Pro Speakers"}
+{"from":"1","key":"dev[].alive","kind":"change","t":1688.153,"to":"(none)"}
+{"from":"0","key":"dev[].in_ch","kind":"change","t":1688.153,"to":"(none)"}
+{"from":"99","key":"dev[].in_jack","kind":"change","t":1688.153,"to":"(none)"}
+{"from":"","key":"dev[].in_source","kind":"change","t":1688.153,"to":"(none)"}
+{"from":"2","key":"dev[].out_ch","kind":"change","t":1688.153,"to":"(none)"}
+{"from":"99","key":"dev[].out_jack","kind":"change","t":1688.153,"to":"(none)"}
+{"from":"","key":"dev[].out_source","kind":"change","t":1688.153,"to":"(none)"}
+{"from":"0","key":"dev[].running","kind":"change","t":1688.153,"to":"(none)"}
+{"from":"\u0000\u0000\u0000\u0000","key":"dev[].transport","kind":"change","t":1688.153,"to":"(none)"}
+{"from":"MacBook Pro Microphone","key":"default_in","kind":"change","t":1710.6220000000001,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"MacBook Pro Speakers","key":"default_out","kind":"change","t":1710.6220000000001,"to":"CRUSHER PLYR 720 XBOX"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].alive","kind":"change","t":1710.6220000000001,"to":"1"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_ch","kind":"change","t":1710.6220000000001,"to":"0"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_jack","kind":"change","t":1710.6220000000001,"to":"99"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].in_source","kind":"change","t":1710.6220000000001,"to":""}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_ch","kind":"change","t":1710.6220000000001,"to":"2"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_jack","kind":"change","t":1710.6220000000001,"to":"99"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].out_source","kind":"change","t":1710.6220000000001,"to":""}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":1710.6220000000001,"to":"0"}
+{"from":"(none)","key":"dev[CRUSHER PLYR 720 XBOX].transport","kind":"change","t":1710.6220000000001,"to":"blue"}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_in","kind":"change","t":2098.2370000000001,"to":""}
+{"from":"(none)","key":"dev[].alive","kind":"change","t":2098.2370000000001,"to":"1"}
+{"from":"(none)","key":"dev[].in_ch","kind":"change","t":2098.2370000000001,"to":"1"}
+{"from":"(none)","key":"dev[].in_jack","kind":"change","t":2098.2370000000001,"to":"99"}
+{"from":"(none)","key":"dev[].in_source","kind":"change","t":2098.2370000000001,"to":""}
+{"from":"(none)","key":"dev[].out_ch","kind":"change","t":2098.2379999999998,"to":"0"}
+{"from":"(none)","key":"dev[].out_jack","kind":"change","t":2098.2379999999998,"to":"99"}
+{"from":"(none)","key":"dev[].out_source","kind":"change","t":2098.2379999999998,"to":""}
+{"from":"(none)","key":"dev[].running","kind":"change","t":2098.2379999999998,"to":"0"}
+{"from":"(none)","key":"dev[].transport","kind":"change","t":2098.2379999999998,"to":"\u0000\u0000\u0000\u0000"}
+{"from":"","key":"default_in","kind":"change","t":2098.5999999999999,"to":"MacBook Pro Microphone"}
+{"from":"CRUSHER PLYR 720 XBOX","key":"default_out","kind":"change","t":2098.5999999999999,"to":""}
+{"from":"1","key":"dev[CRUSHER PLYR 720 XBOX].alive","kind":"change","t":2098.5999999999999,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].in_ch","kind":"change","t":2098.5999999999999,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].in_jack","kind":"change","t":2098.5999999999999,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].in_source","kind":"change","t":2098.5999999999999,"to":"(none)"}
+{"from":"2","key":"dev[CRUSHER PLYR 720 XBOX].out_ch","kind":"change","t":2098.6010000000001,"to":"(none)"}
+{"from":"99","key":"dev[CRUSHER PLYR 720 XBOX].out_jack","kind":"change","t":2098.6010000000001,"to":"(none)"}
+{"from":"","key":"dev[CRUSHER PLYR 720 XBOX].out_source","kind":"change","t":2098.6010000000001,"to":"(none)"}
+{"from":"0","key":"dev[CRUSHER PLYR 720 XBOX].running","kind":"change","t":2098.6010000000001,"to":"(none)"}
+{"from":"blue","key":"dev[CRUSHER PLYR 720 XBOX].transport","kind":"change","t":2098.6010000000001,"to":"(none)"}
+{"from":"1","key":"dev[].in_ch","kind":"change","t":2098.6010000000001,"to":"0"}
+{"from":"0","key":"dev[].out_ch","kind":"change","t":2098.6010000000001,"to":"2"}
+{"from":"","key":"default_out","kind":"change","t":2099.1080000000002,"to":"MacBook Pro Speakers"}
+{"from":"1","key":"dev[].alive","kind":"change","t":2099.1080000000002,"to":"(none)"}
+{"from":"0","key":"dev[].in_ch","kind":"change","t":2099.1080000000002,"to":"(none)"}
+{"from":"99","key":"dev[].in_jack","kind":"change","t":2099.1080000000002,"to":"(none)"}
+{"from":"","key":"dev[].in_source","kind":"change","t":2099.1080000000002,"to":"(none)"}
+{"from":"2","key":"dev[].out_ch","kind":"change","t":2099.1080000000002,"to":"(none)"}
+{"from":"99","key":"dev[].out_jack","kind":"change","t":2099.1080000000002,"to":"(none)"}
+{"from":"","key":"dev[].out_source","kind":"change","t":2099.1080000000002,"to":"(none)"}
+{"from":"0","key":"dev[].running","kind":"change","t":2099.1080000000002,"to":"(none)"}
+{"from":"\u0000\u0000\u0000\u0000","key":"dev[].transport","kind":"change","t":2099.1080000000002,"to":"(none)"}
+{"from":"0","key":"dev[MacBook Pro Speakers].running","kind":"change","t":2182.413,"to":"1"}
+{"from":"1","key":"dev[MacBook Pro Speakers].running","kind":"change","t":2188.0439999999999,"to":"0"}
+{"from":"0","key":"dev[MacBook Pro Speakers].running","kind":"change","t":2245.4369999999999,"to":"1"}

@@ -1,0 +1,9 @@
+       1 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/crusher-tune-4/mac.jsonl
+    1803 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/crusher-tune-4/master.jsonl
+    1278 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/crusher-tune-4/slave.jsonl
+       4 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/crusher-tune-4/syslog.txt
+    3086 total
+19:06:49 waiting for baselines
+19:07:20 waiting for baselines
+19:07:41 Watchers ready. Move HIGH FREQUENCY DROPOFF, then message Claude to stop.
+19:08:12 stop file seen

@@ -1,0 +1,34 @@
+{
+  "events" : [
+    {
+      "kind" : "connected",
+      "time" : 1794464638.5296521
+    },
+    {
+      "hex" : "055a08008016000084cd2214",
+      "kind" : "request",
+      "time" : 1794464638.560735
+    },
+    {
+      "error" : "none",
+      "hex" : "055c0300033101",
+      "kind" : "notification",
+      "time" : 1794464638.560823
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794464638.591887
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0d00801600000084cd221400000000",
+      "kind" : "notification",
+      "time" : 1794464638.594245
+    }
+  ],
+  "query" : "Connected-chip (no relay) read four RAM bytes at 0x1422CD84",
+  "reply" : "reply ok",
+  "scope" : "One documented state query. No settings, NVKEY writes, or firmware commands.",
+  "status" : "response window completed"
+}

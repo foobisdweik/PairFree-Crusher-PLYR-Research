@@ -1,0 +1,10 @@
+       1 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dynamic-bass-1/mac.jsonl
+    2511 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dynamic-bass-1/master.jsonl
+    1730 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dynamic-bass-1/slave.jsonl
+       4 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dynamic-bass-1/syslog.txt
+    4246 total
+19:01:42 waiting for baselines
+19:02:12 waiting for baselines
+19:02:43 waiting for baselines
+19:03:04 Watchers ready. Turn on dynamic bass in Skull-HQ, then message Claude to stop.
+19:03:42 stop file seen

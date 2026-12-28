@@ -1,0 +1,32 @@
++-o AppleCS42L84Audio  <class AppleCS42L84Audio, id 0x100000671, registered, matched, active, busy 0 (303 ms), retain 16>
+    {
+      "IOClass" = "AppleCS42L84Audio"
+      "IOFunctionParent000000CB" = <>
+      "DCIDMode" = "High Capacitance"
+      "IOPersonalityPublisher" = "com.apple.driver.AppleCS42L84Audio"
+      "IOMatchedAtBoot" = Yes
+      "IOReportLegendPublic" = Yes
+      "IOPowerManagement" = {"ChildrenPowerState"=1,"DevicePowerState"=0,"CurrentPowerState"=1,"CapabilityFlags"=32768,"MaxPowerState"=1,"DriverPowerState"=1}
+      "IOProviderClass" = "AppleARMIICDevice"
+      "DetectHistory" = ({"ButtonDetect"=No,"DetectTime"=374,"HSSwitchDetect"=(3),"headset info"={"mic connector reversed"=No,"multiple buttons"=No,"button"=No,"microphone"=No},"DetectConfidence"="NoneNoNotify","MicDetect"=No,"HPDetect"=Yes},{"ButtonDetect"=No,"DetectTime"=1949,"HSSwitchDetect"=("reverse-bias","reverse-bias"),"headset info"={"mic connector reversed"=No,"multiple buttons"=No,"button"=No,"microphone"=No},"DetectConfidence"="NoneNoNotify","MicDetect"=No,"HPDetect"=Yes},{"ButtonDetect"=No,"DetectTime"=3462,"HSSwitchDetect"=("reverse-bias","reverse-bias"),"headset info"={"mic connector reversed"=No,"multiple buttons"=No,"button"=No,"microphone"=No},"DetectConfidence"="NoneNoNotify","MicDetect"=No,"HPDetect"=Yes},{"ButtonDetect"=No,"DetectTime"=4973,"HSSwitchDetect"=("reverse-bias","reverse-bias"),"headset info"={"mic connector reversed"=No,"multiple buttons"=No,"button"=No,"microphone"=No},"DetectConfidence"="NoneNoNotify","MicDetect"=No,"HPDetect"=Yes},{"ButtonDetect"=No,"DetectTime"=5556,"HSSwitchDetect"=("reverse-bias","reverse-bias"),"headset info"={"mic connector reversed"=No,"multiple buttons"=No,"button"=No,"microphone"=No},"DetectConfidence"="NoneNoNotify","MicDetect"=No,"HPDetect"=Yes})
+      "CodecRegisterStartIndex" = 0
+      "IOProbeScore" = 0
+      "MicDetect" = No
+      "HPDetect" = Yes
+      "HSSwitchDetect" = ("reverse-bias","reverse-bias")
+      "IONameMatch" = ("audio-control,cs42l84")
+      "CFBundleIdentifierKernel" = "com.apple.driver.AppleCS42L84Audio"
+      "IOMatchCategory" = "IODefaultMatchCategory"
+      "CFBundleIdentifier" = "com.apple.driver.AppleCS42L84Audio"
+      "CodecRegisterPatchList" = ()
+      "IONameMatched" = "audio-control,cs42l84"
+      "Supports DCID" = Yes
+      "DetectConfidence" = "NoneNoNotify"
+      "IOFunctionParent0000013A" = <>
+      "IOReportLegend" = ({"IOReportGroupName"="Codec Output","IOReportChannels"=((4918850196711034195,4311744513,"Codec Output.1VRMS"),(4918850295276192080,4311744513,"Codec Output.HiCapacitance"),(4918850312558037328,4311744513,"Codec Output.LowImpedance"),(4918850295276456009,4311744513,"Codec Output.HighImpedance")),"IOReportChannelInfo"={"IOReportChannelUnit"=0},"IOReportSubGroupName"="DCIDModes"})
+      "ButtonDetect" = No
+      "CodecRegisterDisplayBase" = 16
+      "DetectTime" = 5556
+    }
+    
+

@@ -1,0 +1,2 @@
+06:32:19 Watchers ready. Plug the dongle in, wait for it to link, then eject it. Then tell Claude.
+06:34:46 stop file seen

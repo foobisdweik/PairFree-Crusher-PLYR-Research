@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>local.plyr.crusherble</string>
+  <key>CFBundleName</key><string>CrusherBLE</string>
+  <key>CFBundleExecutable</key><string>CrusherBLE</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>CrusherBLE reads state from the Crusher PLYR 720 headset over Bluetooth LE for firmware research.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>CrusherBLE records the headset microphone input for audio-path research.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>CrusherBLE captures system audio output to compare it with what the headset plays.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>CrusherBLE automates Audio MIDI Setup and System Settings during audio tests.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>CrusherBLE talks to local research tools on this network.</string>
+</dict>
+</plist>

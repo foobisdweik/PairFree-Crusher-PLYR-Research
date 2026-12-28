@@ -1,0 +1,55 @@
+model_reasoning_effort = "medium"
+
+[features]
+hooks = true
+
+[[hooks.SessionStart]]
+matcher = "startup|compact|clear"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/.codex/hooks/context_budget.py"'
+timeout = 5
+
+[[hooks.PostToolUse]]
+matcher = "^(Bash|exec_command|shell_command|mcp__rea__.*)$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/.codex/hooks/context_budget.py"'
+timeout = 5
+
+[mcp_servers.plyr_memory]
+command = "python3"
+args = ["-I", "tools/memory.py", "mcp"]
+
+[[hooks.SessionStart]]
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/tools/memory.py" hook'
+timeout = 60
+
+[[hooks.UserPromptSubmit]]
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/tools/memory.py" hook'
+timeout = 60
+
+[[hooks.PostToolUse]]
+matcher = "^(Bash|exec_command|shell_command|mcp__rea__.*)$"
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/tools/memory.py" hook'
+timeout = 60
+
+[[hooks.Stop]]
+[[hooks.Stop.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/tools/memory.py" hook'
+timeout = 60
+
+[[hooks.SubagentStop]]
+[[hooks.SubagentStop.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/tools/memory.py" hook'
+timeout = 60

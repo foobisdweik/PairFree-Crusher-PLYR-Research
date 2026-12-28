@@ -1,0 +1,5 @@
+{"addrs":["ram:04211B98","ram:04211B84"],"blocks":[],"diff_blocks":[],"duration":4,"kind":"start","max_write":512,"max_write_nr":512,"t":1.0680000000000001,"triggers":[]}
+{"kind":"poll-start","t":1.087}
+{"key":"ram:04211B98","kind":"baseline","status":0,"t":1.149,"value":"f4010000"}
+{"key":"ram:04211B84","kind":"baseline","status":0,"t":1.2130000000000001,"value":"00000000"}
+{"cycles":25,"kind":"end","t":5.1189999999999998}

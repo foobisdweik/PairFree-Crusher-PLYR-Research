@@ -1,0 +1,9 @@
+       1 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/crusher-save-1/mac.jsonl
+    2341 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/crusher-save-1/master.jsonl
+    1685 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/crusher-save-1/slave.jsonl
+      36 <integration-root>/docs/research/crusher-plyr-720/audio-route/mic-plug/live/crusher-save-1/syslog.txt
+    4063 total
+19:11:41 waiting for baselines
+19:12:12 waiting for baselines
+19:12:33 Watchers ready. Save the profile in Skull-HQ, then message Claude to stop.
+19:13:35 stop file seen

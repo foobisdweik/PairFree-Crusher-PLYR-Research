@@ -1,0 +1,14 @@
+device 106: USB-C to 3.5 mm Headphone Jack Adapter
+  uid: AppleUSBAudioEngine:Apple, Inc.:USB-C to 3.5mm Headphone Jack Adapter:DWH62940CMZ2FN5A7:1  model: USB-C to 3.5mm Headphone Jack Adapter:05AC:110A  maker: Apple, Inc.
+  default output: true  default system output: false
+  transport: 'usb '  alive: 1  running somewhere: 1  hog pid: -1
+  nominal rate: 48000.0  rates: ["44100", "48000"]
+  clock domain: 1835100526  buffer frames: 512
+  [output] streams: 1  latency: 50  safety offset: 50
+    stream 107: physical 48000 Hz, 2 ch, 24 bit, format 'lpcm', flags 0xc  terminal: 0x68647068  active: 1
+    jack connected: property not provided
+    data source: property not provided
+    element 0: volume - (-)  mute 0
+    element 1: volume 0.550 (-15.5 dB)  mute -
+    element 2: volume 0.550 (-15.5 dB)  mute -
+  [input] streams: 0  latency: 74  safety offset: 74

@@ -1,0 +1,4 @@
+19:06:49 waiting for baselines
+19:07:20 waiting for baselines
+19:07:41 Watchers ready. Move HIGH FREQUENCY DROPOFF, then message Claude to stop.
+19:08:12 stop file seen

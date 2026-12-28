@@ -1,0 +1,62 @@
+== literal value 0x042479B0: 9 literal word(s)
+  literal @0x08245D80
+    LDR r3 @0x08245D70
+  literal @0x08245E7C
+    LDR r3 @0x08245E6C
+  literal @0x08245EBC
+    LDR r3 @0x08245E8E
+  literal @0x08245EFC
+    LDR r3 @0x08245EDA
+  literal @0x08246340
+    LDR r3 @0x082460C6
+    LDR r0 @0x0824617E
+    LDR r3 @0x082461C2
+  literal @0x082468E4
+    LDR r4 @0x08246840
+    LDR r3 @0x08246868
+  literal @0x08246A14
+    LDR r3 @0x08246A02
+  literal @0x08246A8C
+    LDR r0 @0x08246A54
+  literal @0x08246BDC
+    LDR r3 @0x08246AB4
+    LDR r3 @0x08246ACE
+    LDR r3 @0x08246AFA
+    LDR r0 @0x08246B58
+    LDR r3 @0x08246BBC
+== literal value 0x042479B8: 6 literal word(s)
+  literal @0x08246CA4
+    LDR r2 @0x08246C66
+  literal @0x08246D2C
+    LDR r2 @0x08246CEA
+  literal @0x08247038
+    LDR r3 @0x08246EF2
+    LDR r3 @0x08246F0E
+    LDR r3 @0x08246F2A
+    LDR r3 @0x08246F4E
+    LDR r3 @0x08246F8C
+    LDR r3 @0x08246FD2
+  literal @0x08247494
+    LDR r0 @0x08247188
+    LDR r4 @0x082471A8
+  literal @0x08247838
+    LDR r6 @0x0824780E
+  literal @0x08247894
+    LDR r3 @0x0824787E
+== literal value 0x04247AC8: 0 literal word(s)
+== literal value 0x042479FC: 0 literal word(s)
+== literal value 0x04247A40: 2 literal word(s)
+  literal @0x082474A4
+    LDR r0 @0x08247388
+    LDR r0 @0x0824742C
+    LDR r0 @0x0824745E
+  literal @0x082477F8
+    LDR r0 @0x082476E2
+== literal value 0x04247A84: 2 literal word(s)
+  literal @0x082474A8
+    LDR r0 @0x082473B6
+    LDR r0 @0x0824743E
+    LDR r0 @0x08247480
+  literal @0x082477FC
+    LDR r0 @0x082476FA
+== literal value 0x04247B0C: 0 literal word(s)

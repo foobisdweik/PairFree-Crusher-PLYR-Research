@@ -1,0 +1,40 @@
+{
+  "events" : [
+    {
+      "kind" : "connected",
+      "time" : 1794472332.041271
+    },
+    {
+      "hex" : "055a0c00010d0002055a0400832c1000",
+      "kind" : "request",
+      "time" : 1794472332.0937738
+    },
+    {
+      "error" : "none",
+      "hex" : "055c0300033101",
+      "kind" : "notification",
+      "time" : 1794472332.096278
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794472332.1259661
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794472332.1284151
+    },
+    {
+      "error" : "none",
+      "hex" : "055d0e00010d0002055b0600832c00100001",
+      "kind" : "notification",
+      "time" : 1794472332.1574121
+    }
+  ],
+  "query" : "Master GET_APP_COMMON_CONF 0010",
+  "reply" : "reply ok",
+  "scope" : "One documented state query. No settings, NVKEY writes, or firmware commands.",
+  "status" : "response window completed"
+}

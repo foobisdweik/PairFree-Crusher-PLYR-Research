@@ -1,0 +1,3 @@
+start 06:12:43
+purpose: time the jack-detect drop against the aux path drop at a boom-mic plug (rerun of mic-jack-1 without diff blocks)
+master: jack 04247684, aux path 0420F43C, mic flag 04247728, votes 0420F4D8. slave: 14235ED4. aux_guard running on the same link.

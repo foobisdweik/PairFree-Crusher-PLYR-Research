@@ -1,0 +1,139 @@
+Filtering the log data using "(process == "coreaudiod" OR process == "bluetoothd" OR process == "audioaccessoryd" OR process == "audiomxd") AND (composedMessage CONTAINS[c] "jack" OR composedMessage CONTAINS[c] "headphone" OR composedMessage CONTAINS[c] "route" OR composedMessage CONTAINS " SCO" OR composedMessage CONTAINS[c] "input")"
+Timestamp               Ty Process[PID:TID]
+2026-11-12 17:20:34.844 Df coreaudiod[61142:52f7a6] (CoreAudio) HALS_IOContext_Legacy_Impl.cpp:1917   HALS_IOContext_Legacy_Impl::IOWorkLoopInit: 16692 BuiltInHeadphoneOutputDevice (BuiltInHeadphoneOutputDevice): starting
+2026-11-12 17:20:34.848 Df coreaudiod[61142:52f746] (CoreAudio)   HALB_PowerAssertion.cpp:123    HALB_PowerAssertion::Take: taking power assertion ID 42424 of type 'PreventUserIdleSystemSleep' with name: 'com.apple.audio.BuiltInHeadphoneOutputDevice.context.preventuseridlesleep' on behalf of 31733
+2026-11-12 17:20:34.911 Df audiomxd[377:52f51b] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":[],"implicit_category":"MediaPlayback","input_running":false,"output_running":true} }
+2026-11-12 17:20:34.905 Df coreaudiod[61142:52f7a6] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDSPDevice PerformStartIO, running state: 0
+2026-11-12 17:20:34.906 Df coreaudiod[61142:52f7a6] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDevice PerformStartIO, running state: 0
+2026-11-12 17:20:36.418 Df audiomxd[377:52f7ae] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":[],"implicit_category":"","input_running":false,"output_running":false} }
+2026-11-12 17:20:36.419 Df coreaudiod[61142:52f7a6] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDevice PerformStopIO, running state: 1
+2026-11-12 17:20:36.419 Df coreaudiod[61142:52f7a6] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDSPDevice PerformStopIO, running state: 1
+2026-11-12 17:20:36.420 Df coreaudiod[61142:52f7a6] (CoreAudio) HALS_IOContext_Legacy_Impl.cpp:2295   HALS_IOContext_Legacy_Impl::IOWorkLoopDeinit: 16692 BuiltInHeadphoneOutputDevice (BuiltInHeadphoneOutputDevice): stopping with error 0
+2026-11-12 17:20:36.421 Df coreaudiod[61142:52f743] (CoreAudio)   HALB_PowerAssertion.cpp:161    HALB_PowerAssertion::Release: releasing power assertion ID 42424 of type 'PreventUserIdleSystemSleep' with name: 'com.apple.audio.BuiltInHeadphoneOutputDevice.context.preventuseridlesleep' on behalf of 31733 taken at <private> for 1.572756 seconds
+2026-11-12 17:20:56.258 Df coreaudiod[61142:52f747] [com.apple.audio.ASDT:MacAudio] Calling master mute setter ON on built-in microphone input
+2026-11-12 17:23:42.281 Df coreaudiod[61142:52f747] [com.apple.audio.ASDT:Base] Codec Output: Control 'jack' value change notification: 0
+2026-11-12 17:23:42.281 Df coreaudiod[61142:52f747] [com.apple.audio.ASDT:MacAudio] Headphone jack state: 0. Headset info: (null)
+2026-11-12 17:23:42.282 Df coreaudiod[61142:52f747] [com.apple.audio.ASDT:IOA2] Codec Output: Control 'jack' changed to: 0
+2026-11-12 17:23:42.388 Df coreaudiod[61142:52f747] [com.apple.audio.ASDT:MacAudio] Headphone: isJackConnected changed
+2026-11-12 17:23:42.388 Df coreaudiod[61142:52f747] [com.apple.audio.ASDT:MacAudio] Headphone: headsetInfo changed
+2026-11-12 17:23:42.413 Df coreaudiod[61142:52f747] (CoreAudio)           HALS_Device.cpp:293    HALS_Device::_Deactivate: deactivating device 16656: BuiltInHeadphoneOutputDevice
+2026-11-12 17:23:42.415 Df coreaudiod[61142:52f747] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDevice removed successfully
+2026-11-12 17:23:42.422 Df audiomxd[377:530359] [com.apple.coremedia:] -FigRoutingManager_macOSAudio- FigRoutingManagerAudioDevicesListChanged: List of audio devices={
+    "<headset-addr>:input" = Bluetooth;
+    "<headset-addr>:output" = Bluetooth;
+    "AOP Audio-1" = Virtual;
+    BuiltInMicrophoneDevice = BuiltIn;
+    BuiltInSpeakerDevice = BuiltIn;
+}
+2026-11-12 17:23:42.425 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device <headset-addr>:input | doesn't support in-ear detection
+2026-11-12 17:23:42.425 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:669    Device <headset-addr>:input | Headset
+2026-11-12 17:23:42.425 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device <headset-addr>:input | doesn't support in-ear detection
+2026-11-12 17:23:42.425 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:1674   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'dIn ' | found transient 16249: '<headset-addr>:input'/''
+2026-11-12 17:23:42.427 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device <headset-addr>:input | doesn't support in-ear detection
+2026-11-12 17:23:42.427 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:669    Device <headset-addr>:input | Headset
+2026-11-12 17:23:42.427 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device <headset-addr>:input | doesn't support in-ear detection
+2026-11-12 17:23:42.427 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:491           Input Data Source:  ''
+2026-11-12 17:23:42.427 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:493           Input Kind:          None
+2026-11-12 17:23:42.427 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:495           Can Be Input:        no
+2026-11-12 17:23:42.428 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:498           Allows Auto-Route:   yes
+2026-11-12 17:23:42.428 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:491           Input Data Source:  ''
+2026-11-12 17:23:42.428 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:493           Input Kind:          Other
+2026-11-12 17:23:42.428 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:495           Can Be Input:        no
+2026-11-12 17:23:42.429 Df coreaudiod[61142:52f0d1] (CoreAudio) HALS_DefaultDeviceManager.cpp:498           Allows Auto-Route:   yes
+2026-11-12 17:23:42.432 Df audiomxd[377:530359] [com.apple.coremedia:] -FigRoutingManager_macOSCoreAudio- routingManager_handleDefaultAudioDeviceChanged: Core audio route changed to [Bluetooth, <headset-addr>:output]
+2026-11-12 17:23:42.433 Df audiomxd[377:530359] [com.apple.coremedia:] -FigRoutingManagerContextUtilities- _routingContextUtilities_postNotificationToContextAndItsFollowers_block_invoke: Posting notification=currentRouteChanged for uuid=<private>, type=System Audio with payload={
+}
+2026-11-12 17:23:42.433 Df audiomxd[377:530359] [com.apple.coremedia:] -FigRoutingManagerContextUtilities- _routingContextUtilities_postNotificationToContextAndItsFollowers_block_invoke: Posting notification=routeConfigUpdated for uuid=<private>, type=System Audio with payload={
+    routeConfigUpdateID = 6279544414760;
+    routeConfigUpdateReason = configUpdateReasonEndedSuccess;
+}
+2026-11-12 17:23:42.435 Df audiomxd[377:530392] [com.apple.coremedia:] -FigRouteDiscoverer- discoverer_logAvailableRouteDetails: Available routes for clientName=, discovererType=Audio: [0].CRUSHER PLYR 720 XBOX
+2026-11-12 17:23:42.582 Df audiomxd[377:530393] [com.apple.coremedia:] -FigRouteDiscoverer- discoverer_logAvailableRouteDetails: There are no available routes for clientName=, discovererType=Control Only
+2026-11-12 17:23:42.584 Df audiomxd[377:530392] [com.apple.coremedia:] -FigRouteDiscoverer- discoverer_logAvailableRouteDetails: Available routes for clientName=, discovererType=Audio: [0].CRUSHER PLYR 720 XBOX
+2026-11-12 17:23:42.584 Df audiomxd[377:530392] [com.apple.coremedia:] -FigRouteDiscoverer- discoverer_logAvailableRouteDetails: Available routes for clientName=, discovererType=Audio: [0].CRUSHER PLYR 720 XBOX
+2026-11-12 17:23:43.013 Df coreaudiod[61142:5303ed] [com.apple.bluetooth:BTAudio] XPC START MESSAGE SENT, Shared Memory output 0x0x0 of size 27392. Shared Memory Input 0x0x0 of size 0
+2026-11-12 17:23:43.085 Df bluetoothd[183:530172] [com.apple.bluetooth:Server.HID] setPreferredSniffParamsOnConnectedTouchIDHIDs: Number of SCO Connections: 0. A2DP Streaming State: 1.
+2026-11-12 17:23:43.086 Df bluetoothd[183:5302e9] [com.apple.bluetooth:CBDaemonServer] Monitor Device Found: CBDevice 2A9744C7-FC26-AD68-E2DC-2D296C65CEEA, BDA <private>, Nm <private> , Md iPhone17,3, IDS 95098997-F0FF-4106-8CD7-C8E30DF1CDC1, stID <private>, DsFl 0x800040 < NearbyInfo Pairing >, DvF 0xB080 < SameAccount Hidden BLEPaired CloudPaired >, RSSI -68, Ch 38, CtInfo CBControllerInfo, BlSt Unknown, DcsS Unknown, Sync Status: Uploaded, FastLE v1, Allowed: yes, InqS Unknown, LMPv 0 (Unknown), SFt: 0x0 < >, SSrv: 0x11D3BBB < HFP PhoneBook AVRCP A2DP HID WirelessiAP NetSharing MAP Gaming NetworkConsumer Braille LEA CarPlay AACP GATT SCO >, BTv 5.4, AdTsMC <361445616998>, AMfD <4c 00 10 05 76 1c 29 04 42>, deDa , neDa , nbAT <29 04 42>, nbIC , nbIAT <29 04 42>, nbIF 0x1C7 < AirDrop Ranging Me AT Duet WiFiP2P >, naDa , CF 0x0 < >
+2026-11-12 17:23:43.132 Df audiomxd[377:52f997] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":["<headset-addr>:output"],"implicit_category":"MediaPlayback","input_running":false,"output_running":true} }
+2026-11-12 17:23:44.652 Df audiomxd[377:530359] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":[],"implicit_category":"","input_running":false,"output_running":false} }
+2026-11-12 17:23:44.654 Df coreaudiod[61142:5303ed] [com.apple.bluetooth:BTAudio] Evaluate Transport Transition,  Send A2DP Stop Message to bluetoothd:, Trigger Type: IO Stop Route transition: Disabled
+2026-11-12 17:23:44.666 Df bluetoothd[183:5302e9] [com.apple.bluetooth:Server.HID] setPreferredSniffParamsOnConnectedTouchIDHIDs: Number of SCO Connections: 0. A2DP Streaming State: 0.
+2026-11-12 17:23:44.669 Df bluetoothd[183:530408] [com.apple.bluetooth:CBDaemonServer] Monitor Device Found: CBDevice 2A9744C7-FC26-AD68-E2DC-2D296C65CEEA, BDA <private>, Nm <private> , Md iPhone17,3, IDS 95098997-F0FF-4106-8CD7-C8E30DF1CDC1, stID <private>, DsFl 0x800040 < NearbyInfo Pairing >, DvF 0xB080 < SameAccount Hidden BLEPaired CloudPaired >, RSSI -68, Ch 38, CtInfo CBControllerInfo, BlSt Unknown, DcsS Unknown, Sync Status: Uploaded, FastLE v1, Allowed: yes, InqS Unknown, LMPv 0 (Unknown), SFt: 0x0 < >, SSrv: 0x11D3BBB < HFP PhoneBook AVRCP A2DP HID WirelessiAP NetSharing MAP Gaming NetworkConsumer Braille LEA CarPlay AACP GATT SCO >, BTv 5.4, AdTsMC <361445616998>, AMfD <4c 00 10 05 76 1c 29 04 42>, deDa , neDa , nbAT <29 04 42>, nbIC , nbIAT <29 04 42>, nbIF 0x1C7 < AirDrop Ranging Me AT Duet WiFiP2P >, naDa , CF 0x0 < >
+2026-11-12 17:23:49.851 Df coreaudiod[61142:53049c] [com.apple.bluetooth:BTAudio] XPC START MESSAGE SENT, Shared Memory output 0x0x0 of size 27392. Shared Memory Input 0x0x0 of size 0
+2026-11-12 17:23:49.910 Df bluetoothd[183:530236] [com.apple.bluetooth:Server.HID] setPreferredSniffParamsOnConnectedTouchIDHIDs: Number of SCO Connections: 0. A2DP Streaming State: 1.
+2026-11-12 17:23:49.912 Df bluetoothd[183:530236] [com.apple.bluetooth:CBDaemonServer] Monitor Device Found: CBDevice 2A9744C7-FC26-AD68-E2DC-2D296C65CEEA, BDA <private>, Nm <private> , Md iPhone17,3, IDS 95098997-F0FF-4106-8CD7-C8E30DF1CDC1, stID <private>, DsFl 0x800040 < NearbyInfo Pairing >, DvF 0xB080 < SameAccount Hidden BLEPaired CloudPaired >, RSSI -68, Ch 38, CtInfo CBControllerInfo, BlSt Unknown, DcsS Unknown, Sync Status: Uploaded, FastLE v1, Allowed: yes, InqS Unknown, LMPv 0 (Unknown), SFt: 0x0 < >, SSrv: 0x11D3BBB < HFP PhoneBook AVRCP A2DP HID WirelessiAP NetSharing MAP Gaming NetworkConsumer Braille LEA CarPlay AACP GATT SCO >, BTv 5.4, AdTsMC <361445616998>, AMfD <4c 00 10 05 76 1c 29 04 42>, deDa , neDa , nbAT <29 04 42>, nbIC , nbIAT <29 04 42>, nbIF 0x1C7 < AirDrop Ranging Me AT Duet WiFiP2P >, naDa , CF 0x0 < >
+2026-11-12 17:23:49.969 Df audiomxd[377:530359] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":["<headset-addr>:output"],"implicit_category":"MediaPlayback","input_running":false,"output_running":true} }
+2026-11-12 17:23:51.489 Df audiomxd[377:5304ca] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":[],"implicit_category":"","input_running":false,"output_running":false} }
+2026-11-12 17:23:51.490 Df coreaudiod[61142:53049c] [com.apple.bluetooth:BTAudio] Evaluate Transport Transition,  Send A2DP Stop Message to bluetoothd:, Trigger Type: IO Stop Route transition: Disabled
+2026-11-12 17:23:51.497 Df bluetoothd[183:530236] [com.apple.bluetooth:Server.HID] setPreferredSniffParamsOnConnectedTouchIDHIDs: Number of SCO Connections: 0. A2DP Streaming State: 0.
+2026-11-12 17:23:51.499 Df bluetoothd[183:530406] [com.apple.bluetooth:CBDaemonServer] Monitor Device Found: CBDevice 2A9744C7-FC26-AD68-E2DC-2D296C65CEEA, BDA <private>, Nm <private> , Md iPhone17,3, IDS 95098997-F0FF-4106-8CD7-C8E30DF1CDC1, stID <private>, DsFl 0x800040 < NearbyInfo Pairing >, DvF 0xB080 < SameAccount Hidden BLEPaired CloudPaired >, RSSI -47, Ch 39, CtInfo CBControllerInfo, BlSt Unknown, DcsS Unknown, Sync Status: Uploaded, FastLE v1, Allowed: yes, InqS Unknown, LMPv 0 (Unknown), SFt: 0x0 < >, SSrv: 0x11D3BBB < HFP PhoneBook AVRCP A2DP HID WirelessiAP NetSharing MAP Gaming NetworkConsumer Braille LEA CarPlay AACP GATT SCO >, BTv 5.4, AdTsMC <361456365490>, AMfD <4c 00 10 05 76 1c 29 04 42>, deDa , neDa , nbAT <29 04 42>, nbIC , nbIAT <29 04 42>, nbIF 0x1C7 < AirDrop Ranging Me AT Duet WiFiP2P >, naDa , CF 0x0 < >
+2026-11-12 17:24:54.309 Df coreaudiod[61142:530805] [com.apple.bluetooth:BTAudio] XPC START MESSAGE SENT, Shared Memory output 0x0x0 of size 27392. Shared Memory Input 0x0x0 of size 0
+2026-11-12 17:24:54.380 Df bluetoothd[183:530406] [com.apple.bluetooth:Server.HID] setPreferredSniffParamsOnConnectedTouchIDHIDs: Number of SCO Connections: 0. A2DP Streaming State: 1.
+2026-11-12 17:24:54.383 Df bluetoothd[183:53084c] [com.apple.bluetooth:CBDaemonServer] Monitor Device Found: CBDevice 2A9744C7-FC26-AD68-E2DC-2D296C65CEEA, BDA <private>, Nm <private> , Md iPhone17,3, IDS 95098997-F0FF-4106-8CD7-C8E30DF1CDC1, stID <private>, DsFl 0x40800040 < NearbyInfo Pairing BLEAdvertisementData >, DvF 0xB080 < SameAccount Hidden BLEPaired CloudPaired >, RSSI -60, Ch 39, CtInfo CBControllerInfo, BlSt Unknown, DcsS Unknown, Sync Status: Uploaded, FastLE v1, Allowed: yes, InqS Unknown, LMPv 0 (Unknown), SFt: 0x0 < >, SSrv: 0x11D3BBB < HFP PhoneBook AVRCP A2DP HID WirelessiAP NetSharing MAP Gaming NetworkConsumer Braille LEA CarPlay AACP GATT SCO >, BTv 5.4, AdTsMC <361519115064>, AMfD <4c 00 0c 0e 00 ee 00 16 9c 0e 22 1f f5 76 b5 f6 ce de 10 05 76 1c 29 04 42>, deDa , neDa , nbAT <29 04 42>, nbIC , nbIAT <29 04 42>, nbIF 0x1C7 < AirDrop Ranging Me AT Duet WiFiP2P >, naDa , CF 0x0 < >
+2026-11-12 17:24:54.439 Df audiomxd[377:530359] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":["<headset-addr>:output"],"implicit_category":"MediaPlayback","input_running":false,"output_running":true} }
+2026-11-12 17:24:55.960 Df coreaudiod[61142:530805] [com.apple.bluetooth:BTAudio] Evaluate Transport Transition,  Send A2DP Stop Message to bluetoothd:, Trigger Type: IO Stop Route transition: Disabled
+2026-11-12 17:24:55.973 Df bluetoothd[183:530408] [com.apple.bluetooth:Server.HID] setPreferredSniffParamsOnConnectedTouchIDHIDs: Number of SCO Connections: 0. A2DP Streaming State: 0.
+2026-11-12 17:24:55.958 Df audiomxd[377:530853] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":[],"implicit_category":"","input_running":false,"output_running":false} }
+2026-11-12 17:24:55.975 Df bluetoothd[183:530867] [com.apple.bluetooth:CBDaemonServer] Monitor Device Found: CBDevice 2A9744C7-FC26-AD68-E2DC-2D296C65CEEA, BDA <private>, Nm <private> , Md iPhone17,3, IDS 95098997-F0FF-4106-8CD7-C8E30DF1CDC1, stID <private>, DsFl 0x40800040 < NearbyInfo Pairing BLEAdvertisementData >, DvF 0xB080 < SameAccount Hidden BLEPaired CloudPaired >, RSSI -60, Ch 39, CtInfo CBControllerInfo, BlSt Unknown, DcsS Unknown, Sync Status: Uploaded, FastLE v1, Allowed: yes, InqS Unknown, LMPv 0 (Unknown), SFt: 0x0 < >, SSrv: 0x11D3BBB < HFP PhoneBook AVRCP A2DP HID WirelessiAP NetSharing MAP Gaming NetworkConsumer Braille LEA CarPlay AACP GATT SCO >, BTv 5.4, AdTsMC <361519115064>, AMfD <4c 00 0c 0e 00 ee 00 16 9c 0e 22 1f f5 76 b5 f6 ce de 10 05 76 1c 29 04 42>, deDa , neDa , nbAT <29 04 42>, nbIC , nbIAT <29 04 42>, nbIF 0x1C7 < AirDrop Ranging Me AT Duet WiFiP2P >, naDa , CF 0x0 < >
+2026-11-12 17:24:57.906 Df coreaudiod[61142:530843] [com.apple.audio.ASDT:Base] Codec Output: Control 'jack' value change notification: 1
+2026-11-12 17:24:57.907 Df coreaudiod[61142:530843] [com.apple.audio.ASDT:MacAudio] Headphone jack state: 1. Headset info: {
+    button = 0;
+    "mic connector reversed" = 0;
+    microphone = 0;
+    "multiple buttons" = 0;
+}
+2026-11-12 17:24:57.907 Df coreaudiod[61142:530843] [com.apple.audio.ASDT:IOA2] Codec Output: Control 'jack' changed to: 1
+2026-11-12 17:24:58.010 Df coreaudiod[61142:530835] [com.apple.audio.ASDT:MacAudio] Headphone: isJackConnected changed
+2026-11-12 17:24:58.011 Df coreaudiod[61142:530835] [com.apple.audio.ASDT:MacAudio] Headphone: headsetInfo changed
+2026-11-12 17:24:58.014 Df coreaudiod[61142:530835] (AudioServerDriver) DSP configuration remains unchanged on device 'BuiltInHeadphoneOutputDSPDevice'
+2026-11-12 17:24:58.014 Df coreaudiod[61142:530835] [com.apple.audio.ASDT:MacAudio] Device added: BuiltInHeadphoneOutputDevice
+2026-11-12 17:24:58.015 Df coreaudiod[61142:530835] [com.apple.coreaudio:AMCP]            HALS_PlugInDevice.cpp:812   HALS_PlugInDevice::_UpdateControls: BuiltInHeadphoneOutputDevice  --- creating software reference stream control
+2026-11-12 17:24:58.020 Df coreaudiod[61142:530835] (CoreAudio)           HALS_Device.cpp:210    HALS_Device::Activate: activating device 16767: BuiltInHeadphoneOutputDevice Transport Type: <private> Clock Domain: 1835100526
+2026-11-12 17:24:58.038 Df coreaudiod[61142:530824] (CoreAudio) HALS_DefaultDeviceManager.cpp:1692   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'dOut' | found preferred[1] 16767: 'BuiltInHeadphoneOutputDevice'/'hdpn'
+2026-11-12 17:24:58.039 Df coreaudiod[61142:530824] (CoreAudio) HALS_DefaultDeviceManager.cpp:1692   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'sOut' | found preferred[0] 16767: 'BuiltInHeadphoneOutputDevice'/'hdpn'
+2026-11-12 17:24:58.039 Df coreaudiod[61142:530824] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device <headset-addr>:input | doesn't support in-ear detection
+2026-11-12 17:24:58.039 Df coreaudiod[61142:530824] (CoreAudio) HALS_DefaultDeviceManager.cpp:669    Device <headset-addr>:input | Headset
+2026-11-12 17:24:58.039 Df coreaudiod[61142:530824] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device <headset-addr>:input | doesn't support in-ear detection
+2026-11-12 17:24:58.039 Df coreaudiod[61142:530824] (CoreAudio) HALS_DefaultDeviceManager.cpp:1674   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'dIn ' | found transient 16249: '<headset-addr>:input'/''
+2026-11-12 17:24:58.039 Df coreaudiod[61142:530824] (CoreAudio) HALS_DefaultDeviceManager.cpp:1692   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'dOut' | found preferred[1] 16767: 'BuiltInHeadphoneOutputDevice'/'hdpn'
+2026-11-12 17:24:58.039 Df coreaudiod[61142:530824] (CoreAudio) HALS_DefaultDeviceManager.cpp:1692   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'sOut' | found preferred[0] 16767: 'BuiltInHeadphoneOutputDevice'/'hdpn'
+2026-11-12 17:24:58.039 Df coreaudiod[61142:530824] (CoreAudio) HALS_DefaultDeviceManager.cpp:1692   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'shrd' | found preferred[1] 16767: 'BuiltInHeadphoneOutputDevice'/'hdpn'
+2026-11-12 17:24:58.101 Df audiomxd[377:530818] [com.apple.coremedia:] -FigRoutingManager_macOSAudio- FigRoutingManagerAudioDevicesListChanged: List of audio devices={
+    "<headset-addr>:input" = Bluetooth;
+    "<headset-addr>:output" = Bluetooth;
+    "AOP Audio-1" = Virtual;
+    BuiltInHeadphoneOutputDevice = BuiltIn;
+    BuiltInMicrophoneDevice = BuiltIn;
+    BuiltInSpeakerDevice = BuiltIn;
+}
+2026-11-12 17:24:58.102 Df audiomxd[377:530818] [com.apple.coremedia:] -FigRoutingManager_macOSCoreAudio- routingManager_handleDefaultAudioDeviceChanged: Core audio route changed to [BuiltIn, BuiltInHeadphoneOutputDevice]
+2026-11-12 17:24:58.103 Df audiomxd[377:530855] [com.apple.coremedia:] -FigRoutingManagerContextUtilities- _routingContextUtilities_postNotificationToContextAndItsFollowers_block_invoke: Posting notification=routeConfigUpdated for uuid=<private>, type=System Audio with payload={
+    routeConfigUpdateID = 6281360295001;
+    routeConfigUpdateReason = configUpdateReasonStarted;
+}
+2026-11-12 17:24:58.104 Df audiomxd[377:530818] [com.apple.coremedia:] -FigRoutingManagerContextUtilities- FigRoutingManagerContextUtilities_SetPickedEndpoints: context utilities: SetPickedEndpoints called for contextType=System Audio, endpointIDs=<private>, endpointNames=(
+), reason=configUpdateReasonEndedBottomUpRouteChange
+2026-11-12 17:24:58.108 Df coreaudiod[61142:5304b5] [com.apple.coreaudio:AMCP]                 HALB_Logging.cpp:72    LogVolumeChangeForClientSide from AudioObjectSetPropertyData: device id 2190, property address ['volm', 'outp', 0], device UID BuiltInHeadphoneOutputDevice, volume: 0.750441
+2026-11-12 17:24:58.110 Df coreaudiod[61142:530807] [com.apple.coreaudio:AMCP]                 HALB_Logging.cpp:101   LogVolumeChangeForServerSideControl from HALS_PlugInControl::SetPropertyData: control id 16770, property address ['lcsv', 'glob', 0], owning device UID BuiltInHeadphoneOutputDevice, control type external driver, control scope 'outp', control element 0, volume: 0.750441
+2026-11-12 17:24:58.111 Df coreaudiod[61142:530837] [com.apple.coreaudio:AMCP]                 HALB_Logging.cpp:72    LogVolumeChangeForClientSide from AudioObjectSetPropertyData: device id 2190, property address ['mute', 'outp', 0], device UID BuiltInHeadphoneOutputDevice, mute: 0.000000
+2026-11-12 17:24:58.104 Df audiomxd[377:530855] [com.apple.coremedia:] -FigRoutingManagerContextUtilities- _routingContextUtilities_postNotificationToContextAndItsFollowers_block_invoke: Posting notification=currentRouteChanged for uuid=<private>, type=System Audio with payload={
+}
+2026-11-12 17:24:58.104 Df audiomxd[377:530855] [com.apple.coremedia:] -FigRoutingManagerContextUtilities- _routingContextUtilities_postNotificationToContextAndItsFollowers_block_invoke: Posting notification=routeConfigUpdated for uuid=<private>, type=System Audio with payload={
+    routeConfigUpdateID = 6281360335024;
+    routeConfigUpdateReason = configUpdateReasonEndedBottomUpRouteChange;
+}
+2026-11-12 17:24:58.112 Df coreaudiod[61142:5304bf] [com.apple.coreaudio:AMCP]                 HALB_Logging.cpp:101   LogVolumeChangeForServerSideControl from HALS_PlugInControl::SetPropertyData: control id 16771, property address ['bcvl', 'glob', 0], owning device UID BuiltInHeadphoneOutputDevice, control type external driver, control scope 'outp', control element 0, mute: 0.000000
+2026-11-12 17:24:58.107 Df audiomxd[377:530890] [com.apple.coremedia:] -FigRouteDiscoverer- discoverer_logAvailableRouteDetails: Available routes for clientName=, discovererType=Audio: [0].CRUSHER PLYR 720 XBOX
+2026-11-12 17:24:58.257 Df audiomxd[377:530892] [com.apple.coremedia:] -FigRouteDiscoverer- discoverer_logAvailableRouteDetails: There are no available routes for clientName=, discovererType=Control Only
+2026-11-12 17:24:58.260 Df audiomxd[377:530892] [com.apple.coremedia:] -FigRouteDiscoverer- discoverer_logAvailableRouteDetails: Available routes for clientName=, discovererType=Audio: [0].CRUSHER PLYR 720 XBOX
+2026-11-12 17:24:58.260 Df audiomxd[377:530892] [com.apple.coremedia:] -FigRouteDiscoverer- discoverer_logAvailableRouteDetails: Available routes for clientName=, discovererType=Audio: [0].CRUSHER PLYR 720 XBOX
+2026-11-12 17:24:58.434 Df coreaudiod[61142:5308ba] (CoreAudio) HALS_IOContext_Legacy_Impl.cpp:1917   HALS_IOContext_Legacy_Impl::IOWorkLoopInit: 16797 BuiltInHeadphoneOutputDevice (BuiltInHeadphoneOutputDevice): starting
+2026-11-12 17:24:58.435 Df coreaudiod[61142:530820] (CoreAudio)   HALB_PowerAssertion.cpp:123    HALB_PowerAssertion::Take: taking power assertion ID 32818 of type 'PreventUserIdleSystemSleep' with name: 'com.apple.audio.BuiltInHeadphoneOutputDevice.context.preventuseridlesleep' on behalf of 31733
+2026-11-12 17:24:59.198 Df coreaudiod[61142:5308ba] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDSPDevice PerformStartIO, running state: 0
+2026-11-12 17:24:59.200 Df coreaudiod[61142:5308ba] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDevice PerformStartIO, running state: 0
+2026-11-12 17:24:59.209 Df audiomxd[377:530853] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":[],"implicit_category":"MediaPlayback","input_running":false,"output_running":true} }
+2026-11-12 17:25:00.718 Df coreaudiod[61142:5308ba] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDevice PerformStopIO, running state: 1
+2026-11-12 17:25:00.718 Df coreaudiod[61142:5308ba] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDSPDevice PerformStopIO, running state: 1
+2026-11-12 17:25:00.717 Df audiomxd[377:530818] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x1790a3","name":"systemsoundserve(31733)"}, "details":{"deviceUIDs":[],"implicit_category":"","input_running":false,"output_running":false} }
+2026-11-12 17:25:00.720 Df coreaudiod[61142:5308ba] (CoreAudio) HALS_IOContext_Legacy_Impl.cpp:2295   HALS_IOContext_Legacy_Impl::IOWorkLoopDeinit: 16797 BuiltInHeadphoneOutputDevice (BuiltInHeadphoneOutputDevice): stopping with error 0
+2026-11-12 17:25:00.725 Df coreaudiod[61142:530820] (CoreAudio)   HALB_PowerAssertion.cpp:161    HALB_PowerAssertion::Release: releasing power assertion ID 32818 of type 'PreventUserIdleSystemSleep' with name: 'com.apple.audio.BuiltInHeadphoneOutputDevice.context.preventuseridlesleep' on behalf of 31733 taken at <private> for 2.289950 seconds

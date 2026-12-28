@@ -1,0 +1,6 @@
+# target | from | type | function_entry function_name
+
+## target 08233f64
+
+## target 08233f65 (Thumb bit)
+08233f65 | 08233d34 | literal | none none

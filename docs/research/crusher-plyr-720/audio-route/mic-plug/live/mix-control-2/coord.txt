@@ -1,0 +1,2 @@
+23:53:58 Watchers ready. Use one control at a time, then tell Claude what you did.
+23:59:28 stop file seen

@@ -1,0 +1,15 @@
+2026-12-03 PST. macOS unified log, debug level, Bluetooth playback with AUX disconnected.
+User reported three joystick-down taps had no effect. Two subsequent Mac keyboard volume-down presses each lowered volume one step.
+The host log shows two Mac-initiated absolute-volume changes and their AVRCP reports. No separate matching volume event was captured for the joystick. Button times were not independently marked, and the host log is not a packet trace.
+2026-12-03 05:56:11.765 Df coreaudiod[395:476055] [com.apple.bluetooth:BTAudio] Volume update from PID = 38325 Control ID = 533 Scalar volume 0.140625 -> 0.125000 Element = 0
+2026-12-03 05:56:11.767 Df coreaudiod[395:4785ee] [com.apple.bluetooth:BTAudio] Volume update from PID = 38325 Control ID = 534 Scalar volume 0.140625 -> 0.125000 Element = 0
+2026-12-03 05:56:11.766 Df bluetoothd[184:46df2e] [com.apple.bluetooth:Server.Remote] Setting absolute volume to 0x11 (~14%) on device <address>
+2026-12-03 05:56:11.772 Df bluetoothd[184:471aea] [com.apple.bluetooth:Server.Remote] Setting absolute volume to 0x0f (~12%) on device <address>
+2026-12-03 05:56:11.798 Df bluetoothd[184:471aea] [com.apple.bluetooth:Server.A2DP] AVRCP REMOTE DEVICE: Volume changed to 13.385826
+2026-12-03 05:56:11.798 Df bluetoothd[184:471aea] [com.apple.bluetooth:Server.A2DP] AVRCP REMOTE DEVICE: Volume changed to 11.811024
+2026-12-03 05:56:19.561 Df coreaudiod[395:47860b] [com.apple.bluetooth:BTAudio] Volume update from PID = 38325 Control ID = 533 Scalar volume 0.125000 -> 0.109375 Element = 0
+2026-12-03 05:56:19.562 Df coreaudiod[395:47862c] [com.apple.bluetooth:BTAudio] Volume update from PID = 38325 Control ID = 534 Scalar volume 0.125000 -> 0.109375 Element = 0
+2026-12-03 05:56:19.562 Df bluetoothd[184:46f453] [com.apple.bluetooth:Server.Remote] Setting absolute volume to 0x0f (~12%) on device <address>
+2026-12-03 05:56:19.564 Df bluetoothd[184:46f453] [com.apple.bluetooth:Server.Remote] Setting absolute volume to 0x0d (~10%) on device <address>
+2026-12-03 05:56:19.603 Df bluetoothd[184:46f453] [com.apple.bluetooth:Server.A2DP] AVRCP REMOTE DEVICE: Volume changed to 11.811024
+2026-12-03 05:56:19.603 Df bluetoothd[184:46f453] [com.apple.bluetooth:Server.A2DP] AVRCP REMOTE DEVICE: Volume changed to 10.236220

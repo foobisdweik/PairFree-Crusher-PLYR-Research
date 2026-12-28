@@ -1,0 +1,13 @@
+# target | from | type | function_entry function_name
+
+## target 081f3fac
+081f3fac | 082402ec | UNCONDITIONAL_CALL | 082402dc aux_082402dc
+081f3fac | 0824cbd0 | UNCONDITIONAL_CALL | 0824cbc0 aux_0824cbc0
+081f3fac | 0824c464 | UNCONDITIONAL_CALL | 0824c454 aux_0824c454
+081f3fac | 08231f20 | UNCONDITIONAL_CALL | none none
+
+## target 081f3fad (Thumb bit)
+
+## target 081f3f5e
+
+## target 081f3f5f (Thumb bit)

@@ -1,0 +1,2 @@
+19:10:53 Watchers ready. Move the Crusher Tuning slider, then message Claude to stop.
+19:11:39 stop file seen

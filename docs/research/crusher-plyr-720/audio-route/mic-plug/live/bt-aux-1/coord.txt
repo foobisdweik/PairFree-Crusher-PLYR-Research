@@ -1,0 +1,17 @@
+17:30:54 Watchers ready. Step 1: put the cable in the iPhone and play iPhone audio.
+17:31:24 Mac default output External Headphones -> CRUSHER PLYR 720 XBOX
+17:31:24 iPhone aux seen. Step 2: play Mac audio (it goes to the PLYR over Bluetooth). Listen to both.
+17:31:25 PLYR Bluetooth output running 0 -> 1
+17:31:25 jack detect 1 -> 0
+17:31:26 PLYR Bluetooth output running 1 -> 0
+17:31:31 jack detect 0 -> 1
+17:31:35 PLYR Bluetooth output running 0 -> 1
+17:31:38 Mac Bluetooth audio running for 3 s
+17:31:38 Mac Bluetooth audio seen. Listen about 30 s, then pause the Mac audio.
+17:32:16 jack detect 1 -> 0
+17:32:19 Mac default output CRUSHER PLYR 720 XBOX -> External Headphones
+17:32:19 PLYR Bluetooth output running 1 -> 0
+17:32:19 Mac audio stop seen. Step 4: plug the cable back into the MacBook.
+17:32:19 MacBook plug seen. Recording 20 s more, then done.
+17:32:20 jack detect 0 -> 1
+17:32:40 Test finished.

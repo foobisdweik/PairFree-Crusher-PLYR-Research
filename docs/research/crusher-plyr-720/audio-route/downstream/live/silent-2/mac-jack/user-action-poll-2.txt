@@ -1,0 +1,30 @@
+21:40:40  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:41  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:41  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:42  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:42  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:43  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:43  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:44  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:45  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:45  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:46  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:46  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:47  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:47  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:48  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:48  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 5556  events=5
+21:40:49  "DCIDMode" = "Unplugged"  "MicDetect" = No  "HPDetect" = No  events=0
+21:40:50  "DCIDMode" = "Unplugged"  "MicDetect" = No  "HPDetect" = No  events=0
+21:40:50  "DCIDMode" = "Unplugged"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 371  events=1
+21:40:51  "DCIDMode" = "Unplugged"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 371  events=1
+21:40:51  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 371  events=1
+21:40:52  "DCIDMode" = "Unplugged"  "MicDetect" = No  "HPDetect" = No  events=0
+21:40:52  "DCIDMode" = "Unplugged"  "MicDetect" = No  "HPDetect" = No  events=0
+21:40:53  "DCIDMode" = "Unplugged"  "MicDetect" = No  "HPDetect" = No  events=0
+21:40:53  "DCIDMode" = "Unplugged"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 371  events=1
+21:40:54  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 371  events=1
+21:40:55  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 1900  events=2
+21:40:55  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 1900  events=2
+21:40:56  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 1900  events=2
+21:40:56  "DCIDMode" = "High Capacitance"  "MicDetect" = No  "HPDetect" = Yes  "DetectTime" = 3411  events=3

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "python3 -I \"$(git rev-parse --show-toplevel)/tools/memory.py\" hook sessionStart",
+        "timeoutSec": 60
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "python3 -I \"$(git rev-parse --show-toplevel)/tools/memory.py\" hook userPromptSubmitted",
+        "timeoutSec": 60
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 -I \"$(git rev-parse --show-toplevel)/tools/memory.py\" hook postToolUse",
+        "timeoutSec": 60
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "type": "command",
+        "bash": "python3 -I \"$(git rev-parse --show-toplevel)/tools/memory.py\" hook postToolUseFailure",
+        "timeoutSec": 60
+      }
+    ]
+  }
+}

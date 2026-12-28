@@ -1,0 +1,40 @@
+{
+  "events" : [
+    {
+      "kind" : "connected",
+      "time" : 1794461042.9088449
+    },
+    {
+      "hex" : "055a1000010d0002055a080080160000c4f42004",
+      "kind" : "request",
+      "time" : 1794461042.9609671
+    },
+    {
+      "error" : "none",
+      "hex" : "055c0300033101",
+      "kind" : "notification",
+      "time" : 1794461042.9610591
+    },
+    {
+      "error" : "none",
+      "kind" : "write_ack",
+      "time" : 1794461042.9922099
+    },
+    {
+      "error" : "none",
+      "hex" : "055b0300010d00",
+      "kind" : "notification",
+      "time" : 1794461042.994616
+    },
+    {
+      "error" : "none",
+      "hex" : "055d1500010d0002055b0d008016000000c4f4200403000000",
+      "kind" : "notification",
+      "time" : 1794461043.0238218
+    }
+  ],
+  "query" : "Master read four RAM bytes at 0x0420F4C4",
+  "reply" : "reply ok",
+  "scope" : "One documented state query. No settings, NVKEY writes, or firmware commands.",
+  "status" : "response window completed"
+}

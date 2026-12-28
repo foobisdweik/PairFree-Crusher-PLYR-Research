@@ -1,0 +1,2 @@
+log start 16:51:39
+/Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/sync/w_log.sh:kill:6: kill 65338 failed: no such process

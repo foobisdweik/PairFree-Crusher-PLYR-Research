@@ -1,0 +1,7 @@
+      48 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dongle-mute-1/mac.jsonl
+    2154 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dongle-mute-1/master.jsonl
+    1058 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dongle-mute-1/slave.jsonl
+      58 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dongle-mute-1/syslog.txt
+    3318 total
+06:32:19 Watchers ready. Plug the dongle in, wait for it to link, then eject it. Then tell Claude.
+06:34:46 stop file seen

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>local.plyr.workbench.helper</string>
+    <key>BundleProgram</key><string>Contents/Library/LoginItems/PLYRWorkbenchHelper.app/Contents/MacOS/PLYRWorkbenchHelper</string>
+    <key>MachServices</key>
+    <dict>
+        <key>local.plyr.workbench.helper.application</key><true/>
+        <key>local.plyr.workbench.helper.inspection</key><true/>
+    </dict>
+    <key>ProcessType</key><string>Background</string>
+</dict>
+</plist>

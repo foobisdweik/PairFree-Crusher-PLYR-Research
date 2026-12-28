@@ -1,0 +1,10 @@
+{"addrs":["ram:04247684","ram:0420F4D8","ram:042479DC","ram:04247A20","ram:04247C2C","ram:04247728"],"blocks":[],"duration":75,"kind":"start","t":1.0249999999999999}
+{"kind":"poll-start","t":1.0349999999999999}
+{"hex":"055c0300033101","kind":"unsolicited","t":1.0349999999999999}
+{"key":"ram:04247684","kind":"baseline","status":0,"t":1.1140000000000001,"value":"00010000"}
+{"key":"ram:0420F4D8","kind":"baseline","status":0,"t":1.177,"value":"00000001"}
+{"key":"ram:042479DC","kind":"baseline","status":0,"t":1.2390000000000001,"value":"02000000"}
+{"key":"ram:04247A20","kind":"baseline","status":0,"t":1.292,"value":"02010000"}
+{"key":"ram:04247C2C","kind":"baseline","status":0,"t":1.3560000000000001,"value":"000000fc"}
+{"key":"ram:04247728","kind":"baseline","status":0,"t":1.4219999999999999,"value":"00010000"}
+{"cycles":163,"kind":"end","t":76.355999999999995}

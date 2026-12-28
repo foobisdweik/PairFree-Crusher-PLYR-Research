@@ -1,0 +1,1 @@
+./run_trace.sh:log:16: too many arguments

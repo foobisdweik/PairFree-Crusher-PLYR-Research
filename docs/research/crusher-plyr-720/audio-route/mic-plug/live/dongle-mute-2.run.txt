@@ -1,0 +1,7 @@
+      75 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dongle-mute-2/mac.jsonl
+    1692 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dongle-mute-2/master.jsonl
+     867 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dongle-mute-2/slave.jsonl
+     273 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/dongle-mute-2/syslog.txt
+    2907 total
+06:38:56 Watchers ready. Plug in the dongle, play audio through it, eject it, then test iPhone aux. Then tell Claude.
+06:40:50 stop file seen

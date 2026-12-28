@@ -1,0 +1,8 @@
+          CRUSHER PLYR 720 XBOX:
+              Address: <headset-addr>
+              Vendor ID: 0x0094
+              Product ID: 0x0004
+              Firmware Version: 1.0.0
+              Minor Type: Headset
+              RSSI: -44
+              Services: 0x900039 < HFP AVRCP A2DP HID GATT ACL >

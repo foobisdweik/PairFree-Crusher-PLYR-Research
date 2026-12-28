@@ -1,0 +1,12 @@
+# target | from | type | function_entry function_name
+
+## target 081f9b28
+081f9b28 | 081f986c | UNCONDITIONAL_CALL | none none
+081f9b28 | 0823e592 | UNCONDITIONAL_CALL | none none
+
+## target 081f9b29 (Thumb bit)
+
+## target 0823ca68
+
+## target 0823ca69 (Thumb bit)
+0823ca69 | 08233d58 | literal | none none

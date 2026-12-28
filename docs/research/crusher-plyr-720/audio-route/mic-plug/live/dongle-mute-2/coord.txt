@@ -1,0 +1,2 @@
+06:38:56 Watchers ready. Plug in the dongle, play audio through it, eject it, then test iPhone aux. Then tell Claude.
+06:40:50 stop file seen

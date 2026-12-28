@@ -1,0 +1,16 @@
+# function 081f9b28 aux_081f9b28
+# call_site | mnemonic | target | target_in_function
+081f9b40 | bl | 082ee038 | no
+081f9b4e | bl | 082ee9d8 | no
+081f9b6c | bl | 082eeb08 | no
+081f9b72 | bl | 081ed8b0 | no
+081f9b76 | bl | 081ecf28 | no
+081f9b86 | bl | 081f3f28 | no
+081f9ba0 | bl | 082ee988 | no
+081f9ba4 | bl | 081ed8b0 | no
+081f9ba8 | bl | 081ecf28 | no
+081f9bb2 | bl | 081ecd48 | no
+081f9bc4 | bl | 081ed12e | no
+081f9bce | bl | 081ece8c | no
+081f9bd6 | bl | 081ec0c4 | no
+081f9be6 | bl | 081ed1d0 | no

@@ -1,0 +1,3 @@
+14:33:48 play dial-100 start; 14:33:58 end; afplay exit 0
+14:36:14 play dial-100 (counted) start; 14:36:24 end; afplay exit 0; level 95 95
+14:37:29 play dial-0 (counted) start; 14:37:40 end; afplay exit 0; level 0 0

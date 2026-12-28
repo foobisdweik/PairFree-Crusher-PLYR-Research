@@ -1,0 +1,50 @@
+# target | from | type | function_entry function_name
+
+## target 08221c08
+
+## target 08221c09 (Thumb bit)
+
+## target 08221b80
+
+## target 08221b81 (Thumb bit)
+
+## target 08243da8
+
+## target 08243da9 (Thumb bit)
+
+## target 08243cd4
+
+## target 08243cd5 (Thumb bit)
+
+## target 08243de0
+
+## target 08243de1 (Thumb bit)
+
+## target 08243c84
+
+## target 08243c85 (Thumb bit)
+
+## target 08238a30
+
+## target 08238a31 (Thumb bit)
+
+## target 0423f364
+0423f364 | 08221bbc | literal | none none
+0423f364 | 08221c74 | literal | none none
+
+## target 0423f365 (Thumb bit)
+
+## target 0423f360
+0423f360 | 08221a48 | literal | none none
+0423f360 | 08221bc0 | literal | none none
+
+## target 0423f361 (Thumb bit)
+
+## target 0424754e
+0424754e | 08238d70 | literal | none none
+
+## target 0424754f (Thumb bit)
+
+## target 0424754c
+
+## target 0424754d (Thumb bit)

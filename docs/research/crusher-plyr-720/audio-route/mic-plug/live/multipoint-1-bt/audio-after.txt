@@ -1,0 +1,63 @@
+Audio:
+
+    Devices:
+
+        CRUSHER PLYR 720 XBOX:
+
+          Default Input Device: Yes
+          Input Channels: 1
+          Manufacturer: Apple Inc.
+          Current SampleRate: 16000
+          Transport: Bluetooth
+          Input Source: Default
+
+        CRUSHER PLYR 720 XBOX:
+
+          Default Output Device: Yes
+          Manufacturer: Apple Inc.
+          Output Channels: 2
+          Current SampleRate: 44100
+          Transport: Bluetooth
+          Output Source: Default
+
+        CRUSHER PLYR 720X Dongle Chat:
+
+          Manufacturer: Skullcandy, Inc.
+          Output Channels: 2
+          Current SampleRate: 48000
+          Transport: USB
+          Output Source: Default
+
+        CRUSHER PLYR 720X Dongle Chat:
+
+          Input Channels: 1
+          Manufacturer: Skullcandy, Inc.
+          Current SampleRate: 48000
+          Transport: USB
+          Input Source: Default
+
+        CRUSHER PLYR 720X Dongle Game:
+
+          Default System Output Device: Yes
+          Manufacturer: Skullcandy, Inc.
+          Output Channels: 2
+          Current SampleRate: 48000
+          Transport: USB
+          Output Source: Default
+
+        MacBook Pro Microphone:
+
+          Input Channels: 1
+          Manufacturer: Apple Inc.
+          Current SampleRate: 96000
+          Transport: Built-in
+          Input Source: MacBook Pro Microphone
+
+        MacBook Pro Speakers:
+
+          Manufacturer: Apple Inc.
+          Output Channels: 2
+          Current SampleRate: 44100
+          Transport: Built-in
+          Output Source: MacBook Pro Speakers
+

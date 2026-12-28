@@ -1,0 +1,58 @@
+Filtering the log data using "(process == "coreaudiod" OR process == "bluetoothd" OR process == "audioaccessoryd" OR process == "audiomxd") AND (composedMessage CONTAINS[c] "jack" OR composedMessage CONTAINS[c] "headphone" OR composedMessage CONTAINS[c] "route" OR composedMessage CONTAINS " SCO" OR composedMessage CONTAINS[c] "input")"
+Timestamp               Ty Process[PID:TID]
+2026-11-13 06:32:19.366 Df coreaudiod[381:b212f] [com.apple.bluetooth:BTAudio] XPC START MESSAGE SENT, Shared Memory output 0x0x0 of size 27392. Shared Memory Input 0x0x0 of size 0
+2026-11-13 06:32:19.438 Df bluetoothd[183:afe29] [com.apple.bluetooth:Server.HID] setPreferredSniffParamsOnConnectedTouchIDHIDs: Number of SCO Connections: 0. A2DP Streaming State: 1.
+2026-11-13 06:32:19.492 Df audiomxd[398:b0305] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x18e005","name":"systemsoundserve(380)"}, "details":{"deviceUIDs":["8C-0D-D9-F0-FF-3E:output"],"implicit_category":"MediaPlayback","input_running":false,"output_running":true} }
+2026-11-13 06:32:21.012 Df audiomxd[398:b1e1f] [com.apple.coreaudio:as_server] AVAudioSessionXPCServer.mm:2325  { "action":"update_running_state", "session":{"ID":"0x18e005","name":"systemsoundserve(380)"}, "details":{"deviceUIDs":[],"implicit_category":"","input_running":false,"output_running":false} }
+2026-11-13 06:32:21.013 Df coreaudiod[381:b212f] [com.apple.bluetooth:BTAudio] Evaluate Transport Transition,  Send A2DP Stop Message to bluetoothd:, Trigger Type: IO Stop Route transition: Disabled
+2026-11-13 06:32:21.021 Df bluetoothd[183:b2149] [com.apple.bluetooth:Server.HID] setPreferredSniffParamsOnConnectedTouchIDHIDs: Number of SCO Connections: 0. A2DP Streaming State: 0.
+2026-11-13 06:32:52.203 Df coreaudiod[381:b24a3] [com.apple.coreaudio:aid] [Detector.cpp:156   rtaid::Detector:0x74e7446300] Created node -Input with nodeID 1874 - reporting period = 10.000000, sample rate = 48000.000000
+2026-11-13 06:32:52.223 Df coreaudiod[381:b24ae] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device 8C-0D-D9-F0-FF-3E:input | doesn't support in-ear detection
+2026-11-13 06:32:52.223 Df coreaudiod[381:b24ae] (CoreAudio) HALS_DefaultDeviceManager.cpp:669    Device 8C-0D-D9-F0-FF-3E:input | Headset
+2026-11-13 06:32:52.223 Df coreaudiod[381:b24ae] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device 8C-0D-D9-F0-FF-3E:input | doesn't support in-ear detection
+2026-11-13 06:32:52.223 Df coreaudiod[381:b24ae] (CoreAudio) HALS_DefaultDeviceManager.cpp:1674   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'dIn ' | found transient 1683: '8C-0D-D9-F0-FF-3E:input'/''
+2026-11-13 06:32:52.487 Df audiomxd[398:b24e1] [com.apple.coremedia:] -FigRoutingManager_macOSAudio- FigRoutingManagerAudioDevicesListChanged: List of audio devices={
+    "8C-0D-D9-F0-FF-3E:input" = Bluetooth;
+    "8C-0D-D9-F0-FF-3E:output" = Bluetooth;
+    "AOP Audio-1" = Virtual;
+    "AppleUSBAudioEngine:Skullcandy, Inc.:CRUSHER PLYR 720X Dongle:0000000000000000:1" = USB;
+    "AppleUSBAudioEngine:Skullcandy, Inc.:CRUSHER PLYR 720X Dongle:0000000000000000:2" = USB;
+    "AppleUSBAudioEngine:Skullcandy, Inc.:CRUSHER PLYR 720X Dongle:0000000000000000:4" = USB;
+    BuiltInHeadphoneOutputDevice = BuiltIn;
+    BuiltInMicrophoneDevice = BuiltIn;
+    BuiltInSpeakerDevice = BuiltIn;
+}
+2026-11-13 06:32:52.568 Df coreaudiod[381:b24e4] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device 8C-0D-D9-F0-FF-3E:input | doesn't support in-ear detection
+2026-11-13 06:32:52.568 Df coreaudiod[381:b24e4] (CoreAudio) HALS_DefaultDeviceManager.cpp:669    Device 8C-0D-D9-F0-FF-3E:input | Headset
+2026-11-13 06:32:52.568 Df coreaudiod[381:b24e4] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device 8C-0D-D9-F0-FF-3E:input | doesn't support in-ear detection
+2026-11-13 06:32:52.568 Df coreaudiod[381:b24e4] (CoreAudio) HALS_DefaultDeviceManager.cpp:1674   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'dIn ' | found transient 1683: '8C-0D-D9-F0-FF-3E:input'/''
+2026-11-13 06:33:05.704 Df audiomxd[398:b268e] [com.apple.coremedia:] -FigRoutingManager_macOSAudio- FigRoutingManagerAudioDevicesListChanged: List of audio devices={
+    "8C-0D-D9-F0-FF-3E:input" = Bluetooth;
+    "8C-0D-D9-F0-FF-3E:output" = Bluetooth;
+    "AOP Audio-1" = Virtual;
+    BuiltInHeadphoneOutputDevice = BuiltIn;
+    BuiltInMicrophoneDevice = BuiltIn;
+    BuiltInSpeakerDevice = BuiltIn;
+}
+2026-11-13 06:33:05.711 Df coreaudiod[381:b269e] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device 8C-0D-D9-F0-FF-3E:input | doesn't support in-ear detection
+2026-11-13 06:33:05.711 Df coreaudiod[381:b269e] (CoreAudio) HALS_DefaultDeviceManager.cpp:669    Device 8C-0D-D9-F0-FF-3E:input | Headset
+2026-11-13 06:33:05.711 Df coreaudiod[381:b269e] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device 8C-0D-D9-F0-FF-3E:input | doesn't support in-ear detection
+2026-11-13 06:33:05.711 Df coreaudiod[381:b269e] (CoreAudio) HALS_DefaultDeviceManager.cpp:1674   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'dIn ' | found transient 1683: '8C-0D-D9-F0-FF-3E:input'/''
+2026-11-13 06:33:16.492 Df coreaudiod[381:b2666] [com.apple.audio.ASDT:Base] Codec Output: Control 'jack' value change notification: 0
+2026-11-13 06:33:16.493 Df coreaudiod[381:b2666] [com.apple.audio.ASDT:MacAudio] Headphone jack state: 0. Headset info: (null)
+2026-11-13 06:33:16.493 Df coreaudiod[381:b2666] [com.apple.audio.ASDT:IOA2] Codec Output: Control 'jack' changed to: 0
+2026-11-13 06:33:16.598 Df coreaudiod[381:b2666] [com.apple.audio.ASDT:MacAudio] Headphone: isJackConnected changed
+2026-11-13 06:33:16.598 Df coreaudiod[381:b2666] [com.apple.audio.ASDT:MacAudio] Headphone: headsetInfo changed
+2026-11-13 06:33:16.825 Df coreaudiod[381:b2666] (CoreAudio)           HALS_Device.cpp:293    HALS_Device::_Deactivate: deactivating device 1510: BuiltInHeadphoneOutputDevice
+2026-11-13 06:33:16.838 Df coreaudiod[381:b2666] [com.apple.audio.ASDT:MacAudio] BuiltInHeadphoneOutputDevice removed successfully
+2026-11-13 06:33:16.839 Df coreaudiod[381:b27b8] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device 8C-0D-D9-F0-FF-3E:input | doesn't support in-ear detection
+2026-11-13 06:33:16.840 Df coreaudiod[381:b27b8] (CoreAudio) HALS_DefaultDeviceManager.cpp:669    Device 8C-0D-D9-F0-FF-3E:input | Headset
+2026-11-13 06:33:16.840 Df coreaudiod[381:b27b8] (CoreAudio) HALS_DefaultDeviceManager.cpp:589    Device 8C-0D-D9-F0-FF-3E:input | doesn't support in-ear detection
+2026-11-13 06:33:16.840 Df coreaudiod[381:b27b8] (CoreAudio) HALS_DefaultDeviceManager.cpp:1674   HALS_DefaultDeviceManager::FindPreferredDefaultDevice: 'dIn ' | found transient 1683: '8C-0D-D9-F0-FF-3E:input'/''
+2026-11-13 06:33:16.841 Df audiomxd[398:b27b0] [com.apple.coremedia:] -FigRoutingManager_macOSAudio- FigRoutingManagerAudioDevicesListChanged: List of audio devices={
+    "8C-0D-D9-F0-FF-3E:input" = Bluetooth;
+    "8C-0D-D9-F0-FF-3E:output" = Bluetooth;
+    "AOP Audio-1" = Virtual;
+    BuiltInMicrophoneDevice = BuiltIn;
+    BuiltInSpeakerDevice = BuiltIn;
+}

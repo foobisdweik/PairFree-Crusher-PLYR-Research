@@ -1,0 +1,7 @@
+      22 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/mic-aux-1/mac.jsonl
+    1650 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/mic-aux-1/master.jsonl
+    1317 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/mic-aux-1/slave.jsonl
+   14288 /Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/docs/research/crusher-plyr-720/audio-route/mic-plug/live/mic-aux-1/syslog.txt
+   17277 total
+03:06:55 Mic and aux watchers ready. Plug, unplug or play, then tell Claude what you did.
+03:10:41 stop file seen
