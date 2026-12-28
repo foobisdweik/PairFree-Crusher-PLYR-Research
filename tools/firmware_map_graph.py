@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render FIRMWARE_MAP.md as a Graphviz graph and a self-contained HTML viewer.
+"""Render the SQLite snapshot as a Graphviz graph and a self-contained HTML viewer.
 
 Writes to docs/research/crusher-plyr-720/map-view/:
   firmware-map.dot   the graph (one cluster per subsystem, one edge per link)
@@ -13,10 +13,12 @@ from __future__ import annotations
 
 import argparse
 import html
+import hashlib
 import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 DOT_BIN = "/opt/local/bin/dot"
@@ -195,19 +197,39 @@ def main() -> int:
     root = Path(ap.parse_args().root)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import firmware_map as fm
-    m = fm.parse(root / "FIRMWARE_MAP.md")
+    m, length = fm.current(root)
+    unmapped = render(root, m, length, fm)
+    print(f"elements={len(m.elements)} links={len(m.links)} unmapped={len(unmapped)}")
+    for i in unmapped:
+        print("unmapped:", i)
+    return 0
+
+
+def stamp(graph):
+    digest = hashlib.sha256(graph.rstrip("\n").encode()).hexdigest()
+    return f"<!-- PLYR snapshot {digest} -->"
+
+
+def is_current(root, graph):
+    try:
+        with (root / OUT_REL / "firmware-map.html").open("rb") as f:
+            return stamp(graph).encode() in f.read(160)
+    except OSError:
+        return False
+
+
+def render(root, m, length, fm):
+    """Render the committed graph without reopening the memory service."""
+    issues = fm.validate(m, length)
+    if issues:
+        raise ValueError(issues)
 
     dot, safe, unmapped = build(m, fm)
     out = root / OUT_REL
     out.mkdir(parents=True, exist_ok=True)
-    (out / "firmware-map.dot").write_text(dot)
-    r = subprocess.run([DOT_BIN, "-Tsvg", str(out / "firmware-map.dot")],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.stderr.write(r.stderr)
-        return 1
+    r = subprocess.run([DOT_BIN, "-Tsvg"], input=dot, timeout=15,
+                       capture_output=True, text=True, check=True)
     svg = r.stdout
-    (out / "firmware-map.svg").write_text(svg)
 
     svg_inline = re.sub(r"^.*?(?=<svg)", "", svg, count=1, flags=re.S)
     data = {
@@ -220,11 +242,14 @@ def main() -> int:
     }
     js = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     page = PAGE.replace("__SVG__", svg_inline).replace("__JSON__", js)
-    (out / "firmware-map.html").write_text(page)
-    print(f"elements={len(m.elements)} links={len(m.links)} unmapped={len(unmapped)}")
-    for i in unmapped:
-        print("unmapped:", i)
-    return 0
+    page = page.replace("<!DOCTYPE html>", "<!DOCTYPE html>\n" + stamp("\n".join(m.lines)), 1)
+    # Keep the previous self-contained viewer available until rendering succeeds.
+    with tempfile.TemporaryDirectory(dir=out) as staging:
+        for ext, content in (("dot", dot), ("svg", svg), ("html", page)):
+            path = Path(staging) / ("firmware-map." + ext)
+            path.write_text(content)
+            path.replace(out / path.name)
+    return unmapped
 
 
 if __name__ == "__main__":
