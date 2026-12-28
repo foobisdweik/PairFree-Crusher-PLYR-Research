@@ -88,6 +88,23 @@ final class DeviceProtocolTests: XCTestCase {
         }
     }
 
+    // Frames and replies follow audio-route/live/gain-nvkeys/write-9.
+    func testLineInGainFramesOfferOnlyTwoSafeTables() throws {
+        let boosted = data("6500" + String(repeating: "f4010000", count: 101))
+        let master = try RACERequest.lineInGain(.boosted, target: .master)
+        let slave = try RACERequest.lineInGain(.boosted, target: .slave)
+        XCTAssertEqual(master.frame, data("055aa201010d0002055a9a010d0a21e0") + boosted)
+        XCTAssertEqual(slave.frame, data("055a9a010d0a21e0") + boosted)
+        XCTAssertEqual(try slave.reply(Array(data("055b05000d0a0021e0"))), Data())
+        for gain in [LineInGain.shipped, .boosted] {
+            for target in ChipTarget.allCases {
+                XCTAssertEqual(gain.table(target).count, LineInGain.byteCount)
+                XCTAssertLessThanOrEqual(gain.level(target), LineInGain.limit)
+            }
+        }
+        XCTAssertEqual(LineInGain.shipped.appliedWord, data("38ffffff"))
+    }
+
     func testRamAddressAndRoutingEchoChecks() throws {
         let master = try RACERequest.read(.crusherRAM(.level))
         let slave = try RACERequest.read(.crusherRAM(.dialWiper))

@@ -72,13 +72,16 @@ public enum ReadOperation: Hashable, Codable, Sendable {
     case a2dp0, a2dp1, a2dp2, a2dp3, a2dp4, a2dp5, ullDownlink, ullLifecycle, ullPhase
     case auxArbiterVotes
     case auxMCUMask
+    case lineInGainTable(ChipTarget)
+    case lineInApplied
 
     public var target: ChipTarget {
         switch self {
-        case let .crusherLevel(target), let .crusherBoost(target), let .crusherPreset(target): target
+        case let .crusherLevel(target), let .crusherBoost(target), let .crusherPreset(target),
+             let .lineInGainTable(target): target
         case let .crusherRAM(location): location.target
         case .a2dp0, .a2dp1, .a2dp2, .a2dp3, .a2dp4, .a2dp5, .ullDownlink, .ullLifecycle, .ullPhase: .master
-        case .stockLevel, .auxLine, .auxStream, .auxSetter, .guardF323, .guardJack, .guardAuxPath, .guardMixRatio, .guardMixStored, .guardLineInGain, .guardULL, .auxArbiterVotes, .auxMCUMask: .master
+        case .stockLevel, .auxLine, .auxStream, .auxSetter, .guardF323, .guardJack, .guardAuxPath, .guardMixRatio, .guardMixStored, .guardLineInGain, .guardULL, .auxArbiterVotes, .auxMCUMask, .lineInApplied: .master
         }
     }
 }
@@ -127,4 +130,5 @@ public protocol DeviceTransport: AnyObject {
     func writeAuxPath(_ enabled: Bool) async throws
     func writeGuardF323(value: Bool) async throws
     func writeGuardMix(value: UInt8) async throws
+    func writeLineInGain(_ gain: LineInGain, target: ChipTarget) async throws
 }

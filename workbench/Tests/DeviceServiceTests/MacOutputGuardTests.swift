@@ -8,7 +8,8 @@ private final class OutputFixture: OutputControls {
                    MacOutput(id: 3, uid: "chat", mode: .dongle)]
     var mutes: Set<String> = ["chat"]
     var writes: [String] = []
-    func devices() -> [MacOutput] { outputs }
+    var missing: Set<String> = []
+    func devices() -> [MacOutput] { outputs.filter { !missing.contains($0.uid) } }
     func muted(_ output: MacOutput) -> Bool { mutes.contains(output.uid) }
     func setMuted(_ muted: Bool, on output: MacOutput) {
         writes.append(output.uid)
@@ -35,6 +36,25 @@ final class MacOutputGuardTests: XCTestCase {
         _ = afterRestart.enforce(.factory)
         XCTAssertEqual(fixture.mutes, ["chat"])
         XCTAssertFalse(fixture.writes.contains("chat"))
+    }
+
+    func testMissingOutputStaysPendingUntilItReturns() throws {
+        let key = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: key))
+        defer { defaults.removePersistentDomain(forName: key) }
+        let fixture = OutputFixture()
+        let policy = MacOutputGuard(controls: fixture, defaults: defaults)
+        _ = policy.enforce(.aux)
+        XCTAssertFalse(policy.releasePending)
+        fixture.missing = ["bt"]
+        _ = policy.enforce(.factory)
+        XCTAssertTrue(policy.releasePending)
+        let afterRestart = MacOutputGuard(controls: fixture, defaults: defaults)
+        XCTAssertTrue(afterRestart.releasePending)
+        fixture.missing = []
+        _ = afterRestart.enforce(.factory)
+        XCTAssertFalse(fixture.mutes.contains("bt"))
+        XCTAssertFalse(afterRestart.releasePending)
     }
 
     func testOnlyKnownOutputsAndBoundedCorrections() throws {

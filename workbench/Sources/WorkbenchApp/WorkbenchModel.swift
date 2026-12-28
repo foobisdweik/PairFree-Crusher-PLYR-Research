@@ -36,6 +36,7 @@ struct GraphSelections: Equatable {
     @Published var target: ChipTarget = .master
     @Published var message: String?
     @Published private(set) var applying = false
+    @Published private(set) var changingGain = false
     @Published private(set) var intensityResult: ApplyStep?
     private var client: WorkbenchClient?
     private var undoStack: [GraphSelections] = []
@@ -385,6 +386,15 @@ struct GraphSelections: Equatable {
 
     func setBLEOnly(_ enabled: Bool) {
         report { let _: Bool = try await self.send(WireRequest("bleOnly", enabled: enabled)) }
+    }
+
+    func setLineInBoost(_ enabled: Bool) {
+        guard !changingGain else { return }
+        changingGain = true
+        report {
+            defer { self.changingGain = false }
+            let _: Bool = try await self.send(WireRequest("lineInBoost", enabled: enabled))
+        }
     }
 
     func setRecording(_ ids: [String]) {

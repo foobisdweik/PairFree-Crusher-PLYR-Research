@@ -98,23 +98,30 @@ struct CoreAudioControls: OutputControls {
 }
 
 // Only restore outputs observed unmuted before this guard muted them.
-// A saved UID allows an explicit release after helper restart. Never restore at launch.
+// A saved UID allows an explicit release after helper restart. Never restore at launch without one.
 final class MacOutputGuard {
     private let controls: OutputControls
     private let defaults: UserDefaults
     private let key = "MutedPLYROutputUIDs"
+    private let releaseKey = "ReleasePLYROutputMutes"
     private var owned: Set<String>
+    // The user released the mutes, but a muted output was missing. Saved so a helper restart still finishes it.
+    private(set) var releasePending: Bool {
+        didSet { if releasePending != oldValue { defaults.set(releasePending, forKey: releaseKey) } }
+    }
     private var attempts: [String: Int] = [:]
 
     init(controls: OutputControls = CoreAudioControls(), defaults: UserDefaults = .standard) {
         self.controls = controls
         self.defaults = defaults
         owned = Set(defaults.stringArray(forKey: key) ?? [])
+        releasePending = defaults.bool(forKey: releaseKey)
     }
 
     func resetAttempts() { attempts.removeAll() }
 
     func enforce(_ mode: AudioInterface) -> String {
+        defer { releasePending = mode == .factory && !owned.isEmpty }
         var messages: [String] = []
         do {
             let outputs = try controls.devices()
@@ -154,7 +161,7 @@ final class MacOutputGuard {
                 } catch { messages.append(error.localizedDescription) }
             }
             if mode == .factory && !owned.isEmpty {
-                messages.append("Reconnect missing outputs and reapply Factory to release remaining mutes.")
+                messages.append("A muted Mac output is missing. It will be unmuted when it returns.")
             }
         } catch { messages.append(error.localizedDescription) }
         return Array(Set(messages)).sorted().joined(separator: " ")

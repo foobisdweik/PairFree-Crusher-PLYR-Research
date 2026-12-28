@@ -149,7 +149,7 @@ struct MutationEngine {
         let backup = try backups.load(id)
         if backup.key == 0xE021 {
             try PersistentWriteSafety.validateE021Maximum(backup.prior)
-            throw DeviceServiceError.invalid("E021 write and rollback are disabled in this workbench.")
+            throw DeviceServiceError.invalid("E021 rollback is disabled. Use the AUX Gain switch.")
         }
         let operation: PersistentOperation
         switch backup.key {
