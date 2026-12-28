@@ -80,6 +80,9 @@ struct WorkbenchWindow: View {
                         Toggle("BLE Only", isOn: Binding(get: { model.service?.bleOnly == true }, set: model.setBLEOnly))
                             .disabled(model.service == nil)
                             .help(ServiceState.bleOnlyHelp)
+                        Toggle("AUX Gain +5 dB", isOn: Binding(get: { model.service?.lineInGain == .boosted }, set: model.setLineInBoost))
+                            .disabled(model.service?.lineInGain == nil || model.changingGain)
+                            .help(ServiceState.lineInGainHelp)
                         Divider()
                         Button("Audio Interface…") { showRouting = true }
                         Button(model.service?.guardEnabled == true ? "Disable AUX Mix Guard" : "Enable AUX Mix Guard…") {
@@ -216,6 +219,7 @@ struct WorkbenchWindow: View {
                     if let output = service.outputStatus, !output.isEmpty {
                         Label(output, systemImage: "speaker.slash").font(.caption2)
                     }
+                    if let gain = service.lineInStatus { Text(gain).font(.caption2).foregroundStyle(.secondary) }
                 }
             }.padding(12)
         }

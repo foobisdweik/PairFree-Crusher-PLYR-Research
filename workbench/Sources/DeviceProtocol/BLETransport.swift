@@ -110,6 +110,16 @@ public final class BLETransport: NSObject, DeviceTransport, @preconcurrency CBCe
         _ = try await exchange(.guardMix(value))
     }
 
+    public func writeLineInGain(_ gain: LineInGain, target: ChipTarget) async throws {
+        guard connected, let peripheral else { throw DeviceProtocolError.disconnected }
+        let request = try RACERequest.lineInGain(gain, target: target)
+        // Only send the table as one packet. A split write is unverified on this headset.
+        guard request.frame.count <= peripheral.maximumWriteValueLength(for: .withoutResponse) else {
+            throw DeviceProtocolError.transport("The gain table does not fit in one Bluetooth message.")
+        }
+        _ = try await exchange(request)
+    }
+
     public func centralManagerDidUpdateState(_ manager: CBCentralManager) {
         guard running else { return }
         switch manager.state {

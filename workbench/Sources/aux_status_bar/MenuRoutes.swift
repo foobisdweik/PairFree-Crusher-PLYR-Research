@@ -62,6 +62,12 @@ final class MenuRoutes: NSObject {
             bleOnly.target = self
             bleOnly.state = latest.bleOnly == true ? .on : .off
             bleOnly.toolTip = ServiceState.bleOnlyHelp
+            let gain = menu.addItem(withTitle: "AUX Gain +5 dB", action: #selector(toggleGain), keyEquivalent: "")
+            gain.target = self
+            gain.state = latest.lineInGain == .boosted ? .on : latest.lineInGain == .custom ? .mixed : .off
+            gain.isEnabled = latest.lineInGain != nil
+            gain.toolTip = ServiceState.lineInGainHelp
+            if let status = latest.lineInStatus { label(status) }
         } else {
             label("No answer from the helper")
             label("Restart this item, or check the helper in Workbench")
@@ -104,12 +110,19 @@ final class MenuRoutes: NSObject {
         performRequest(WireRequest("bleOnly", enabled: sender.state != .on))
     }
 
+    @objc private func toggleGain(_ sender: NSMenuItem) {
+        performRequest(WireRequest("lineInBoost", enabled: sender.state != .on))
+    }
+
     @objc private func selectMode(_ sender: NSMenuItem) {
         guard let value = sender.representedObject as? String, let mode = AudioInterface(rawValue: value) else { return }
         let alert = NSAlert()
         alert.messageText = mode.title
         let session = latest?.sessionID
         alert.informativeText = mode.explanation + "\n\n" + AudioInterface.notice
+        if mode == .bluetooth, latest?.bleOnly == true {
+            alert.informativeText = ServiceState.bleOnlyNoMacSound + "\n\n" + alert.informativeText
+        }
         if session == nil {
             alert.informativeText += "\n\nConnect with Workbench first. Stop competing Mac and Android guards before connecting."
             alert.addButton(withTitle: "OK")

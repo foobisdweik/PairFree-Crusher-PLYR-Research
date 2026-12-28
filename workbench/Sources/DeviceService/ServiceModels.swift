@@ -93,6 +93,11 @@ public struct ServiceState: Codable, Sendable {
     }
     public static let bleOnlyHelp = "Control the headset over Low Energy and close its classic Bluetooth link. " +
         "This Mac cannot play sound over Bluetooth while this is on. Classic opens briefly for each new connection."
+    // Phones keep their own link to the headset, so this combination stays allowed.
+    public static let bleOnlyNoMacSound = "BLE Only is on, so this Mac has no Bluetooth sound output. " +
+        "Play from a phone, turn BLE Only off, or choose AUX."
+    public static let lineInGainHelp = "Raises the headset's AUX input gain to +5.00 dB. Off restores the shipped " +
+        "-2.00 dB. The headset saves this. AUX sound gets louder at once, and you may hear a short tone."
     public let status: String
     public let connected: Bool
     public let bleOnly: Bool?
@@ -100,6 +105,8 @@ public struct ServiceState: Codable, Sendable {
     public let sessionID: UUID?
     public let audioInterface: AudioInterface?
     public let outputStatus: String?
+    public let lineInGain: LineInGainState?
+    public let lineInStatus: String?
     public let guardEnabled: Bool
     public let guardStatus: String
     public let guardRatio: UInt8?

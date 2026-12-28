@@ -91,6 +91,17 @@ private final class FixtureTransport: DeviceTransport {
         if writeFailures.contains(.auxMix) { throw DeviceProtocolError.status(1) }
         data[.guardMixStored] = bytes
         data[.guardMixRatio] = bytes
+        // The headset recalculates the line-in gain from E021 after a mix SET.
+        if let table = data[.lineInGainTable(.master)] { data[.lineInApplied] = Data(table.dropFirst(2).prefix(4)) }
+    }
+
+    var gainWrites: [ChipTarget] = []
+    var gainFailure: ChipTarget?
+
+    func writeLineInGain(_ gain: LineInGain, target: ChipTarget) async throws {
+        gainWrites.append(target)
+        if gainFailure == target { throw DeviceProtocolError.status(1) }
+        data[.lineInGainTable(target)] = gain.table(target)
     }
 }
 
@@ -384,6 +395,39 @@ final class DeviceServiceTests: XCTestCase {
         XCTAssertTrue(transport.routeWrites.isEmpty)
     }
 
+    @MainActor
+    func testLineInGainAppliesWithoutAVolumeStepAndStopsOnFailure() async throws {
+        let transport = FixtureTransport()
+        for target in ChipTarget.allCases { transport.data[.lineInGainTable(target)] = LineInGain.shipped.table(target) }
+        transport.data[.lineInApplied] = LineInGain.shipped.appliedWord
+        transport.data[.auxSetter] = Data([0x4D, 0x55, 0x24, 0x08])
+        transport.data[.auxLine] = Data([4, 0, 0, 0])
+        transport.data[.auxStream] = Data([3, 5, 0, 0])
+        transport.data[.guardMixStored] = Data([20])
+        transport.data[.guardMixRatio] = Data([20])
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let service = DeviceService(transport: transport, catalog: try catalog(), backupDirectory: directory)
+        service.start()
+        defer { service.stop() }
+        for _ in 0..<100 where service.state().lineInGain == nil { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(service.state().lineInGain, .shipped)
+        do { try await service.setLineInBoost(true); XCTFail("Needs an open window") } catch {}
+        service.setGUIVisible(true)
+        try await service.setLineInBoost(true)
+        XCTAssertEqual(service.state().lineInGain, .boosted)
+        XCTAssertEqual(service.state().lineInStatus, "AUX gain +5 dB is active.")
+        XCTAssertEqual(transport.gainWrites, [.master, .slave])
+        XCTAssertEqual(transport.writes.map(\.1), [Data([20])])
+        XCTAssertEqual(service.backups().filter { $0.key == 0xE021 }.count, 2)
+        // Without line-in sound there is nothing to recalculate, so no mix is sent.
+        transport.data[.auxStream] = Data([1, 5, 0, 0])
+        transport.gainFailure = .slave
+        do { try await service.setLineInBoost(false); XCTFail("Slave write failed") } catch {}
+        XCTAssertEqual(service.state().lineInGain, .custom)
+        XCTAssertEqual(transport.writes.count, 1)
+    }
+
     func testInterfacePriorityAndDrift() throws {
         func reading(ull: UInt8 = 0, busy: UInt8 = 0, path: UInt8 = 0, ratio: UInt8 = 10) -> RouteReading {
             RouteReading(aux: AuxGuardReading(ratio: ratio, gain: 0, ull: ull, jack: 0, path: path,
@@ -439,7 +483,7 @@ final class DeviceServiceTests: XCTestCase {
         service.start()
 
         let first = await service.captureSnapshot(ids: ["ram:0420F4B0"])
-        XCTAssertEqual(transport.reads, [.crusherRAM(.level)])
+        XCTAssertEqual(transport.reads.filter { $0 == .crusherRAM(.level) }.count, 1)
         XCTAssertEqual(first.samples.count, 2)
         XCTAssertEqual(first.samples.first?.timestamp, first.samples.last?.timestamp)
         transport.readFailures[.crusherRAM(.level)] = .malformedReply("fixture")

@@ -22,6 +22,7 @@ public final class DeviceService {
         case snapshot([Group], CheckedContinuation<DeviceSnapshot, Never>)
         case intensity(StagedOperation, ConnectedSession, CheckedContinuation<ApplyResult, Never>)
         case rollback(UUID, ConnectedSession, CheckedContinuation<ApplyResult, Never>)
+        case lineInGain(LineInGain, ConnectedSession, CheckedContinuation<ApplyResult, Never>)
     }
 
     private let transport: DeviceTransport
@@ -43,6 +44,10 @@ public final class DeviceService {
     private var audioInterface: AudioInterface?
     private let outputGuard: MacOutputGuard?
     private var outputStatus: String?
+    private var releaseTask: Task<Void, Never>?
+    private var lineInGain: LineInGainState?
+    private var lineInStatus: String?
+    private var lineInReads = 0
     private var routeDevice: DeviceIdentity?
     private var transportSwitched = false
     private var routeAttempts = 0
@@ -66,6 +71,7 @@ public final class DeviceService {
         engine = MutationEngine(transport: transport, backups: BackupStore(directory: backupDirectory))
         groups = Self.pollOrder(catalog.observations)
         recording.directory = backupDirectory.deletingLastPathComponent().appendingPathComponent("Recordings")
+        finishRelease()
     }
 
     public func start() {
@@ -81,6 +87,7 @@ public final class DeviceService {
         if audioInterface != nil {
             outputGuard?.resetAttempts()
             outputStatus = outputGuard?.enforce(.factory)
+            finishRelease()
             audioInterface = nil
             transportSwitched = false
             guardEnabled = false
@@ -90,6 +97,7 @@ public final class DeviceService {
         transport.stop()
         loop?.cancel()
         connectedSession = nil
+        forgetLineInGain()
         failedReads.removeAll()
         if guardEnabled { guardStatus = "Waiting for a verified BLE session." }
         let remaining = jobs
@@ -100,6 +108,8 @@ public final class DeviceService {
                 continuation.resume(returning: emptySnapshot("The BLE session stopped."))
             case .intensity(let op, _, let continuation):
                 continuation.resume(returning: op.result(.rejected, "The BLE session stopped."))
+            case .lineInGain(_, _, let continuation):
+                continuation.resume(returning: ApplyResult(id: UUID(), timestamp: Date(), steps: []))
             case .rollback(_, _, let continuation):
                 continuation.resume(returning: rollbackError("The BLE session stopped."))
             }
@@ -123,6 +133,61 @@ public final class DeviceService {
         guardRevision = UUID()
         nextGuardPoll = nil
         transport.setBLEOnly(enabled)
+    }
+
+    // Waits for a muted Mac output that was missing when the user released the mutes.
+    private func finishRelease() {
+        guard outputGuard?.releasePending == true, releaseTask == nil else { return }
+        releaseTask = Task { [weak self] in
+            defer { self?.releaseTask = nil }
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                guard let self, let outputGuard = self.outputGuard, self.audioInterface == nil,
+                      outputGuard.releasePending else { return }
+                let message = outputGuard.enforce(.factory)
+                self.outputStatus = message.isEmpty ? nil : message
+            }
+        }
+    }
+
+    public func setLineInBoost(_ enabled: Bool) async throws {
+        guard guiVisible else {
+            throw DeviceServiceError.conflict("The AUX gain can only be changed from Workbench or its menu bar item.")
+        }
+        guard started, let session = ConnectedSession(transport) else {
+            throw DeviceServiceError.unavailable("Connect the headset before changing the AUX gain.")
+        }
+        guard jobs.count < 8 else { throw DeviceServiceError.conflict("The device operation queue is full.") }
+        let result = await withCheckedContinuation { continuation in
+            jobs.append(.lineInGain(enabled ? .boosted : .shipped, session, continuation))
+            ensureLoop()
+        }
+        guard result.steps.count == 2, result.steps.allSatisfy({ $0.outcome == .verified || $0.outcome == .unchanged }) else {
+            throw DeviceServiceError.unavailable(lineInStatus ?? "The BLE session stopped before the AUX gain was verified.")
+        }
+    }
+
+    private func forgetLineInGain() {
+        lineInGain = nil
+        lineInStatus = nil
+        lineInReads = 0
+    }
+
+    // Read once per session. The table changes only through a write, so it needs no polling.
+    private var lineInUnread: Bool { lineInGain == nil && lineInReads < 3 }
+
+    private func readLineInGain(_ session: ConnectedSession) async {
+        lineInReads += 1
+        do {
+            let master = try await transport.read(.lineInGainTable(.master))
+            let slave = try await transport.read(.lineInGainTable(.slave))
+            guard ConnectedSession(transport) == session else { return }
+            let state = LineInGainState(master: master, slave: slave)
+            lineInGain = state
+            lineInStatus = state == .custom ? "The headset holds another AUX gain. This switch replaces it." : nil
+        } catch {
+            if ConnectedSession(transport) == session { lineInStatus = "AUX gain unavailable. \(error.localizedDescription)" }
+        }
     }
 
     public func setGuardEnabled(_ enabled: Bool, mixRatio: UInt8 = 20) throws {
@@ -172,9 +237,12 @@ public final class DeviceService {
         let recent = pathChecks.filter { now.timeIntervalSince($0) <= 10 }
         let rate = session != nil && recent.count > 1 ?
             Double(recent.count - 1) / max(0.001, now.timeIntervalSince(recent[0])) : 0
+        let output = transport.bleOnly && audioInterface == .bluetooth ? ServiceState.bleOnlyNoMacSound : outputStatus
         return ServiceState(routeHz: rate, status: started ? transport.status : "Disconnected", connected: session != nil,
                             bleOnly: transport.bleOnly, identity: session?.device, sessionID: session?.id,
-                            audioInterface: audioInterface, outputStatus: outputStatus, guardEnabled: guardEnabled, guardStatus: guardStatus,
+                            audioInterface: audioInterface, outputStatus: output,
+                            lineInGain: session == nil ? nil : lineInGain, lineInStatus: session == nil ? nil : lineInStatus,
+                            guardEnabled: guardEnabled, guardStatus: guardStatus,
                             guardRatio: audioInterface == nil ? (guardEnabled ? guardRatio : nil) : audioInterface?.mix,
                             observations: catalog.observations.map { observation($0, session: session, now: now) },
                             predictions: predictions(session: session), recordingIDs: recording.bindingIDs.sorted(),
@@ -252,7 +320,7 @@ public final class DeviceService {
     }
 
     private func ensureLoop() {
-        guard started, loop == nil, guiVisible || guardEnabled || !jobs.isEmpty else { return }
+        guard started, loop == nil, guiVisible || guardEnabled || !jobs.isEmpty || lineInUnread else { return }
         loop = Task { [weak self] in await self?.run() }
     }
 
@@ -262,7 +330,7 @@ public final class DeviceService {
             ensureLoop()
         }
         var priorityStreak = 0
-        while started && !Task.isCancelled && (guiVisible || guardEnabled || !jobs.isEmpty) {
+        while started && !Task.isCancelled && (guiVisible || guardEnabled || !jobs.isEmpty || lineInUnread) {
             let session = ConnectedSession(transport)
             if connectedSession != session {
                 if connectedSession != nil && audioInterface == .factory {
@@ -271,6 +339,7 @@ public final class DeviceService {
                 }
                 pathChecks.removeAll()
                 connectedSession = session
+                forgetLineInGain()
                 failedReads.removeAll()
                 nextGuardPoll = nil
             }
@@ -282,6 +351,10 @@ public final class DeviceService {
             guard let session else {
                 if guardEnabled && !routePaused { guardStatus = "Waiting for a verified BLE session." }
                 try? await Task.sleep(for: .milliseconds(200))
+                continue
+            }
+            if lineInUnread {
+                await readLineInGain(session)
                 continue
             }
             // Interleave the path flag with ordinary graph reads. A mismatch
@@ -335,6 +408,18 @@ public final class DeviceService {
         case .intensity(let op, let session, let continuation):
             let result = await engine.applyIntensity(op, session: session) { self.started && self.guiVisible }
             lastApplyResult = result
+            continuation.resume(returning: result)
+        case .lineInGain(let gain, let session, let continuation):
+            let writer = LineInGainWriter(transport: transport, backups: engine.backups, session: session) { self.started }
+            routeWriting = true
+            let (result, status) = await writer.run(gain)
+            routeWriting = false
+            lastApplyResult = result
+            if ConnectedSession(transport) == session {
+                forgetLineInGain()
+                await readLineInGain(session)
+                lineInStatus = status
+            }
             continuation.resume(returning: result)
         case .rollback(let id, let session, let continuation):
             do {
@@ -477,6 +562,7 @@ public final class DeviceService {
                 if settledPolls >= 5 { routeAttempts = 0 }
                 if mode == .factory {
                     audioInterface = nil
+                    finishRelease()
                     guardEnabled = false
                     originalMix = nil
                     routeDevice = nil

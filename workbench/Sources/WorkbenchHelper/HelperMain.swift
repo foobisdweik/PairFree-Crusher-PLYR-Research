@@ -179,6 +179,10 @@ private final class Endpoint: NSObject, WorkbenchEndpoint {
                 guard let enabled = request.enabled else { throw WorkbenchFault("Missing BLE Only setting.") }
                 try service.setBLEOnly(enabled)
                 UserDefaults.standard.set(enabled, forKey: Self.bleOnlyKey)
+            case "lineInBoost":
+                guard let enabled = request.enabled else { throw WorkbenchFault("Missing AUX gain setting.") }
+                try checkLegacyOwner()
+                try await service.setLineInBoost(enabled)
             case "interface":
                 guard let ids = request.ids, ids.count == 2, let mode = AudioInterface(rawValue: ids[0]),
                       let sessionID = UUID(uuidString: ids[1]) else { throw WorkbenchFault("Invalid route selection.") }

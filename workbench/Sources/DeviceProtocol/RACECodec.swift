@@ -132,6 +132,9 @@ struct RACERequest: Sendable {
         case .guardULL: return .word(0x04247C1C, target: .master)
         case .auxArbiterVotes: return .word(0x0420F4D8, target: .master)
         case .auxMCUMask: return .word(0x0420F4C4, target: .master)
+        case let .lineInGainTable(target):
+            return .nvRead(0xE021, maximum: 0x0100, bytes: LineInGain.byteCount, target: target)
+        case .lineInApplied: return .word(0x04211B98, target: .master)
         case .guardF323: return .nvRead(0xF323, maximum: 0x0100, bytes: 2)
         case .guardMixStored: return .nvRead(0xF601, maximum: 2, bytes: 1)
         case .guardMixRatio:
@@ -148,8 +151,9 @@ struct RACERequest: Sendable {
         RACERequest(target: target, command: 0x1680, arguments: [0, 0] + le32(address), response: .word(address))
     }
 
-    private static func nvRead(_ key: UInt16, maximum: UInt16, bytes: Int) -> RACERequest {
-        RACERequest(target: .master, command: 0x0A0C, arguments: le16(key) + le16(maximum),
+    private static func nvRead(_ key: UInt16, maximum: UInt16, bytes: Int,
+                               target: ChipTarget = .master) -> RACERequest {
+        RACERequest(target: target, command: 0x0A0C, arguments: le16(key) + le16(maximum),
                     response: .nvRead(key: key, bytes: bytes))
     }
 
@@ -169,6 +173,14 @@ struct RACERequest: Sendable {
     static func guardF323(_ value: Bool) -> RACERequest {
         RACERequest(target: .master, command: 0x0A0D, arguments: [0x23, 0xF3, value ? 0x31 : 0x30, 0],
                     response: .tagged(tag: 0xF323, bytes: 0))
+    }
+
+    static func lineInGain(_ gain: LineInGain, target: ChipTarget) throws -> RACERequest {
+        guard gain.level(target) <= LineInGain.limit else {
+            throw DeviceProtocolError.invalidValue("The AUX gain limit is +6.00 dB.")
+        }
+        return RACERequest(target: target, command: 0x0A0D, arguments: [0x21, 0xE0] + gain.table(target),
+                           response: .tagged(tag: 0xE021, bytes: 0))
     }
 
     static func guardMix(_ value: UInt8) throws -> RACERequest {
