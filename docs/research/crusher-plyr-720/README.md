@@ -43,7 +43,7 @@ No VM operation, headset control command, or firmware write occurred during cons
 
 PairFree's primary research source was Skullcandy Android 5.0.6.
 Its recorded XAPK SHA-256 is `255153c95a3a12131af83350dc962a22b20eb49b6e73ce4a92800e82af254e9a`.
-The original APKs and decompilations remain at external Windows paths, according to [RESEARCH.md](../../RESEARCH.md:52).
+The original APKs and decompilations remain at external Windows paths, according to [RESEARCH.md](../../RESEARCH.md) line 52.
 They are not included in the supplied repository.
 This means the current findings preserve earlier analysis rather than independently repeating every binary inspection.
 
@@ -60,7 +60,7 @@ This means the current findings preserve earlier analysis rather than independen
 The catalog lists Bluetooth Classic and LE Audio for both models.
 It lists Crusher controls, microphone gain, sidetone, game/chat mix, LEDs, multipoint, THX spatial audio, and head tracking.
 Those features are a union across firmware entries. They do not establish each firmware's capabilities.
-See [MODELS.md](../../skullcandy/MODELS.md:42).
+See [MODELS.md](../../skullcandy/MODELS.md) line 42.
 Bluetooth vendor and product identifiers must not be substituted for USB identifiers.
 
 ## Keep these protocol layers separate
@@ -79,7 +79,7 @@ A socket opening, a valid checksum, or a catalog feature does not establish the 
 
 The USB repository documents SLYR Pro, USB `34F0:2220`, using an Airoha `AB1565` chip.
 That chip identification belongs to SLYR Pro. It does not establish PLYR 720's chip.
-See its [protocol notes](/Users/iphoobis/Developer/skullcandy-hq-apple-silicon/docs/PROTOCOL.md:8).
+See its protocol notes, `skullcandy-hq-apple-silicon/docs/PROTOCOL.md` line 8 (a separate local project).
 
 Its vendor collection uses usage page `0xFF13` on interface `MI_05`.
 The documented exchange sends output report `0x06` and retrieves FEATURE report `0x07`.
@@ -108,7 +108,7 @@ Do not turn the inferred layout into a strict parser without that capture.
 PairFree's Java SDK notes identify `05 5A` requests, `05 5B` replies, and `05 5D` notifications.
 They describe little-endian length and command fields, plus an 8,000 ms transport timeout.
 They do not supply PLYR-specific command payloads.
-See [PROTOCOL.md](../../skullcandy/PROTOCOL.md:181).
+See [PROTOCOL.md](../../skullcandy/PROTOCOL.md) line 181.
 
 The local bridge uses TCP port `38099`:
 
@@ -138,7 +138,7 @@ It uses reflected polynomial `E0`, initial value `FF`, and no final XOR.
 The frame checksum excludes `7E` but includes the header checksum and payload.
 It uses reflected polynomial `8408`, initial value `FFFF`, and no final XOR.
 Both the payload length and frame checksum are stored high byte first.
-See [framing and RPC](../../skullcandy/PROTOCOL.md:64).
+See [framing and RPC](../../skullcandy/PROTOCOL.md) line 64.
 
 The RPC header is `flags/type | service | method | tag` followed by protobuf data.
 Requests and replies must match their service, method, and tag.
@@ -146,12 +146,12 @@ Subscriptions can generate multiple responses.
 STATUS succeeds only when its first body byte exists and equals `00`, according to the vendor SDK analysis.
 An empty STATUS is not confirmed success.
 
-The registry preserves all 106 methods from [SERVICES.md](../../skullcandy/SERVICES.md:5).
+The registry preserves all 106 methods from [SERVICES.md](../../skullcandy/SERVICES.md) line 5.
 Useful research leads include device service `2`, hearing service `4`, spatial service `17`, and Crusher service `23`.
 Their presence in the SDK does not prove PLYR implements them.
 The documented Bragi UUID comes from Crusher 1080 research. It is not verified for PLYR 720.
 The earlier virtual run captured no application command traffic.
-See [VIRTUAL_TESTING.md](../../skullcandy/VIRTUAL_TESTING.md:3).
+See [VIRTUAL_TESTING.md](../../skullcandy/VIRTUAL_TESTING.md) line 3.
 
 The analytical example is:
 
@@ -176,7 +176,7 @@ Internal region roles, signatures, and bootloader layout remain unresolved.
 The existing Airoha EQ implementation derives from JBL library analysis.
 It encodes filter coefficients, but Skullcandy compatibility remains unverified.
 Its existence does not reveal firmware encryption or the PLYR command that accepts those coefficients.
-See [AirohaPeq.kt](/Users/iphoobis/Developer/PairFree-Crusher-PLYR-Research/android/protocol/src/main/kotlin/io/github/omegadestroyer/pairfree/protocol/airoha/AirohaPeq.kt:22).
+See [AirohaPeq.kt](../../../android/protocol/src/main/kotlin/io/github/omegadestroyer/pairfree/protocol/airoha/AirohaPeq.kt) line 22.
 
 The decryption described elsewhere in PairFree concerns HeyMelody metadata.
 It supplies no Skullcandy key or firmware method.
