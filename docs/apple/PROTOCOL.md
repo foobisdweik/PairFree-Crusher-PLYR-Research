@@ -12,7 +12,7 @@ everything here comes from two open-source projects that worked the protocol out
   Litvintsev (GPL-3.0, commit `173245a`), which controls AirPods and Beats from Linux. It
   confirms the setting values, and lists the Beats and AirPods Max models (`AapModelIds`).
 
-Nothing here has been tried with PairFree yet; a device report from any model helps
+Two users' AirPods have been tried: an AirPods Pro 3 (issue #3) and AirPods Max 2, which answered their settings on Android 17 (A3454, issue #81, firmware 91.3431). A device report from any other model helps
 ([device page](../devices/apple.md)).
 
 The data is in `data/apple/`: `commands.json` (the channel, the fixed packets, the opcodes and
@@ -125,7 +125,12 @@ in it, and switching it off goes back to the mode before.
 **Custom EQ (opcode `63`, LibrePods' `CustomEq`):** a two-byte length (5), `01`, the state (`02` on, `01` off),
 then low, mid and high from 0 to 100 (50 is flat). LibrePods found it on AirPods' newest beta firmware, which an
 Apple device on OS 27 installs; the AirPods send it when PairFree asks for notifications, and PairFree shows it
-only then. A change writes the whole packet again, as LibrePods does. Not tried with PairFree.
+only then. A change writes the whole packet again, as LibrePods does. Tried once: a user's AirPods Pro 3 (A3064, firmware 90.3431) on a Pixel 8 with Android 17 connected through the hidden-constructor route and showed these settings (issue #3, `data/apple/reports/`).
+
+Off and `34` (2026-11-11, issue #3): a user's AirPods Pro 3 (Android 17, PairFree 0.9.1) answered the Off listening mode (`0D` 01) with an error beep, and
+its 21 reported controls did not include `34`. So AirPods apply Off only while "Allow Off" is on, and may never report it. PairFree's Off therefore writes
+`34` 01 first when `34` is not known to be on, then the mode (`AppleSession.set`); until a user confirms it, this is inferred from the beep and from the
+switch's name (the iOS Noise Control setting), not recorded.
 
 ## 5. Models
 
@@ -140,6 +145,28 @@ MagicPodsCore, are under Apple's Bluetooth vendor id; Android does not show them
 other devices), `14` (sends a device's address), `17` (head tracking), `1A` (renaming) and `30`
 (the AirPods' keys); control commands `06` (owning the connection), `20` and `36` (automatic
 connection) and `3A` (temporary pairing).
+
+### 6.1 Taking the sound over (issue #48, 2026-11-16)
+
+A user's AirPods Pro 3, shared with other devices, show in Android as connected but not active, while
+PairFree's channel works. LibrePods' answer is its takeover (`AirPodsService.takeOver`, read at commit
+4589176), which has two halves:
+
+- **To the AirPods**: control command `06` (owns connection) set to 1, then three opcode `10` messages
+  (media information, show the hand-over notice, the hijack request). LibrePods sends these only with
+  its Xposed hook that gives the phone Apple's Bluetooth vendor id, and skips them when the AirPods
+  report owning as 0 ("vendorid is probably not set to apple"): without that id the AirPods do not
+  treat the phone as one of the devices they hand over between. blocked: the owner ruled out posing as
+  an Apple device (section 7); checked: `takeOver`, `sendHijackRequest`, `sendMediaInformataion` and
+  `sendSmartRoutingShowUI` in LibrePods, and its `vendor_id_hook` guard. So `06` and `10` stay never sent.
+- **To Android**: `connectAudio`, which calls `BluetoothA2dp.connect(device)` (and, with a permission
+  only system apps have, the connection policy). PairFree does this half, for every brand
+  (`AudioLinks.useForSound`): `connect` where the earbuds are not connected for sound, then
+  `setActiveDevice`, on A2DP and hands-free. Android's Bluetooth service takes both from an app with
+  the Bluetooth permission (AOSP's `A2dpService` binder checks `BLUETOOTH_CONNECT` alone for them, on
+  Android 14, 16 and main); they are outside the public SDK, so they are called by name. The Home tab
+  offers it when the phone is not playing through the connected earbuds, with Bluetooth settings as
+  the way out where a phone refuses. Not tried on AirPods or any real earbuds.
 
 ## 7. Why AirPods need a particular Android (2026-11-10)
 

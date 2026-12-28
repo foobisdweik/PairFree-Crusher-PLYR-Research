@@ -97,14 +97,14 @@ model it has to be probed.
 | Reset custom keys        |         | `03 AC` | no payload                                                 |
 | Prompt volume            | `03 19` | `03 20` | 0 to 100                                                   |
 | Auto shutdown            | `03 6E` | `03 6F` | minutes: 5, 10, 30, 60, 120, or 0 for never                |
-| Voice prompt language    | `03 21` | `03 22` | 0 en, 1 zh, 2 de, 3 ja, 4 fr, 5 es, 6 it                   |
+| Voice prompt language    | `03 21` | `03 22` | 0 en, 1 zh, 2 de, 3 ja, 4 fr, 5 es, 6 it. Marked deprecated in SOUNDPEATS 2.5.3 (feature code FSN999, which none of the 81 models' feature lists holds); PairFree reads it but offers it only where a model lists it under `confirmed` (none does since 2026-11-24: a T3 Pro, which answers the read, bootlooped after a language change, issue #74) |
 | Dynamic EQ               | `03 31` | `03 32` | 0 off, 1 on                                                |
 | Dynamic bass             | `03 3C` | `03 3D` | 0 off, 1 on                                                |
 | Movie mode               | `03 27` | `03 28` | 0 off, 1 on                                                |
-| Spatial audio            | `03 57` | `03 58` | 0 off, 1 on; mode via `03 59` (1 byte)                     |
+| Spatial audio            | `03 57` | `03 58` | 0 off, 1 on; mode via `03 59`: 1 Music, 2 Movie (below)    |
 | Panoramic sound          | `03 29` | `03 30` | 0 normal, 1 music, 2 movie                                 |
-| Dolby                    | `03 48` | `03 49` | 0 off, 1 on; mode via `03 54` (1 byte)                     |
-| Dolby support hint       |         | `03 62` | 0 if the phone supports Dolby, 1 if not. PeatsAudio 1.9.45 sends it only to `S7` (Clip1); SOUNDPEATS 2.5.3 was seen sending `03 62 00` to an H3 (`S5`) in an emulator run (`VIRTUAL_TESTING.md`), so the restriction does not hold for 2.5.3. PairFree does not send it. |
+| Dolby                    | `03 48` | `03 49` | 0 off, 1 on; mode via `03 54`: 1 Music, 2 Movie (below)    |
+| Dolby support hint       |         | `03 62` | 1 if the phone supports Dolby, 0 if not (corrected 2026-12-03: both apps send 1 when supported, and the recorded `03 62 00` came from an emulator without Dolby). PeatsAudio 1.9.45 sends it only to `S7` (Clip1); SOUNDPEATS 2.5.3 was seen sending `03 62 00` to an H3 (`S5`) in an emulator run (`VIRTUAL_TESTING.md`), so the restriction does not hold for 2.5.3. PairFree does not send it: blocked: the byte answers a check on the phone (`GetIsDolbySupportedUseCase`), which PairFree cannot answer for the earbuds and a wrong answer could hide or show Dolby wrongly; checked: both apps send it from `HomeViewModel` at start with that answer, and the one recording has `03 62 00` from an emulator. |
 | Adaptive volume          | `03 46` | `03 47` | 0 off, 1 on                                                |
 | Personalized volume      | `03 40` | `03 41` | reply bytes 1, 3, 5 carry the three values                 |
 | Left / right ear volume  | `03 42` / `03 43` | `03 44` / `03 45` | 0 to 100 (marked deprecated in the app)  |
@@ -508,8 +508,10 @@ the app's offers, not tests on earbuds; models with a `reports` entry are the ex
   case, `BT5107`, `BS519W2D`, `Air3Pro`, `BS390RB`, `WQT7033`, `QCC3040`, `BS343RB`,
   `BT5106-3040`, `T28Pro`, `T28`, `T57`, `ATS3019DK12`, `OPERA03`, `OPERA05`, `HILISTENING`,
   `FREELITE` or `JULIRUNFREE`. `AIR3DELUXEHSW53D` is no longer in the list. It inverts the
-  state it shows; how it writes the switch was not traced. `touch_disable_inverted` in
-  `data/soundpeats/devices.json` marks these models; PairFree does not act on it yet.
+  state it shows (`TouchInversionUtil.invertIfNeeded`, used by `HomeViewModel.disabledTouchState`), and the repository then sends whatever boolean it is given as
+  command `03 13` (787); the UI caller of that setter is not in the readable decompile, so that the write is inverted too is inferred (an app that showed the
+  switch inverted and wrote it as shown would flip back on every tap). Since 2026-11-12 `touch_disable_inverted` in `data/soundpeats/devices.json` marks these models
+  (`Model.touchInverted`) and the Controls tab reads and writes the switch inverted for them; not tried on any of those earbuds.
 - `S9`: when a feature that conflicts with EQ is turned off, the app does not put
   the previous EQ back. On every other model it does.
 - `S22`: see section 3.1.
@@ -851,6 +853,10 @@ method as the H3's EQ). Report: `data/soundpeats/reports/S2_1.2.txt`.
 
   The user's sliders add -6 to +6 dB in 1 dB steps to these, as on the H3 (checked at both
   ends and by single steps on two bands).
+  Owner, 2026-12-24: on the models whose own presets reach 12 dB (61 of the 78; `eq.user_range_db` 12 in
+  `data/soundpeats/devices.json`, set by the importers) PairFree offers -12 to +12, after a user's report that the
+  Engine 4 takes 12 dB. Both apps' sliders stop at 6 on every model (checked: `EqCurveChartKt`, `EqBarsKt` in
+  PeatsAudio 1.9.45 and SOUNDPEATS 2.5.3), so this goes beyond the apps; the wire's gain*60 field has no 6 dB bound.
 - Presets: the same twelve names as on the H3, in the same grid, but with this model's own
   curves; every one differs from the H3's. SOUNDPEATS Classic is the base curve; Pop and HIFI
   move some bands. All are in `data/soundpeats/devices.json` (`S2`, `eq.presets`) and are the `S2`
@@ -943,8 +949,11 @@ the `ldac` switch (`03 38`/`03 39`) and the LE Audio switch (`03 35`/`03 34`). T
 `ldac` changes which codecs the earbuds advertise over A2DP.
 
 SOUNDPEATS 2.5.3 also reads `03 77`, in which the earbuds report the codec they are playing:
-4 LDAC, 9 Opus, 0 other (the app accepts 0 to 9 and names only these). Not yet tried on the
-H3 or the Air5 Pro+. On the Air5 Pro+ it would show whether the earbuds ever see LDAC.
+4 LDAC, 9 Opus, 0 other. These three are the constants of the app's `PhoneCodecParser`; it accepts 0 to 9, shows no codec name and uses
+only whether the value is 4, and nothing read says what 1 to 3 or 5 to 8 mean. PairFree reads it on connect and with the battery once
+answered, and shows it on the Device tab as Codec in use, "Other" for any value but 4 and 9. Every saved report entry for it so far (13) reads
+"no reply", the owner's Air5 Pro+ (`S2_20250816_V1.2`) and H3 (`S5_20250605_V0.4.9`) among them, both with the `ldac` switch on
+(2026-11-29). So neither tells the codec this way and PairFree shows no line for it.
 
 Tested 2026-10-11 on a Samsung Galaxy S24 FE (SM-S721W, Android 16, One UI 8, build
 `S721WVLSEDZH9`); both earbuds are Qualcomm QCC3091. The phone's negotiation was read from
@@ -979,8 +988,8 @@ Evidence: `data/soundpeats/reports/air5-pro-plus_ldac.txt`.
 ### What PairFree does
 
 Android's public API does not let an app read the codec in use (`BluetoothA2dp.getCodecStatus` and
-the codec-changed broadcast are system APIs), so PairFree cannot tell whether the phone followed
-the earbuds. When the user turns LDAC on, it explains the phone's switch and offers a button to the
+the codec-changed broadcast are system APIs), so only earbuds that answer `03 77` can tell PairFree
+whether the phone followed them. When the user turns LDAC on, it explains the phone's switch and offers a button to the
 phone's Bluetooth settings, and while LDAC is on the Device tab says so under the switch.
 
 ## 13. Hearing test (Adaptive EQ, 2.5.3)
@@ -1009,3 +1018,14 @@ same (owner, 2026-11-04). Nothing new goes to the earbuds: the result is an EQ s
   keeps a profile as gains on the model's own bands, so on the C10 it puts the result on the eight sliders with the same
   merge instead; sending the test's own frequencies there is open.
 
+
+## Music and Movie mode of spatial audio and Dolby, and the Classic preset (read 2026-12-03, issue #127)
+
+Read in SOUNDPEATS 2.5.3 (`DolbyKt.SpaceAudioComponent` and `DolbyAudioComponent`, `DefaultBluetoothRepositoryImpl.setSpaceMode` and `setDolbyMode`, `HomeViewModel`) and PeatsAudio 1.9.45 (`MoreFeatureScreenKt.DolbySoundEffectCard`, `DefaultSppDeviceModel`):
+- The sub-menu is two buttons shown while the switch is on: Music mode sends byte 1, Movie mode byte 2, to `03 59` (spatial audio, feature `FSN13`, switch `03 58`) or `03 54` (Dolby Sound, feature `FSN21` on 2.5.3's server and `FSN35` in 1.9.45, switch `03 49`). The switch and the mode are separate writes, and the app sends the mode only while the switch is on. Frames: `FF 04 00 01 00 0A 03 59 01` (Music) and `... 03 59 02` (Movie).
+- There is no GET of the mode: it is the third byte of the reply to the switch's GET, `[status, switch, mode]` (`03 57` and `03 48`; the Dolby handler ignores a reply shorter than three bytes, and the app shows Music when the byte is missing). Both apps read it the same way; no recording holds the on-state reply (the recorder keeps only reads, and the recorded replies are off-state), so a recording with the effect on would confirm the layout.
+- Models by the owner's fetched feature lists (82 files in `server_dump/soundpeats/v2`): spatial audio with the sub-menu on S14 Air6 HS, S19 POP Clip2, S21 Cove Pro, S25 Capsule3 Pro, S29 GoFree 2s, S33 POP Clip2 AI and S36 Air6 Lite; Dolby Sound on S7 Clip1 and S27 Air6 Pro. So the Clip1 has Dolby, not spatial audio, and PairFree shows the mode row on whichever of the two switches the earbuds answer. S26, S31, S32 and S34 are not in the server's lists, so which they have is not known (checked: the dump holds no file for them).
+- Confirmed 2026-12-04 by two recordings with the effect on (issue #127, `data/soundpeats/reports/S19_0.2.9_recording_spatial_on.txt` and `S7_0.0.26_recording_dolby_on.txt`): the POP Clip2's `03 57` reply read `00 01 01` after the official app had Music selected and `00 01 02` after Movie; the Clip1's `03 48` read `00 00` with Dolby off and `00 01 02` with Dolby on and Movie selected. So the reply is `[status, switch, mode]` and the mode byte is 1 Music, 2 Movie, as read from the app. Music for Dolby has not been seen on the wire.
+- With LDAC on the app blocks spatial audio and Dolby on the Jieli, BES and Bluetrum/FOTA models (`GetLdacConflictFeaturesUseCase`); PairFree's existing LDAC rule applies.
+- The app also switches the effects off when a non-Classic equalizer is applied, and re-applies Classic when one is switched on (`DefaultEqualizerRepository.checkAndDisableEqConflictFeatures`, `CheckEqConflictResetUseCase`). PairFree keeps the effects and the equalizer independent: blocked: whether to mirror the exclusion is a decision the owner has reserved; checked: the two classes above and the app's hint text, and no recording shows what the earbuds do with both on.
+- The first equalizer preset, "Classic" ("SOUNDPEATS Classic" in PeatsAudio, "Classic" in 2.5.3's server list), is an ordinary `0E 02` curve write, with no command of its own. It is byte for byte what PairFree sent as the Stock curve (the classic bands plus the base bands at 0.1 dB, checked against both recordings with PeatsAudio's frames for S7 and S19); since 0.23.1 it is also listed as a preset, `Classic`, for the 76 models whose server list has it.

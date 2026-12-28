@@ -9,6 +9,11 @@ PairFree lists Pixel Buds among your paired devices when the phone shows one of 
 services for them, or when "Pixel" is in the name. They report their model when PairFree
 connects, and answer only for the settings they have.
 
+The original Pixel Buds (2017, the pair with the cord between the earbuds) are not controllable yet. They use another protocol,
+which Google's Google app ran and which is in none of the files PairFree reads from (`docs/pixel/PROTOCOL.md` section 11). They
+share the 2020 model's name, "Pixel Buds", so PairFree tells them apart by their three own Bluetooth services and does not open
+the 2020 model's channel, which they refuse (issue #379); they appear under "Missing your earbuds?" with a report to paste.
+
 What it shows, where the model has it:
 - **Home:** the battery (each earbud and the case), noise control (off, noise cancelling,
   transparency) on the Pixel Buds Pro, Pro 2 and 2a, and adaptive noise control on the Pro 2.
@@ -25,16 +30,16 @@ What it shows, where the model has it:
   level notifications and noise control during Live Translate; on the 2020 model sharing detection;
   and on every model Find my earbuds, which opens Google's Find Hub.
 
-Google's app sets the equalizer in half steps; PairFree's in whole ones, so a curve set in Google's
-app shows rounded until you change it here. Live Translate and the digital assistant need Google's
+Google's app sets the equalizer in half steps, and so does PairFree (0.12.0). Live Translate and the digital assistant need Google's
 own apps on the phone.
 
 Finding the earbuds is Google's Find Hub's: it rings and locates them with a key the earbuds share
 with your Google account, which only Google Play services holds. Google's own Pixel Buds app hands
 it to Play services too, so PairFree opens Find Hub; it does not ring the earbuds itself.
 
-Not yet: the ear tip seal check,
-spatial audio and head tracking (Android's own settings, which only system apps may change), sleep
+The ear tip seal test is built on the Pro, Pro 2 and 2a (read from Google's app; invented replies only).
+
+Not yet: spatial audio and head tracking (Android's own settings, which only system apps may change), sleep
 mode (it follows a Pixel Watch) and the experimental features. The 2020 model keeps two more touch
 actions that Google's app no longer lets you set; PairFree leaves them as they are.
 
@@ -48,6 +53,8 @@ form of the same messages that no other project describes; it comes from Google'
 of Google's code is in PairFree. `docs/pixel/PROTOCOL.md` describes the protocol.
 
 ## Help wanted
+
+For the original Pixel Buds (2017): a Bluetooth HCI snoop log of Google's app controlling them (Developer options, Enable Bluetooth HCI snoop log; change the double-tap action, then copy the log with a bug report), or a Google app build that still holds the headphone settings.
 
 A device report from any Pixel Buds model helps:
 1. Connect the earbuds in PairFree.

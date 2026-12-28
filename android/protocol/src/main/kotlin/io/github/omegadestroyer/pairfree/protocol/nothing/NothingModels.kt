@@ -43,6 +43,27 @@ public data class NothingConfig(
     val lowLatency: Boolean,
     val gestures: List<NothingGesture>,
     val simpleEq: NothingSimpleEq? = null,
+    /** The model has the ear tip fit test (`isSupportEarTipFitTest` in Nothing X). */
+    val fitTest: Boolean = false,
+    /** The model has the two-devices switch (`dual_connection` in Nothing X's table; `F01A` writes, `C027` reads). */
+    val dualConnection: Boolean = false,
+    /** The model has Dirac Opteo's presets (`diracOpteoSupport` in Nothing X's table; `F01D` writes, `C050` reads). */
+    val diracOpteo: Boolean = false,
+    /** The model has personalised noise cancelling (`personalizedAnc`; `F011` writes, `C020` reads). */
+    val personalizedAnc: Boolean = false,
+    /** The model has the timed power off (`powerOffTime`; `F00B` writes, `C011` reads). */
+    val powerOffTime: Boolean = false,
+    /** The model has call transparency (`callTransparency`; `F060` writes, `C05F` reads: from Nothing X's Flutter layer). */
+    val callTransparency: Boolean = false,
+    /** The model has the advanced equalizer (`advancedEq`; `F04F` writes the mode, `C04C` reads it). */
+    val advancedEq: Boolean = false,
+    /** The model has sound leakage protection (`supportLeakageProtection`; the scenario mode, `F075` writes, `C071` reads). */
+    val leakageProtection: Boolean = false,
+    /**
+     * The spatial audio modes beyond on and off that Nothing X's card offers (`concert` and `movie`: bits 8 and 16 of the table's `spatialAudio`,
+     * read in `EarSpatialAudioCard.initSpatialList` of 3.10.5; `F052` writes the mode as its first byte, 2 and 3).
+     */
+    val spatialModes: List<String> = emptyList(),
 ) {
     /**
      * True when [firmware] is in this range. Nothing X's ranges name the last two fields ("*.*.1.74"),

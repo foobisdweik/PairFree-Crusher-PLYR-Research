@@ -5,8 +5,8 @@ android/app/src/main/res/drawable/device_<model>_<part>.xml (brand-prefixed for 
 other than SoundPEATS, so names never collide), so the app uses the same shapes. Change
 the shapes here, never in the generated files.
 
-SoundPEATS models are below. Every other brand's are traced from product renders (see TRACED)
-and kept as data in tools/device_art/<brand>/, in the same format as SoundPEATS' and drawn by the
+SoundPEATS models are below. Other brands' outlines (see TRACED) are kept as data
+in tools/device_art/<brand>/, in the same format as SoundPEATS' and drawn by the
 same code. The app's DeviceArtTable.kt maps a Bluetooth name, then a per-brand code (a SoundPEATS
 firmware code, or the model name, number or product id the earbuds' session puts before the
 firmware version), to a drawing.
@@ -432,7 +432,7 @@ def a5_case():
 # ------------------------------------------------------- traced models -----
 # Every other model is traced the same way and kept as data in tools/device_art/soundpeats/<slug>.json:
 #   name, names       the product name, and the Bluetooth names that use these drawings
-#   source            where the outlines were traced from
+#   source            how the outlines were drawn
 #   bud               one earbud, or the whole product for headphones and neckbands, or
 #                     "generic" when no photo shows it well enough:
 #     kind            "bud" (the default), "headphones" or "neckband"
@@ -619,7 +619,8 @@ def traced_brand(brand):
 # Apple's store renders), JBL from JBL's, Samsung from GalaxyBudsClient's (github.com/
 # timschneeb/GalaxyBudsClient, GPLv3), Sony, Bose, Soundcore, Nothing and QCY from each brand's
 # own, and 1MORE from the drawings and photos its app shows for each model.
-TRACED = ["apple", "jbl", "samsung", "sony", "bose", "soundcore", "nothing", "qcy", "1more", "pixel", "earfun"]
+# Denon uses original stylized outlines in the same format.
+TRACED = ["apple", "jbl", "samsung", "sony", "bose", "soundcore", "nothing", "qcy", "1more", "pixel", "earfun", "cambridge", "sennheiser", "oneplus", "jabra", "skullcandy", "huawei", "dell", "fairbuds", "moondrop", "yandex", "denon"]
 TRACED_DEVICES = {b: traced_brand(b) for b in TRACED}
 
 # brand: (its drawings, the assets/devices/<subdir>, the drawable name prefix). SoundPEATS
@@ -717,6 +718,27 @@ write(KT,
     f"internal val GENERIC_HEADPHONES_ART: DeviceArt = {art_ref(SOUNDPEATS_DEVICES, '', 'generic-headphones')}\n"
     f"internal val GENERIC_SPEAKER_ART: DeviceArt = {art_ref(SOUNDPEATS_DEVICES, '', 'generic-speaker')}\n",
 )
+
+# The same lookup for the desktop build (docs/DESKTOP.md), as drawing names: desktop/shell's build turns this and the drawables
+# into its own table. Written beside the Android one, so a change to a model's drawings reaches both.
+_REF = re.compile(r"DeviceArt\(R\.drawable\.(\w+), (?:R\.drawable\.(\w+)|null)\)")
+
+
+def _names(ref):
+    m = _REF.fullmatch(ref)
+    return [m.group(1), m.group(2)]
+
+
+write(_ROOT / "data" / "device_art_index.json", json.dumps({
+    "_about": "Which drawings (android/app/src/main/res/drawable/<name>.xml) each model uses: [earbud or product, case or null], by lower-case Bluetooth name and by per-brand code. Written by tools/gen_device_art.py; the desktop build reads it.",
+    "by_name": {n: _names(v) for n, v in sorted(by_name.items())},
+    "by_code": {c: _names(v) for c, v in sorted(by_code.items())},
+    "generic": {
+        "earbuds": _names(art_ref(SOUNDPEATS_DEVICES, "", "generic")),
+        "headphones": _names(art_ref(SOUNDPEATS_DEVICES, "", "generic-headphones")),
+        "speaker": _names(art_ref(SOUNDPEATS_DEVICES, "", "generic-speaker")),
+    },
+}, indent=1, ensure_ascii=False) + "\n")
 
 if ARGS.sheet:
     def big(s, w):

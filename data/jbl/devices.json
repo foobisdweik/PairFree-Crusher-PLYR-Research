@@ -1,37 +1,7 @@
 {
-  "_about": "JBL headphones and earbuds PairFree can talk to, from JBL Headphones 5.37.10 (jbl.stc.com): name, product ids (pid) and connection from its product_list.json, the settings JBL's app shows for the model from its config (dash4), and how the model's control class sends them (docs/jbl/PROTOCOL.md section 5). smart_switch bes marks the models whose Smart Audio & Video goes over commands 81, 82 and 83 (their control class sits on BesBasicControl or BesSdkControl; docs/jbl/PROTOCOL.md section 4.8). family is direct (one command per setting), feature (Harman's feature records, command 06), p4 (JBL's protocol 4, frames starting 00 DD) or airoha (Airoha's RACE commands, frames starting 05; docs/jbl/PROTOCOL.md section 10); noise is modes (command 91), old (31 and 32), club (31 and 32, off without 32), asc (protocol 4: ambient sound control and the mode), mode4 (protocol 4: the mode feature alone) or race (RACE's noise filters); auto_off is v1 (one byte), v2 (three bytes), feature, p4 or race (RACE, written the way the chip family the earbuds report takes it). security is JBL's protocol 4 BLE security mode (1 to 3; docs/jbl/PROTOCOL.md section 7), absent for 0. names: other names the device may carry (the product list's showName). push_status false: an airoha model JBL's app opens without turning on the push of changes or reading which earbud it talks to. The airoha models with no dash4 config (the Club Pro+, Reflect Mini NC and Live Free NC+) have noise control from the product list's ANC flag and the settings their control class sends, each shown only once the earbuds answer its read. Models on LE Audio, and other models JBL's app has no config for, are left out (docs/devices/jbl.md). tried names the open-source project that used the same commands on the model; reports lists device reports under data/jbl/reports. not_covered lists the models in JBL's product list that PairFree does not cover, and why: le_audio (JBL's LE Audio control), no_dashboard (an older control class with no dashboard description, so what the model has is unknown) unsupported (JBL's app has no control class for it) or microphone (not headphones or earbuds). The older BES models with no dashboard (the Live 220BT to Tour Pro+ and UA Project Rock, control classes com.harman.cmdctrl.imp.bes.*SdkControl) take their noise control, auto power-off and settings from their control class, the product list and the name checks of JBL's old screens; each setting shows once the device answers its read. eq: how the model's control class writes its EQ (path: a2, a2_q10, 41, club, segment, p4 or airoha; docs/jbl/PROTOCOL.md section 11), its presets (a file in eq_presets.json, or the standard presets of its series), the custom curve's range in dB (eqGainRange), whether the class reads the design EQ on connecting (design), the dashboard's EQ card, whether JBL's app works out the calibration (calibrate), and on protocol 4's models whose EQ library is Airoha's (lib) the sample rates Airoha's PEQ is worked out for (rates).",
+  "_about": "JBL headphones and earbuds PairFree can talk to, from JBL Headphones 5.37.10 (jbl.stc.com): name, product ids (pid) and connection from its product_list.json, the settings JBL's app shows for the model from its config (dash4), and how the model's control class sends them (docs/jbl/PROTOCOL.md section 5). find status marks the models whose control class sends Find My Buds as FIND_ME_STATUS (BeepingCmd, command 23: 00 and one byte per earbud) instead of command 36 (docs/jbl/PROTOCOL.md section 4.8). smart_switch bes marks the models whose Smart Audio & Video goes over commands 81, 82 and 83 (their control class sits on BesBasicControl or BesSdkControl; docs/jbl/PROTOCOL.md section 4.8). family is direct (one command per setting), feature (Harman's feature records, command 06), p4 (JBL's protocol 4, frames starting 00 DD) or airoha (Airoha's RACE commands, frames starting 05; docs/jbl/PROTOCOL.md section 10); noise is modes (command 91), old (31 and 32), club (31 and 32, off without 32), asc (protocol 4: ambient sound control and the mode), mode4 (protocol 4: the mode feature alone) or race (RACE's noise filters); auto_off is v1 (one byte), v2 (three bytes), feature, p4 or race (RACE, written the way the chip family the earbuds report takes it). security is JBL's protocol 4 BLE security mode (1 to 3; docs/jbl/PROTOCOL.md section 7), absent for 0. names: other names the device may carry (the product list's showName). le_audio: an airoha model whose control class is JBL's LE Audio one (u3.lea, the product list's @lea), which JBL's app opens over Airoha's LE service when the LE Audio profile has the earbuds connected and over the serial link otherwise. push_status false: an airoha model JBL's app opens without turning on the push of changes or reading which earbud it talks to. The airoha models with no dash4 config (the Club Pro+, Reflect Mini NC and Live Free NC+) have noise control from the product list's ANC flag and the settings their control class sends, each shown only once the earbuds answer its read. Models on LE Audio, and other models JBL's app has no config for, are left out (docs/devices/jbl.md). tried names the open-source project that used the same commands on the model; reports lists device reports under data/jbl/reports. not_covered lists the models in JBL's product list that PairFree does not cover, and why: le_audio (JBL's LE Audio control), no_dashboard (an older control class with no dashboard description, so what the model has is unknown) unsupported (JBL's app has no control class for it) or microphone (not headphones or earbuds). The older BES models with no dashboard (the Live 220BT to Tour Pro+ and UA Project Rock, control classes com.harman.cmdctrl.imp.bes.*SdkControl) take their noise control, auto power-off and settings from their control class, the product list and the name checks of JBL's old screens; each setting shows once the device answers its read. eq: how the model's control class writes its EQ (path: a2, a2_q10, 41, club, segment, p4 or airoha; docs/jbl/PROTOCOL.md section 11), its presets (a file in eq_presets.json, or the standard presets of its series), the custom curve's range in dB (eqGainRange), whether the class reads the design EQ on connecting (design), the dashboard's EQ card, whether JBL's app works out the calibration (calibrate), and on protocol 4's models whose EQ library is Airoha's (lib) the sample rates Airoha's PEQ is worked out for (rates). eq_settings2: an airoha model whose control class in JBL's app writes through Airoha's EQSettings2 entry (AirohaEQControl.setEQSettings2, gi.c.G1: LiveBuds3Control), so a curve of the user's own keeps category 230 and the extra data's payload id is -1 (docs/jbl/PROTOCOL.md section 11.2).",
   "app": "JBL Headphones 5.37.10 (jbl.stc.com)",
   "not_covered": [
-    {
-      "name": "JBL EVEREST ELITE 100",
-      "pids": ["1002"],
-      "why": "unsupported"
-    },
-    {
-      "name": "JBL EVEREST ELITE 150NC",
-      "pids": ["1003"],
-      "why": "unsupported"
-    },
-    {
-      "name": "JBL EVEREST ELITE 300",
-      "pids": ["1004"],
-      "why": "unsupported"
-    },
-    {
-      "name": "JBL EVEREST ELITE 700",
-      "pids": ["1005"],
-      "why": "unsupported"
-    },
-    {
-      "name": "JBL EVEREST ELITE 750NC",
-      "pids": ["1006"],
-      "why": "unsupported"
-    },
-    {
-      "name": "JBL REFLECT AWARE",
-      "pids": ["1001"],
-      "why": "unsupported"
-    },
     {
       "name": "JBL Smart Tx",
       "pids": ["21BE"],
@@ -66,7 +36,8 @@
       "modes": ["anc"],
       "auto_off": "v1",
       "config": "jbl_club_one.json",
-      "settings": [],
+      "settings": ["personifi", "personifi_1", "function_button", "touch_panel"],
+      "assistants": ["phone", "google", "alexa"],
       "eq": {
         "path": "club",
         "presets": "jbl_club_one",
@@ -95,6 +66,7 @@
         "video": [197, 53, 80, 250]
       },
       "settings": ["smart_audio_video", "voice_aware"],
+      "assistants": ["phone", "google", "alexa"],
       "auto_off": "v2",
       "auto_off_minutes": [15, 30, 60, 120],
       "eq": {
@@ -125,6 +97,7 @@
         "video": [197, 53, 80, 250]
       },
       "settings": ["smart_audio_video", "voice_aware"],
+      "assistants": ["phone", "google", "alexa"],
       "auto_off": "v2",
       "auto_off_minutes": [15, 30, 60, 120],
       "eq": {
@@ -154,7 +127,9 @@
         "audio": [256, 53, 150],
         "video": [197, 53, 80]
       },
-      "settings": ["smart_audio_video", "voice_aware"],
+      "settings": ["smart_audio_video", "voice_aware", "function_button", "touch_panel", "anc_style"],
+      "assistants": ["phone", "google", "alexa"],
+      "hotword": true,
       "auto_off": "v2",
       "auto_off_minutes": [15, 30, 60, 120],
       "eq": {
@@ -185,6 +160,8 @@
         "video": [197, 41, 120]
       },
       "settings": ["smart_audio_video", "voice_aware", "find_buds", "gestures"],
+      "assistants": ["phone", "google", "alexa"],
+      "hotword": true,
       "auto_off": "v2",
       "auto_off_minutes": [15, 30, 60, 120],
       "eq": {
@@ -214,6 +191,7 @@
         "video": [197, 46, 120]
       },
       "settings": ["smart_audio_video", "voice_aware", "find_buds", "gestures"],
+      "assistants": ["phone", "google", "alexa"],
       "auto_off": "v2",
       "auto_off_minutes": [15, 30, 60, 120],
       "eq": {
@@ -243,6 +221,7 @@
         "video": [197, 46, 120]
       },
       "settings": ["smart_audio_video", "voice_aware", "find_buds", "gestures"],
+      "assistants": ["phone", "google", "alexa"],
       "auto_off": "v2",
       "auto_off_minutes": [15, 30, 60, 120],
       "eq": {
@@ -272,6 +251,7 @@
         "video": [197, 46, 120]
       },
       "settings": ["smart_audio_video", "voice_aware", "find_buds", "gestures"],
+      "assistants": ["phone", "google", "alexa"],
       "auto_off": "v2",
       "auto_off_minutes": [15, 30, 60, 120],
       "eq": {
@@ -301,6 +281,7 @@
         "video": [197, 46, 120]
       },
       "settings": ["smart_audio_video", "balance", "voice_aware", "find_buds", "gestures"],
+      "assistants": ["phone", "google", "alexa"],
       "auto_off": "v2",
       "auto_off_minutes": [15, 30, 60, 120],
       "eq": {
@@ -330,7 +311,9 @@
         "audio": [256, 46, 280],
         "video": [197, 46, 80]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "find_buds", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "find_buds", "gestures", "fit_test", "aa_level"],
+      "assistants": ["phone", "google", "alexa"],
+      "hotword": true,
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -359,7 +342,8 @@
         "audio": [256, 46, 280],
         "video": [197, 46, 120]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "gestures", "touch_panel"],
+      "assistants": ["phone", "google"],
       "gesture_noise": 13,
       "eq": {
         "path": "a2",
@@ -387,7 +371,8 @@
         "audio": [256, 46, 280],
         "video": [197, 46, 120]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "find_buds", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "find_buds", "gestures", "ear_tips", "function_button", "touch_panel"],
+      "assistants": ["phone", "google"],
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -406,6 +391,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "WaveControl",
+      "find": "status",
       "family": "direct",
       "noise": "modes",
       "modes": ["ambient_aware", "talk_thru"],
@@ -435,6 +421,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "WaveControl",
+      "find": "status",
       "family": "direct",
       "noise": "modes",
       "modes": ["ambient_aware", "talk_thru"],
@@ -464,6 +451,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "WaveControl",
+      "find": "status",
       "family": "direct",
       "noise": "modes",
       "modes": ["ambient_aware", "talk_thru"],
@@ -506,7 +494,9 @@
         "audio": [256, 53, 150],
         "video": [197, 46, 80]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "speak_to_chat", "gestures", "low_volume_eq"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "speak_to_chat", "gestures", "low_volume_eq", "psap", "auracast", "personifi", "personifi_2", "le_audio", "aa_level", "function_button", "touch_panel"],
+      "assistants": ["phone", "google", "alexa"],
+      "hotword": true,
       "gesture_noise": 13,
       "eq": {
         "path": "a2",
@@ -535,7 +525,9 @@
         "audio": [256, 46, 280],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "find_buds", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "find_buds", "gestures", "personifi", "personifi_2", "le_audio"],
+      "assistants": ["phone", "google", "alexa"],
+      "hotword": true,
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -554,6 +546,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "TourPro2Control",
+      "find": "status",
       "family": "direct",
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
@@ -565,7 +558,9 @@
         "audio": [256, 46, 280],
         "video": [197, 46, 80]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "find_buds", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "find_buds", "gestures", "psap", "case_pages", "case_brightness", "case_notifications", "case_screen_saver", "case_clock", "fit_test", "case_info", "auracast", "personifi", "personifi_2", "le_audio", "case_find", "aa_level", "function_button", "touch_panel"],
+      "assistants": ["phone", "google", "alexa"],
+      "hotword": true,
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -584,6 +579,7 @@
       "connect": "BLE",
       "platform": "Rtk",
       "control": "Tune520BTControl",
+      "find": "status",
       "family": "direct",
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
@@ -594,7 +590,7 @@
         "audio": [256, 46, 150],
         "video": [197, 46, 80]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "function_button", "touch_panel"],
       "eq": {
         "path": "segment",
         "presets": "jbl_tune_520bt",
@@ -611,6 +607,7 @@
       "connect": "BLE",
       "platform": "Rtk",
       "control": "Tune520BTControl",
+      "find": "status",
       "family": "direct",
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
@@ -621,7 +618,7 @@
         "audio": [256, 46, 150],
         "video": [197, 46, 80]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "function_button", "touch_panel"],
       "eq": {
         "path": "segment",
         "presets": "jbl_tune_520bt",
@@ -638,6 +635,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "Tune720BTControl",
+      "find": "status",
       "family": "direct",
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
@@ -649,7 +647,7 @@
         "audio": [256, 46, 120],
         "video": [197, 46, 90]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "function_button", "touch_panel"],
       "eq": {
         "path": "a2_q10",
         "presets": "jbl_tune_720bt",
@@ -677,6 +675,7 @@
         "video": [197, 46, 80]
       },
       "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "find_buds", "gestures"],
+      "assistants": ["phone", "google"],
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -706,6 +705,8 @@
         "video": [197, 46, 80]
       },
       "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "find_buds", "gestures"],
+      "assistants": ["phone", "google", "alexa"],
+      "alexa_after": "2.0.0",
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -719,11 +720,13 @@
     },
     {
       "name": "JBL TUNE BUDS",
+      "reports": ["data/jbl/reports/20B9_6.1.0.txt"],
       "pids": ["20B9", "20BA"],
       "kind": "earbuds",
       "connect": "BLE",
       "platform": "Bes",
       "control": "TuneBudsControl",
+      "find": "status",
       "family": "direct",
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
@@ -735,6 +738,8 @@
         "video": [197, 46, 80]
       },
       "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "find_buds", "gestures"],
+      "assistants": ["phone", "google", "alexa"],
+      "alexa_after": "4.0.0",
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -753,6 +758,7 @@
       "connect": "BLE",
       "platform": "Rtk",
       "control": "Tune520BTControl",
+      "find": "status",
       "family": "direct",
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
@@ -763,7 +769,7 @@
         "audio": [256, 46, 150],
         "video": [197, 46, 80]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "function_button", "touch_panel"],
       "eq": {
         "path": "segment",
         "presets": "jbl_tune_525bt",
@@ -794,7 +800,10 @@
         "audio": [256, 53, 125],
         "video": [197, 46, 50]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "low_volume_eq", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "low_volume_eq", "gestures", "psap", "personifi", "personifi_2", "aa_level", "function_button", "touch_panel"],
+      "assistants": ["phone", "google", "alexa"],
+      "assistant_headband": true,
+      "hotword": true,
       "eq": {
         "path": "a2_q10",
         "series": "live",
@@ -825,7 +834,10 @@
         "audio": [256, 53, 150],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "low_volume_eq", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "low_volume_eq", "gestures", "psap", "personifi", "personifi_2", "aa_level", "function_button", "touch_panel"],
+      "assistants": ["phone", "google", "alexa"],
+      "assistant_headband": true,
+      "hotword": true,
       "eq": {
         "path": "a2_q10",
         "series": "live",
@@ -842,6 +854,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "SoundGearSenseControl",
+      "find": "status",
       "family": "direct",
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
@@ -896,6 +909,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "LiveBeam3Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
@@ -907,7 +921,7 @@
         "video": [197, 46, 80]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "find_buds", "gestures", "adaptive_anc", "auto_compensation", "low_volume_eq"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "find_buds", "gestures", "adaptive_anc", "auto_compensation", "low_volume_eq", "psap", "case_pages", "case_brightness", "case_notifications", "case_screen_saver", "case_language", "case_clock", "fit_test", "case_wake", "case_info", "auracast", "personifi", "case_find", "anc_level", "aa_level", "leakage_comp", "ear_canal_comp"],
       "auto_off": "feature",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -926,6 +940,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "LiveFlex3Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["anc"],
@@ -937,7 +952,7 @@
         "video": [197, 46, 100]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "find_buds", "gestures", "adaptive_anc", "auto_compensation", "low_volume_eq"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "find_buds", "gestures", "adaptive_anc", "auto_compensation", "low_volume_eq", "case_pages", "case_brightness", "case_notifications", "case_screen_saver", "case_language", "case_clock", "case_wake", "case_info", "auracast", "personifi", "case_find", "anc_level", "leakage_comp", "ear_canal_comp"],
       "auto_off": "feature",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -960,7 +975,7 @@
       "auto_off": "feature",
       "auto_off_minutes": [30, 60, 120],
       "config": "jbl_quantum_360x.json",
-      "settings": [],
+      "settings": ["quantum_dials"],
       "eq": {
         "path": "a2_q10",
         "presets": "jbl_quantum_360",
@@ -981,7 +996,7 @@
       "auto_off": "feature",
       "auto_off_minutes": [30, 60, 120],
       "config": "jbl_quantum_360p.json",
-      "settings": [],
+      "settings": ["quantum_dials"],
       "eq": {
         "path": "a2_q10",
         "presets": "jbl_quantum_360",
@@ -1012,7 +1027,10 @@
         "audio": [256, 53, 125],
         "video": [197, 46, 50]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "low_volume_eq", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "low_volume_eq", "gestures", "psap", "personifi", "personifi_2", "aa_level", "function_button", "touch_panel"],
+      "assistants": ["phone", "google", "alexa"],
+      "assistant_headband": true,
+      "hotword": true,
       "eq": {
         "path": "a2_q10",
         "series": "live",
@@ -1024,15 +1042,17 @@
     },
     {
       "name": "JBL Wave Buds 2",
-      "pids": ["2100"],
+      "pids": ["2100"], "reports": ["data/jbl/reports/2100_2.9.0_0.24.2.txt"],
       "kind": "earbuds",
       "connect": "BLE",
       "platform": "Bes",
       "control": "WaveBuds2Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "config": "jbl_wave_buds_2.json",
+      "ui4_gestures": {"left": {"ambient": [11, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [10, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"ambient": [11, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [10, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 280],
         "audio": [256, 46, 280],
@@ -1057,10 +1077,12 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "WaveFlex2Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["ambient_aware", "talk_thru"],
       "config": "jbl_wave_flex_2.json",
+      "ui4_gestures": {"left": {"ambient": [13, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"ambient": [13, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 280],
         "audio": [256, 46, 280],
@@ -1085,6 +1107,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "TuneBuds2Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
@@ -1095,7 +1118,7 @@
         "video": [197, 46, 80]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "gestures", "adaptive_anc", "auto_compensation"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "gestures", "adaptive_anc", "auto_compensation", "auracast", "personifi", "anc_level", "aa_level", "leakage_comp", "ear_canal_comp"],
       "auto_off": "feature",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -1114,6 +1137,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "TuneFlex2Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
@@ -1125,7 +1149,7 @@
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "gestures", "adaptive_anc", "auto_compensation"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "gestures", "adaptive_anc", "auto_compensation", "ear_tips", "auracast", "personifi", "anc_level", "leakage_comp", "ear_canal_comp"],
       "auto_off": "feature",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -1144,6 +1168,7 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "TuneBeam2Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
@@ -1154,7 +1179,7 @@
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "gestures", "adaptive_anc", "auto_compensation"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "gestures", "adaptive_anc", "auto_compensation", "auracast", "personifi", "anc_level", "aa_level", "leakage_comp", "ear_canal_comp"],
       "auto_off": "feature",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -1233,7 +1258,7 @@
       "auto_off": "feature",
       "auto_off_minutes": [30, 60, 120],
       "config": "jbl_quantum_360.json",
-      "settings": [],
+      "settings": ["quantum_dials"],
       "eq": {
         "path": "a2_q10",
         "presets": "jbl_quantum_360",
@@ -1250,10 +1275,12 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "VibeFlex2Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["ambient_aware", "talk_thru"],
       "config": "jbl_vibe_flex_2.json",
+      "ui4_gestures": {"left": {"ambient": [13, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"ambient": [13, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 280],
         "audio": [256, 46, 280],
@@ -1278,10 +1305,12 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "VibeBuds2Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "config": "jbl_vibe_buds_2.json",
+      "ui4_gestures": {"left": {"ambient": [11, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [10, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"ambient": [11, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [10, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 280],
         "audio": [256, 46, 280],
@@ -1314,13 +1343,14 @@
       "auto_off_minutes": [30, 60, 120],
       "auto_play_pause": true,
       "config": "jbl_tour_one_m3.json",
+      "ui4_gestures": {"left": {"ambient": [11, 4, null, null]}, "right": {"playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 130, 230],
         "audio": [256, 53, 130, 230],
         "video": [197, 46, 100, 200]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "adaptive_anc", "auto_compensation", "low_volume_eq"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "adaptive_anc", "auto_compensation", "low_volume_eq", "psap", "case_pages", "case_brightness", "case_notifications", "case_screen_saver", "case_language", "case_wake", "case_info", "case_clock", "personifi", "le_audio", "case_find", "case_unlock", "anc_level", "aa_level"],
       "eq": {
         "path": "p4",
         "series": "tour",
@@ -1354,7 +1384,8 @@
         "audio": [256, 53, 150],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "low_volume_eq", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "low_volume_eq", "gestures", "psap", "personifi", "personifi_2", "aa_level", "function_button", "touch_panel"],
+      "assistants": ["phone", "google"],
       "eq": {
         "path": "a2_q10",
         "series": "live",
@@ -1371,6 +1402,7 @@
       "connect": "BLE",
       "platform": "Rtk",
       "control": "Tune520BTControl",
+      "find": "status",
       "family": "direct",
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
@@ -1381,7 +1413,7 @@
         "audio": [256, 46, 150],
         "video": [197, 46, 80]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "function_button", "touch_panel"],
       "eq": {
         "path": "segment",
         "presets": "jbl_tune_527bt",
@@ -1408,7 +1440,8 @@
         "audio": [256, 46, 280],
         "video": [197, 46, 120]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "gestures"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "gestures", "touch_panel"],
+      "assistants": ["phone", "google"],
       "gesture_noise": 13,
       "eq": {
         "path": "a2",
@@ -1430,6 +1463,7 @@
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "config": "jbl_sense_lite.json",
+      "ui4_gestures": {"left": {"volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 200, 200],
         "audio": [256, 46, 200, 200],
@@ -1458,6 +1492,7 @@
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "config": "jbl_endurance_zone.json",
+      "ui4_gestures": {"left": {"volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 220, 600],
         "audio": [226, 46, 220, 600],
@@ -1543,6 +1578,7 @@
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "config": "jbl_soundgear_clips.json",
+      "ui4_gestures": {"left": {"volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 280],
         "audio": [256, 46, 280],
@@ -1641,7 +1677,7 @@
       }
     },
     {
-      "name": "JBL Endurance Peak 4",
+      "name": "JBL Endurance Peak 4", "reports": ["data/jbl/reports/2151_26.13.10.txt", "data/jbl/reports/2151_26.4.10.txt"],
       "pids": ["2151"],
       "kind": "earbuds",
       "connect": "BLE",
@@ -1649,16 +1685,18 @@
       "control": "EndurancePeak4Control",
       "family": "p4",
       "security": 2,
+      "scan_first": true,
       "noise": "mode4",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "config": "jbl_endurance_peak_4.json",
+      "ui4_gestures": {"left": {"ambient": [11, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"ambient": [11, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 280, 400],
         "audio": [256, 46, 280, 400],
         "video": [197, 46, 120, 400]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "personifi", "le_audio", "anc_level", "aa_level"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -1682,13 +1720,14 @@
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "config": "jbl_sense_pro.json",
+      "ui4_gestures": {"left": {"volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 280, 200],
         "audio": [256, 46, 280, 200],
         "video": [197, 46, 120, 200]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "find_buds"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "find_buds", "personifi", "personifi_open", "le_audio"],
       "eq": {
         "path": "p4",
         "series": "soundgear",
@@ -1705,17 +1744,19 @@
       "connect": "BLE",
       "platform": "Bes",
       "control": "TuneBeam2Control",
+      "find": "status",
       "family": "feature",
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "config": "jbl_tune_255nc.json",
+      "ui4_gestures": {"left": {"ambient": [11, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}, "right": {"ambient": [11, 4, 0, 161], "volume": [1, 2, 0, 161], "playback": [8, 5, 6, 161], "none": [0, 0, 0, 0]}},
       "smart_audio_video": {
         "normal": [197, 46, 280],
         "audio": [256, 46, 280],
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "adaptive_anc", "auto_compensation"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "adaptive_anc", "auto_compensation", "auracast", "personifi", "anc_level", "aa_level", "leakage_comp", "ear_canal_comp"],
       "auto_off": "feature",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -1745,7 +1786,7 @@
         "audio": [256, 46, 150],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "le_audio"],
       "eq": {
         "path": "p4",
         "series": "tune",
@@ -1773,7 +1814,7 @@
         "audio": [256, 46, 150],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "le_audio"],
       "eq": {
         "path": "p4",
         "series": "tune",
@@ -1801,7 +1842,7 @@
         "audio": [256, 46, 120],
         "video": [197, 46, 90]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "le_audio"],
       "eq": {
         "path": "p4",
         "series": "tune",
@@ -1831,7 +1872,7 @@
         "audio": [256, 53, 150],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "spatial"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "spatial", "personifi", "le_audio"],
       "eq": {
         "path": "p4",
         "presets": "jbl_tune_670nc",
@@ -1863,7 +1904,7 @@
         "audio": [256, 53, 150],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "spatial"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "spatial", "personifi", "le_audio"],
       "eq": {
         "path": "p4",
         "presets": "jbl_tune_670nc",
@@ -1885,7 +1926,7 @@
       "family": "p4",
       "security": 1,
       "config": "jbl_smart_tx.json",
-      "settings": [],
+      "settings": ["case_brightness", "case_screen_saver", "case_language", "case_wake", "case_clock", "case_find"],
       "eq": {
         "path": "p4",
         "series": "tour",
@@ -1916,7 +1957,7 @@
         "video": [197, 46, 100, 200]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "adaptive_anc", "auto_compensation"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "adaptive_anc", "auto_compensation", "case_pages", "case_brightness", "case_notifications", "case_screen_saver", "case_language", "case_wake", "case_info", "case_clock", "personifi", "le_audio", "case_find", "case_unlock", "anc_level", "aa_level"],
       "eq": {
         "path": "p4",
         "series": "live",
@@ -1948,7 +1989,7 @@
         "video": [197, 46, 100, 200]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "adaptive_anc", "auto_compensation", "low_volume_eq"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "adaptive_anc", "auto_compensation", "low_volume_eq", "psap", "case_pages", "case_brightness", "case_notifications", "case_screen_saver", "case_language", "case_wake", "case_info", "case_clock", "personifi", "le_audio", "case_find", "case_unlock", "anc_level", "aa_level"],
       "eq": {
         "path": "p4",
         "series": "live",
@@ -1977,7 +2018,7 @@
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "find_buds", "adaptive_anc", "auto_compensation", "low_volume_eq"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "find_buds", "adaptive_anc", "auto_compensation", "low_volume_eq", "psap", "case_pages", "case_notifications", "case_wake", "case_info", "fit_test", "personifi", "le_audio", "case_find", "case_unlock", "anc_level", "aa_level"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2008,7 +2049,7 @@
         "video": [197, 46, 120, 270]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "find_buds", "adaptive_anc", "auto_compensation", "low_volume_eq"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "find_buds", "adaptive_anc", "auto_compensation", "low_volume_eq", "psap", "case_pages", "case_notifications", "case_wake", "case_info", "fit_test", "personifi", "le_audio", "case_find", "case_unlock", "anc_level", "aa_level"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2041,7 +2082,7 @@
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "find_buds", "adaptive_anc", "auto_compensation", "low_volume_eq"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "hi_res", "find_buds", "adaptive_anc", "auto_compensation", "low_volume_eq", "psap", "case_pages", "case_notifications", "case_wake", "case_info", "personifi", "le_audio", "case_find", "case_unlock", "anc_level", "aa_level"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2073,7 +2114,7 @@
         "audio": [256, 53, 150],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "spatial"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "spatial", "personifi", "le_audio"],
       "eq": {
         "path": "p4",
         "presets": "jbl_tune_670nc",
@@ -2103,7 +2144,7 @@
         "audio": [256, 46, 150],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "le_audio"],
       "eq": {
         "path": "p4",
         "series": "tune",
@@ -2131,7 +2172,7 @@
         "audio": [256, 46, 150],
         "video": [197, 46, 100]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "le_audio"],
       "eq": {
         "path": "p4",
         "series": "tune",
@@ -2159,7 +2200,7 @@
         "audio": [256, 46, 120],
         "video": [197, 46, 90]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "le_audio"],
       "eq": {
         "path": "p4",
         "series": "tune",
@@ -2187,7 +2228,7 @@
         "video": [197, 46, 120, 270]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds", "anc_level", "aa_level", "touch_sensitivity"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2217,7 +2258,7 @@
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds", "anc_level", "aa_level", "touch_sensitivity"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2247,7 +2288,7 @@
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds", "aa_level", "touch_sensitivity"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2277,7 +2318,7 @@
         "video": [197, 46, 120, 270]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds", "anc_level", "aa_level", "touch_sensitivity"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2307,7 +2348,7 @@
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds", "anc_level", "aa_level", "touch_sensitivity"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2337,7 +2378,7 @@
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "find_buds", "aa_level", "touch_sensitivity"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2367,7 +2408,7 @@
         "video": [197, 46, 120, 270]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "fit_test", "personifi", "le_audio", "aa_level", "touch_sensitivity"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2399,7 +2440,7 @@
         "video": [197, 46, 120]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "find_buds", "case_pages", "fit_test", "personifi", "le_audio", "aa_level", "touch_sensitivity"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2429,7 +2470,7 @@
         "video": [197, 46, 120, 430]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "find_buds"],
+      "settings": ["smart_audio_video", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "speak_to_chat", "find_buds", "ear_tips", "personifi", "personifi_open", "le_audio", "aa_level", "touch_sensitivity"],
       "auto_off": "p4",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -2458,7 +2499,8 @@
         "audio": [256, 53, 150, 400],
         "video": [197, 41, 100, 250]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "voice_aware"],
+      "settings": ["smart_audio_video", "voice_prompts", "voice_aware", "anc_style"],
+      "anc_sub_modes": ["everyday", "active"],
       "eq": {
         "path": "airoha",
         "presets": "jbl_club_pro+_tws",
@@ -2541,7 +2583,8 @@
         "audio": [228, 46, 280, 400],
         "video": [197, 46, 120, 400]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "find_buds"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "find_buds", "fit_test", "aa_level"],
+      "assistants": ["phone", "google", "alexa"],
       "eq": {
         "path": "airoha",
         "presets": "jbl_live_free_2_tws",
@@ -2571,7 +2614,8 @@
         "audio": [226, 46, 280, 400],
         "video": [197, 46, 120, 250]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "find_buds"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "find_buds", "fit_test", "aa_level"],
+      "assistants": ["phone", "google", "alexa"],
       "eq": {
         "path": "airoha",
         "presets": "jbl_reflect_aero",
@@ -2597,7 +2641,8 @@
       "auto_off": "race",
       "auto_off_minutes": [30, 60, 120],
       "auto_play_pause": true,
-      "settings": ["voice_prompts", "balance", "voice_aware", "find_buds"],
+      "settings": ["voice_prompts", "balance", "voice_aware", "find_buds", "fit_test", "aa_level"],
+      "assistants": ["phone", "google", "alexa"],
       "eq": {
         "path": "airoha",
         "presets": "jbl_quantum_tws",
@@ -2636,9 +2681,10 @@
       "name": "JBL Tune 670NC",
       "pids": ["20B5", "20B6"],
       "kind": "headphones",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "Tune670ncControl",
+      "le_audio": true,
       "family": "airoha",
       "noise": "race",
       "config": "jbl_tune_670nc.json",
@@ -2651,6 +2697,7 @@
         "video": [197, 46, 100, 250]
       },
       "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "assistants": ["phone", "google", "alexa"],
       "eq": {
         "path": "airoha",
         "presets": "jbl_tune_670nc",
@@ -2664,9 +2711,10 @@
       "name": "JBL Tune 770NC",
       "pids": ["20B7", "20B8"],
       "kind": "headphones",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "Tune770ncControl",
+      "le_audio": true,
       "family": "airoha",
       "noise": "race",
       "config": "jbl_tune_770nc.json",
@@ -2678,7 +2726,8 @@
         "audio": [256, 53, 150, 250],
         "video": [197, 46, 100, 250]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "le_audio"],
+      "assistants": ["phone", "google", "alexa"],
       "eq": {
         "path": "airoha",
         "presets": "jbl_tune_670nc",
@@ -2709,7 +2758,7 @@
         "video": [197, 46, 120, 400]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "find_buds"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "spatial", "sound_effect", "audio_limiter", "hi_res", "find_buds", "psap", "case_pages", "case_brightness", "case_notifications", "case_screen_saver", "case_language", "case_wake", "case_info", "case_clock", "fit_test", "personifi", "case_find", "anc_level", "aa_level", "adaptive_anc", "auto_compensation"],
       "reports": ["data/jbl/reports/20F1_v8.1.5.txt", "data/jbl/reports/20F1_v8.1.5_0.4.1.txt"],
       "eq": {
         "path": "airoha",
@@ -2717,14 +2766,15 @@
         "range": [-6, 6],
         "design": false,
         "card": "EQCard",
-        "calibrate": false
+        "calibrate": false,
+        "eq_settings2": true
       }
     },
     {
       "name": "JBL Quantum910X",
       "pids": ["209E"],
       "kind": "headphones",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "Quantum910Control",
       "family": "airoha",
@@ -2749,7 +2799,7 @@
       "name": "JBL Quantum910P",
       "pids": ["20A3"],
       "kind": "headphones",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "Quantum910Control",
       "family": "airoha",
@@ -2774,7 +2824,7 @@
       "name": "JBL Quantum910",
       "pids": ["2089"],
       "kind": "headphones",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "Quantum910Control",
       "family": "airoha",
@@ -2796,15 +2846,17 @@
       }
     },
     {
-      "name": "JBL Tour Pro 3",
+      "name": "JBL Tour Pro 3", "reports": ["data/jbl/reports/20F2_v6.0.1.txt", "data/jbl/reports/20F2_case_wallpaper_notes_issue1.txt"],
       "pids": ["20F2"],
       "kind": "earbuds",
       "connect": "BT",
       "platform": "Airoha",
       "control": "TourPro3LeControl",
+      "le_audio": true,
       "family": "airoha",
       "noise": "race",
       "config": "jbl_tour_pro_3.json",
+      "airoha_gestures": "ui4",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "auto_off": "race",
       "auto_off_minutes": [30, 60, 120],
@@ -2815,7 +2867,7 @@
         "video": [197, 46, 120, 400]
       },
       "effects": ["standard", "treble", "bass"],
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "hi_res"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "sound_effect", "audio_limiter", "hi_res", "psap", "case_pages", "case_brightness", "case_notifications", "case_screen_saver", "case_language", "case_wake", "case_info", "case_clock", "fit_test", "personifi", "le_audio", "case_find", "anc_level", "aa_level", "adaptive_anc", "auto_compensation"],
       "eq": {
         "path": "airoha",
         "series": "tour",
@@ -2829,12 +2881,13 @@
       "name": "JBL Endurance Race 2",
       "pids": ["2110"],
       "kind": "earbuds",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "EnduranceRace2Control",
       "family": "airoha",
       "noise": "race",
       "config": "jbl_endurance_race_2.json",
+      "airoha_gestures": "ui4",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "auto_off": "race",
       "auto_off_minutes": [30, 60, 120],
@@ -2855,14 +2908,16 @@
     },
     {
       "name": "JBL Wave Beam 2",
+      "reports": ["data/jbl/reports/20FE_Wave_Beam_2_0.23.1.txt", "data/jbl/reports/20FE_Wave_Beam_2_0.24.2.txt"],
       "pids": ["20FE"],
       "kind": "earbuds",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "WaveBeam2Control",
       "family": "airoha",
       "noise": "race",
       "config": "jbl_wave_beam_2.json",
+      "airoha_gestures": "ui4",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "auto_off": "race",
       "auto_off_minutes": [30, 60, 120],
@@ -2885,12 +2940,13 @@
       "name": "JBL Vibe Beam 2",
       "pids": ["2102"],
       "kind": "earbuds",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "VibeBeam2Control",
       "family": "airoha",
       "noise": "race",
       "config": "jbl_vibe_beam_2.json",
+      "airoha_gestures": "ui4",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "auto_off": "race",
       "auto_off_minutes": [30, 60, 120],
@@ -2913,7 +2969,7 @@
       "name": "JBL Tune 775NC",
       "pids": ["2123"],
       "kind": "headphones",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "Tune770ncControl",
       "family": "airoha",
@@ -2927,7 +2983,8 @@
         "audio": [256, 53, 150, 250],
         "video": [197, 46, 100, 250]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "le_audio"],
+      "assistants": ["phone", "google"],
       "eq": {
         "path": "airoha",
         "presets": "jbl_tune_775nc",
@@ -2941,7 +2998,7 @@
       "name": "JBL Tune 777NC",
       "pids": ["215D"],
       "kind": "headphones",
-      "connect": "BLE",
+      "connect": "BT",
       "platform": "Airoha",
       "control": "Tune770ncControl",
       "family": "airoha",
@@ -2955,7 +3012,8 @@
         "audio": [256, 53, 150, 250],
         "video": [197, 46, 100, 250]
       },
-      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound"],
+      "settings": ["smart_audio_video", "voice_prompts", "balance", "voice_aware", "safe_sound", "le_audio"],
+      "assistants": ["phone", "google"],
       "eq": {
         "path": "airoha",
         "presets": "jbl_tune_775nc",
@@ -2973,9 +3031,10 @@
       "platform": "Bes",
       "control": "Live220SdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "old",
       "modes": ["ambient_aware", "talk_thru"],
-      "settings": [],
+      "settings": ["function_button", "touch_panel"],
       "auto_off": "v1",
       "eq": {
         "path": "club",
@@ -2993,10 +3052,11 @@
       "platform": "Bes",
       "control": "Live300TwsSdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "old",
       "modes": ["ambient_aware", "talk_thru"],
       "auto_play_pause": true,
-      "settings": ["find_buds"],
+      "settings": ["find_buds", "function_button", "touch_panel", "gestures_old"],
       "auto_off": "v1",
       "eq": {
         "path": "club",
@@ -3014,9 +3074,10 @@
       "platform": "Bes",
       "control": "Live220SdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "old",
       "modes": ["ambient_aware", "talk_thru"],
-      "settings": [],
+      "settings": ["function_button", "touch_panel"],
       "auto_off": "v1",
       "eq": {
         "path": "club",
@@ -3034,9 +3095,10 @@
       "platform": "Bes",
       "control": "Live220SdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "old",
       "modes": ["ambient_aware", "talk_thru"],
-      "settings": [],
+      "settings": ["function_button", "touch_panel"],
       "auto_off": "v1",
       "eq": {
         "path": "club",
@@ -3054,9 +3116,10 @@
       "platform": "Bes",
       "control": "Live220SdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "old",
       "modes": ["anc"],
-      "settings": [],
+      "settings": ["function_button", "touch_panel"],
       "eq": {
         "path": "club",
         "presets": "jbl_live650btnc",
@@ -3073,9 +3136,10 @@
       "platform": "Bes",
       "control": "Club700SdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "old",
       "modes": ["ambient_aware", "talk_thru"],
-      "settings": [],
+      "settings": ["function_button", "touch_panel"],
       "auto_off": "v1",
       "eq": {
         "path": "club",
@@ -3093,9 +3157,10 @@
       "platform": "Bes",
       "control": "Club950SdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "old",
       "modes": ["ambient_aware", "talk_thru"],
-      "settings": [],
+      "settings": ["function_button", "touch_panel"],
       "auto_off": "v1",
       "eq": {
         "path": "club",
@@ -3113,6 +3178,7 @@
       "platform": "Bes",
       "control": "LiveProPlusSdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "old",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "auto_play_pause": true,
@@ -3122,7 +3188,8 @@
         "audio": [256, 53, 200],
         "video": [197, 41, 150]
       },
-      "settings": ["smart_audio_video"],
+      "settings": ["smart_audio_video", "function_button", "touch_panel", "anc_style"],
+      "anc_sub_modes": ["everyday", "travel", "active"],
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -3141,6 +3208,7 @@
       "platform": "Bes",
       "control": "BesSdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "modes",
       "modes": ["ambient_aware", "talk_thru"],
       "auto_play_pause": true,
@@ -3150,7 +3218,7 @@
         "audio": [256, 53, 280],
         "video": [197, 41, 120]
       },
-      "settings": ["smart_audio_video", "find_buds"],
+      "settings": ["smart_audio_video", "find_buds", "function_button", "touch_panel"],
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -3169,6 +3237,7 @@
       "platform": "Bes",
       "control": "UAProjectSdkControl",
       "family": "direct",
+      "assistants": ["phone", "google", "alexa"],
       "noise": "modes",
       "modes": ["anc", "ambient_aware", "talk_thru"],
       "auto_play_pause": true,
@@ -3178,7 +3247,8 @@
         "audio": [256, 53, 150],
         "video": [197, 53, 80]
       },
-      "settings": ["smart_audio_video"],
+      "settings": ["smart_audio_video", "function_button", "touch_panel", "anc_style"],
+      "anc_sub_modes": ["everyday", "active"],
       "auto_off": "v2",
       "auto_off_minutes": [30, 60, 120],
       "eq": {
@@ -3188,6 +3258,32 @@
         "design": false,
         "calibrate": true
       }
+    }
+  ],
+  "avnera": [
+    {
+      "name": "Everest Elite 100",
+      "pid": "1002"
+    },
+    {
+      "name": "Everest Elite 150NC",
+      "pid": "1003"
+    },
+    {
+      "name": "Everest Elite 300",
+      "pid": "1004"
+    },
+    {
+      "name": "Everest Elite 700",
+      "pid": "1005"
+    },
+    {
+      "name": "Everest Elite 750NC",
+      "pid": "1006"
+    },
+    {
+      "name": "Reflect Aware",
+      "pid": "1001"
     }
   ]
 }

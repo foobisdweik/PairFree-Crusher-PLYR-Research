@@ -27,19 +27,49 @@ HELP = TO_ROOT + "README.md#help-add-your-model"
 def brands():
     """The generator for each brand, in the order the README lists them."""
     import gen_1more_table
+    import gen_beyerdynamic_table
     import gen_apple_table
+    import gen_baseus_table
     import gen_bose_table
     import gen_earfun_table
+    import gen_fairbuds_table
     import gen_cambridge_table
+    import gen_dell_table
+    import gen_oneplus_table
+    import gen_sennheiser_table
+    import gen_skullcandy_table
+    import gen_huawei_table
+    import gen_jabra_table
     import gen_jbl_table
     import gen_models_table
+    import gen_philips_table
+    import gen_ugreen_table
+    import gen_edifier_table
+    import gen_vivo_table
+    import gen_denon_table
+    import gen_hoco_table
+    import gen_lenovo_table
+    import gen_shokz_table
+    import gen_goboult_table
+    import gen_technics_table
+    import gen_boat_table
+    import gen_honor_table
+    import gen_epos_table
+    import gen_walkers_table
+    import gen_tozo_table
+    import gen_xiaomi_table
+    import gen_kz_table
+    import gen_motorola_table
+    import gen_teufel_table
+    import gen_yandex_table
+    import gen_moondrop_table
     import gen_nothing_table
     import gen_pixel_table
     import gen_qcy_table
     import gen_samsung_table
     import gen_sony_table
     import gen_soundcore_table
-    return [gen_models_table, gen_soundcore_table, gen_samsung_table, gen_sony_table, gen_bose_table, gen_jbl_table, gen_apple_table, gen_nothing_table, gen_pixel_table, gen_qcy_table, gen_1more_table, gen_earfun_table, gen_cambridge_table]
+    return [gen_models_table, gen_soundcore_table, gen_samsung_table, gen_sony_table, gen_bose_table, gen_jbl_table, gen_apple_table, gen_nothing_table, gen_pixel_table, gen_qcy_table, gen_1more_table, gen_earfun_table, gen_cambridge_table, gen_oneplus_table, gen_sennheiser_table, gen_jabra_table, gen_skullcandy_table, gen_huawei_table, gen_baseus_table, gen_dell_table, gen_fairbuds_table, gen_moondrop_table, gen_yandex_table, gen_beyerdynamic_table, gen_teufel_table, gen_motorola_table, gen_kz_table, gen_xiaomi_table, gen_tozo_table, gen_walkers_table, gen_epos_table, gen_honor_table, gen_boat_table, gen_goboult_table, gen_technics_table, gen_hoco_table, gen_lenovo_table, gen_shokz_table, gen_philips_table, gen_ugreen_table, gen_edifier_table, gen_vivo_table, gen_denon_table]
 
 
 def summary():

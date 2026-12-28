@@ -20,7 +20,8 @@ PairFree yet.
 - **Gadgetbridge** ([codeberg.org/Freeyourgadget/Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge),
   AGPL-3.0: facts only, never its code), which supports the Air S, Air Pro 4 and Free Pro 3 over the Qualcomm
   frames, read on 2026-11-03 (commit 562ae7700189) as a check. Its command numbers agree with EarFun's app;
-  where its EQ differs, EarFun's app is followed (section 6, `docs/UPSTREAM.md`).
+  where its EQ differs, EarFun's app is followed (section 6, `docs/UPSTREAM.md`). Its Air Pro 4 in-ear detection
+  switch (`0349` 00 on, 01 off; read `034A`) agrees with EarFun's app on TW600 (`VIRTUAL_TESTING.md`).
 
 ## 2. Connection
 
@@ -32,6 +33,14 @@ EarFun's app picks the model from the product id in the earbuds' Bluetooth LE ad
 address (`BtEngine.scanResult`). PairFree matches the Bluetooth name instead, whole (`data/earfun/devices.json`),
 so it needs no scan permission; every name in EarFun's table is distinct, except where two chips share a
 name (section 5).
+
+A renamed pair (issue #428) is placed the way the app finds it: the app scans every advert, looks for the paired classic address written out in the
+advert's bytes, takes what follows as the product id and compares it with each model's (`BtEngine.scanResult`, `DeviceType.getType`,
+`matchPid`, the last byte of the record dropped). PairFree does the same when the user asks on the connect screen ("Find renamed earbuds", it asks for
+`BLUETOOTH_SCAN` then); `EarfunAdvertRule` reads the whole record, whatever its company id, and `pids` in `data/earfun/devices.json` hold the ids.
+The ids are the ones the app's code gives as plain numbers and no other model shares: the Air Pro 2, Air Life, Clip, Wave Life, Tune Pro and the ATVEL
+models have none in the data (the app's constants are not plain numbers in the decompiled code, or two models share one), so those are left to a device report.
+No recording of an EarFun advert exists yet; the rule is tested on synthetic records only.
 
 EarFun's app queues its commands and sends one at a time. PairFree does the same: a read waits up to 1 s for
 its answer, then 50 ms pass before the next frame; a change is read again 3 s later.
@@ -86,7 +95,7 @@ and shows a setting once its read has answered.
 | Volume limit | `54` / `53` | `23 20` / `23 25` | 1 90 dB, 2 80, 3 70, 4 60, 5 50, 0 off |
 | Auto power-off | `48` / `47` | `21 30` / `21 35` | per model (`values.auto_off`); never is `FF` |
 | Spatial audio | | `21 90` / `21 95` | |
-| In the ear | `4A` / `49` | | Air Pro 4+ and 5: bit 0 set turns pausing off, bit 1 answering calls; the other bits are written back as read |
+| In the ear | `4A` / `49` | | Air Pro 4 (`in_ear_kind` detection): the whole byte, 0 turns in-ear detection on and 1 off (EarFun's app on TW600; Gadgetbridge's Air Pro 4); one switch, written as 0 or 1. Air Pro 4+ and 5 (the default `in_ear_kind` bits): bit 0 set turns pausing off, bit 1 answering calls; the other bits are written back as read |
 | Find the earbuds | `33` / `32` | `20 50` / `20 55` | Qualcomm bit 0 left, bit 1 right; EarFun a byte each |
 | Touch controls | `0B` / `0A` | `20 70` / `20 75` | below |
 | Touch off | `35` / `34` | `20 60` / `20 65` | Qualcomm 1 both, 2 left, 3 right, 0 none; EarFun a byte each, 1 off |
@@ -165,7 +174,7 @@ EarFun's app only by AI features PairFree does not offer.
 ## 6. EQ
 
 The EQ cannot be read: EarFun's app keeps it on the phone and sends it when the user changes it, never on
-connecting, and PairFree does the same (`EarfunEqTarget`, `restoresOnConnect`).
+connecting, and PairFree does the same (`EarfunBandEq`, `restoresOnConnect`).
 
 Each band goes as one frame (`BaseEquailzerProtocol.sendEq`):
 
@@ -204,20 +213,39 @@ EarFun's app writes `FE 98` and the steps above. PairFree follows EarFun's app (
 - **Controls:** the four gestures on each earbud and, where the model has them, the call gestures; turning the
   touch controls off; on headphones, the buttons.
 - **Device:** two devices, game mode, the microphone, the voice prompt volume and language, the volume limit,
-  auto power-off, pausing and answering calls in the ear, finding the earbuds, sound quality, restart and power
-  off.
+  auto power-off, in-ear detection (the Air Pro 4), pausing and answering calls in the ear (the Air Pro 4+ and 5),
+  finding the earbuds, sound quality, restart and power off.
 
 ## 8. Not yet
 
 - The Qualcomm models' voice prompt languages (voice packs, written like a firmware update).
-- The Clip 2's recorded voice prompt, USB charging on the headphones, the Wave Pro X's spatial audio and second
-  power-off timer, the left-right balance, bass boost, the DAC switch and game EQ (no screen of EarFun's app shows
-  them for the models above, or their read is not known), LE Audio and Fast Pair (lab), Auracast, AI translation,
+- The Clip 2's recorded voice prompt, the Wave Pro X's spatial audio and second power-off timer, LE Audio and Fast Pair (lab), Auracast, AI translation,
   and the codec in use (`4D`).
 - The Qualcomm voice prompt language read: EarFun's app reads it from the frame's length byte
   (`getNormalData(src)` instead of the payload), a slip that does not matter to PairFree, which does not read it.
 
+### 8.1 Built from DeviceType (2026-11-13)
+
+Per model, as `extras` in `devices.json` (from `getFunctionEnable`, the combine groups and the voice protect list): bass enhancement (2340/2345) and manner
+mode (2350/2355) on the Clip and Clip 2, game EQ (2375/2380) and the DAC switch (2390/2395) on the Clip 2, and the left and right balance (a byte, 0 to
+100, 50 the middle; 2330/2335 on EarFun's frame, 86/85 on Qualcomm) on the models whose voice protect screen has it (Clip, Clip 2, Air Pro 4i, Air
+Pro 4+, Air Pro 5, Wave Pro X; the OpenJump's list holds the maximum volume only, which it now offers: its `hearing_protection` was missing). The Wave Pro X
+also has USB charging (100/99), ambient voice (115/114) and the call environment (119/118), switches that are 1 on and 0 off. Switches on EarFun's frame are
+2 on and 1 off. Not built: USB charging on the HP220 and HP300 (EarFun's frame parser has no USB charge command: `getUsbCharge` is the base class's
+empty read; checked: `EarfunProtocolParser`, `HP1000ProtocolParser`), the mic mute (a call control) and the fast pair switch (lab). Which side the balance's
+0 is, the app does not say.
+
+The noise control key's cycle (2071 read, 2076 write, EarFun's frame only): a byte for the left key, one for the right, with a bit for each mode the key cycles through: 1 off,
+2 ambient sound, 4 noise cancelling, 8 wind noise cancelling, 16 adaptive (`EarfunProtocolParser.setKeyCustomNoise`). PairFree shows a switch per mode the model has
+(off always, the others where its noise control lists them) for each key, and keeps at least one on. The volume (2410/2415) is the in-app preview player's, the colour only
+picks a picture, and the fast pair switch is a lab feature: each is in `data/unused_ids.json` with what was checked.
+
 ## 9. Other chips
+
+**Free Pro 2 (issue #398, 2026-12-15).** A user's EarFun Free Pro 2 lists Airoha's serial service (`0099-AABBCCDDEEFF`) and is recognised as EarFun's; it is in `data/earfun/devices.json` as a model PairFree does not cover yet.
+blocked: EarFun Audio 20.1.61 holds no Free Pro 2: its `DeviceType` has 33 products and none is a Free Pro 2 (the Free Pro 3 is `TW400`), no resource or class names it, and the only trace is a background scan filter for a
+Bluetooth name `EarFun Free Pro272` in `BtEngine.startBackgroundScan`; checked: every class of the decompiled app (`DeviceType`, `BtEngine`, `BuildConfig`, the layouts), the only EarFun APK in the reference folder, and the other brands' folders for the model.
+What it takes: an older EarFun app that lists the Free Pro 2 (its parser would be the Airoha one the Air uses, `AirohaProtocolParser`) or a recording of one with the earbuds.
 
 EarFun's app speaks other chips' own protocols to the remaining models: Airoha's RACE (the Air,
 `AirohaProtocolParser`; the Air Pro SV's own commands, `TW306`), WUQI's (`WuqiProtocolParser`: Air 2, Air Pro 2,

@@ -54,6 +54,11 @@ captures/
 *.iml
 .kotlin/
 
+# AppImage packaging output
+*.AppImage
+*.AppImage.zsync
+*.AppDir/
+
 # IDEs and OS
 .idea/
 .vscode/
@@ -75,3 +80,20 @@ docs/research/**/mcu58-flash-*.bin
 # Local Claude Code settings (hooks)
 .claude/settings.local.json
 tools/crusherble/build/
+
+# Agent notes hold personal paths: kept on the owner machine only
+.claude/agents/
+docs/*/AGENTS.md
+
+# The owner's local reminder of the mirror-build command
+Sync.txt
+
+# Logs of tools/verify_all.py
+build-logs/
+
+# flatpak-builder's own build state, and the locally-built binary staged for the Flatpak manifest's "file"
+# source (flatpak/io.github.omegadestroyer.PairFree.yml): never a committed binary.
+.flatpak-builder/
+flatpak/builddir/
+flatpak/repo/
+flatpak/PairFree

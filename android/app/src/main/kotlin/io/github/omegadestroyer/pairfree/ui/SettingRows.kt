@@ -1,33 +1,63 @@
 package io.github.omegadestroyer.pairfree.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import android.content.Context
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.core.net.toUri
 import androidx.compose.ui.unit.dp
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import io.github.omegadestroyer.pairfree.protocol.PickedFiles
+import java.io.IOException
 import io.github.omegadestroyer.pairfree.R
 import io.github.omegadestroyer.pairfree.protocol.Setting
 import io.github.omegadestroyer.pairfree.protocol.SettingChange
 import io.github.omegadestroyer.pairfree.protocol.SettingGroup
 import io.github.omegadestroyer.pairfree.protocol.SettingTab
-import io.github.omegadestroyer.pairfree.ui.theme.Studio
+import io.github.omegadestroyer.pairfree.rows.Rows
+import io.github.omegadestroyer.pairfree.rows.Word
+import io.github.omegadestroyer.pairfree.ui.theme.Look
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** What the file chooser offers for a [Setting.Pick]'s pattern: pictures (GIF where the pattern names it), else MP3. */
+private fun chooserTypes(pattern: String): Array<String> = when {
+    !pattern.startsWith("png") -> arrayOf("audio/mpeg", "application/octet-stream")
+    "gif" in pattern -> arrayOf("image/png", "image/jpeg", "image/gif")
+    else -> arrayOf("image/png", "image/jpeg")
+}
 
 /**
  * A brand's own settings for [tab] ([SettingGroup]), one panel per group: switches, choices that
@@ -36,10 +66,44 @@ import kotlinx.coroutines.delay
  */
 @Composable
 internal fun SettingGroups(groups: List<SettingGroup>, tab: SettingTab, onChange: (SettingChange) -> Unit) {
-    var picking by remember { mutableStateOf<Setting.Choice?>(null) }
+    // The open picker holds the row's key, not the row: the choice shown selected is the earbuds' current one, also when it changes while the picker is open (issue #106: the headphones' own button).
+    var picking by remember { mutableStateOf<String?>(null) }
     var confirming by remember { mutableStateOf<String?>(null) }
+    var typing by remember { mutableStateOf<Setting.Text?>(null) }
+    var confirmingChoice by remember { mutableStateOf<SettingChange.Choice?>(null) }
+    var confirmingToggle by remember { mutableStateOf<SettingChange.Toggle?>(null) }
+    var blockedToggle by remember { mutableStateOf<Setting.Toggle?>(null) }
+    // A Setting.DeviceList open for forgetting a device, and the one entry (its setting's key and the device's id) the user is confirming to forget.
+    var deviceListOpen by remember { mutableStateOf<String?>(null) }
+    var removingDevice by remember { mutableStateOf<Pair<String, String>?>(null) }
+    // A Setting.Presets open for its slots, and the slot the user is editing (new while its id is null) or confirming to delete.
+    var presetsOpen by remember { mutableStateOf<String?>(null) }
+    var presetDraft by remember { mutableStateOf<PresetDraft?>(null) }
+    var deletingPreset by remember { mutableStateOf<Pair<String, String>?>(null) }
     val context = LocalContext.current
-    for (group in groups.filter { it.tab == tab }) {
+    val scope = rememberCoroutineScope()
+    // The row that opened the file chooser; the file is read here and handed to the session through [PickedFiles] (no file is larger than a transfer to earbuds could take).
+    var choosing by remember { mutableStateOf<String?>(null) }
+    val chooser = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val key = choosing
+        choosing = null
+        if (uri != null && key != null) {
+            scope.launch {
+                try {
+                    val (name, bytes) = withContext(Dispatchers.IO) {
+                        val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+                        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        name to bytes
+                    }
+                    if (name != null && bytes != null) onChange(SettingChange.Choice(key, PickedFiles.hold(name, bytes)))
+                } catch (_: IOException) {
+                    // an unreadable file sends nothing
+                }
+            }
+        }
+    }
+    val shown = remember(groups, tab) { groups.filter { it.tab == tab } }
+    for (group in shown) {
         Panel {
             Label(groupTitle(group.key))
             group.settings.forEachIndexed { i, setting ->
@@ -48,71 +112,368 @@ internal fun SettingGroups(groups: List<SettingGroup>, tab: SettingTab, onChange
                     is Setting.Toggle -> SwitchRow(
                         settingTitle(setting.key),
                         setting.on,
-                        { onChange(SettingChange.Toggle(setting.key, it)) },
+                        {
+                            if (setting.blocked) {
+                                blockedToggle = setting
+                            } else {
+                                val change = SettingChange.Toggle(setting.key, it)
+                                if (Rows.words.confirmsChoice(setting.key)) confirmingToggle = change else onChange(change)
+                            }
+                        },
                         note = settingNote(setting.key),
                         enabled = setting.enabled,
                     )
                     is Setting.Choice -> ValueRow(
                         settingTitle(setting.key),
                         setting.value?.let { optionName(setting.key, it) } ?: stringResource(R.string.unknown),
-                        { picking = setting },
+                        { picking = setting.key },
+                        note = settingNote(setting.key),
+                    )
+                    is Setting.Text -> ValueRow(
+                        settingTitle(setting.key),
+                        setting.value.ifEmpty { stringResource(R.string.unknown) },
+                        { typing = setting },
+                        note = settingNote(setting.key),
+                    )
+                    is Setting.Pick -> AppButton(
+                        settingTitle(setting.key),
+                        {
+                            choosing = setting.key
+                            chooser.launch(chooserTypes(setting.extension))
+                        },
+                        Modifier.fillMaxWidth(),
+                        enabled = setting.enabled,
                     )
                     is Setting.Level -> Box(Modifier.alpha(if (setting.enabled) 1f else 0.4f)) {
                         LevelRow(setting) { if (setting.enabled) onChange(it) }
                     }
-                    is Setting.Action -> StudioButton(
-                        stringResource(if (setting.active) actionStop(setting.key) else actionStart(setting.key)),
+                    is Setting.Action -> {
+                    when (Rows.words.behaviour(setting.key)) {
+                        "fit_tone" -> FitTone(setting.active)
+                        "find_tone" -> FindTone(setting.active, group)
+                    }
+                    AppButton(
+                        if (setting.active) actionStopText(setting.key) else actionStartText(setting.key),
                         {
-                            val link = LINKS[setting.key]
+                            val link = Rows.words.link(setting.key)
                             when {
                                 link != null -> try {
                                     context.startActivity(Intent(Intent.ACTION_VIEW, link.toUri()))
                                 } catch (_: ActivityNotFoundException) {
                                     // no browser and no Find Hub: nothing to open
                                 }
-                                setting.key in CONFIRM_KEYS -> confirming = setting.key
+                                Rows.words.confirmsAction(setting.key, setting.active) -> confirming = setting.key
                                 else -> onChange(SettingChange.Press(setting.key))
                             }
                         },
                         Modifier.fillMaxWidth(),
                         primary = setting.active,
-                        destructive = setting.key in CONFIRM_KEYS,
+                        destructive = Rows.words.confirmsAction(setting.key, setting.active) && !Rows.words.harmless(setting.key),
                     )
+                    }
+                    is Setting.DeviceList -> ValueRow(
+                        settingTitle(setting.key),
+                        pluralStringResource(R.plurals.setting_device_count, setting.entries.size, setting.entries.size),
+                        { deviceListOpen = setting.key },
+                        note = settingNote(setting.key),
+                    )
+                    is Setting.Presets -> ValueRow(
+                        settingTitle(setting.key),
+                        setting.slots.firstOrNull { it.id == setting.activeId }?.name ?: stringResource(R.string.unknown),
+                        { presetsOpen = setting.key },
+                        note = settingNote(setting.key),
+                    )
+                    is Setting.Information -> Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(settingTitle(setting.key), Modifier.weight(1f))
+                        Text(
+                            when {
+                                Rows.words.informationInWords(setting.key) -> optionName(setting.key, setting.value)
+                                Rows.words.behaviour(setting.key) == "information_pair" -> optionName(setting.key, setting.value.substringBefore(':')) + ": " + setting.value.substringAfter(':')
+                                else -> setting.value
+                            },
+                            color = Look.colors.secondaryText,
+                        )
+                    }
                 }
             }
-            groupNote(group.key)?.let { Text(it, style = Studio.type.small, color = Studio.colors.secondaryText) }
+            groupNote(group.key)?.let { Text(it, style = Look.type.small, color = Look.colors.secondaryText) }
         }
     }
     confirming?.let { key ->
         ConfirmDialog(
-            title = stringResource(actionStart(key)),
-            body = stringResource(if (key == "power_off") R.string.setting_power_off_body else R.string.setting_restart_body),
-            confirm = stringResource(actionStart(key)),
+            title = actionStartText(key),
+            body = Rows.words.actionConfirmBody(key)?.let { rowText(it) } ?: stringResource(R.string.setting_restart_body),
+            confirm = actionStartText(key),
             onConfirm = { onChange(SettingChange.Press(key)) },
             onDismiss = { confirming = null },
+            destructive = !Rows.words.harmless(key),
+        )
+    }
+    typing?.let { text ->
+        TextEntryDialog(
+            title = settingTitle(text.key),
+            initial = if (Rows.words.textDialog(text.key)?.initialValue == true) text.value else "",
+            hint = Rows.words.textDialog(text.key)?.hint?.let { rowText(Word(it)) } ?: settingTitle(text.key),
+            confirm = Rows.words.textDialog(text.key)?.confirm?.let { rowText(Word(it)) } ?: stringResource(R.string.setting_sh_auracast_code_send),
+            maxLength = text.maxLength,
+            onDone = {
+                val change = SettingChange.Choice(text.key, it)
+                if (Rows.words.confirmsChoice(text.key)) confirmingChoice = change else onChange(change)
+            },
+            onDismiss = { typing = null },
+        )
+    }
+    confirmingChoice?.let { change ->
+        ConfirmDialog(
+            title = settingTitle(change.key),
+            body = Rows.words.choiceConfirmBody(change.key, change.option)?.let { rowText(it) } ?: change.option,
+            confirm = Rows.words.choiceConfirmLabel(change.key)?.let { rowText(it) } ?: stringResource(R.string.setting_sh_peer_delete_confirm),
+            onConfirm = { onChange(change) },
+            onDismiss = { confirmingChoice = null },
             destructive = true,
         )
     }
-    picking?.let { choice ->
+    confirmingToggle?.let { change ->
+        ConfirmDialog(
+            title = settingTitle(change.key),
+            body = Rows.words.choiceConfirmBody(change.key, if (change.on) "on" else "off")?.let { rowText(it) }
+                ?: stringResource(R.string.setting_restart_body),
+            confirm = Rows.words.choiceConfirmLabel(change.key)?.let { rowText(it) }
+                ?: stringResource(R.string.setting_sh_peer_delete_confirm),
+            onConfirm = { onChange(change) },
+            onDismiss = { confirmingToggle = null },
+            destructive = true,
+        )
+    }
+    blockedToggle?.let { setting ->
+        NoticeDialog(
+            title = settingTitle(setting.key),
+            body = Rows.words.blockedNote(setting.key)?.let { rowText(it) } ?: stringResource(R.string.needs_ldac_off),
+            onDismiss = { blockedToggle = null },
+        )
+    }
+    picking?.let { key -> groups.firstOrNull { g -> g.tab == tab && g.settings.any { it.key == key } }?.settings?.firstOrNull { it.key == key } as? Setting.Choice }?.let { choice ->
         PickerDialog(
             title = settingTitle(choice.key),
             options = choice.options,
             selected = choice.value,
             label = { optionName(choice.key, it) },
-            onPick = { onChange(SettingChange.Choice(choice.key, it)) },
+            onPick = { if (Rows.words.confirmsChoice(choice.key)) confirmingChoice = SettingChange.Choice(choice.key, it) else onChange(SettingChange.Choice(choice.key, it)) },
             onDismiss = { picking = null },
         )
     }
+    deviceListOpen?.let { key ->
+        val setting = groups.flatMap { it.settings }.filterIsInstance<Setting.DeviceList>().firstOrNull { it.key == key }
+        if (setting == null) {
+            deviceListOpen = null
+        } else {
+            AppDialog(settingTitle(key), { deviceListOpen = null }) {
+                if (setting.entries.isEmpty()) Text(stringResource(R.string.setting_device_list_empty), color = Look.colors.secondaryText)
+                setting.entries.forEach { entry ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(if (entry.id == setting.thisDeviceId) stringResource(R.string.setting_device_this_phone) else entry.name)
+                            Text(
+                                stringResource(if (entry.connected) R.string.setting_device_connected else R.string.setting_device_not_connected),
+                                style = Look.type.small,
+                                color = Look.colors.secondaryText,
+                            )
+                        }
+                        if (entry.id != setting.thisDeviceId) {
+                            AppButton(stringResource(R.string.setting_device_forget), { removingDevice = key to entry.id }, destructive = true)
+                        }
+                    }
+                }
+                AppButton(stringResource(R.string.close), { deviceListOpen = null }, Modifier.fillMaxWidth())
+            }
+        }
+    }
+    removingDevice?.let { (key, id) ->
+        val entry = groups.flatMap { it.settings }.filterIsInstance<Setting.DeviceList>().firstOrNull { it.key == key }?.entries?.firstOrNull { it.id == id }
+        if (entry == null) {
+            removingDevice = null
+        } else {
+            ConfirmDialog(
+                title = stringResource(R.string.setting_device_forget),
+                body = stringResource(R.string.setting_device_forget_body, entry.name),
+                confirm = stringResource(R.string.setting_device_forget),
+                onConfirm = { onChange(SettingChange.Remove(key, id)); removingDevice = null },
+                onDismiss = { removingDevice = null },
+                destructive = true,
+            )
+        }
+    }
+    presetsOpen?.let { key ->
+        val setting = groups.flatMap { it.settings }.filterIsInstance<Setting.Presets>().firstOrNull { it.key == key }
+        if (setting == null) {
+            presetsOpen = null
+        } else {
+            AppDialog(settingTitle(key), { presetsOpen = null }) {
+                setting.slots.forEach { slot ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f).clickable(role = Role.Button) { presetDraft = PresetDraft(key, slot.id, slot.name, slot.values) }) {
+                            Text(slot.name)
+                            if (slot.id == setting.activeId) Text(stringResource(R.string.setting_preset_active), style = Look.type.small, color = Look.colors.accent)
+                        }
+                        if (slot.id != setting.activeId) {
+                            AppButton(stringResource(R.string.setting_preset_apply), { onChange(SettingChange.Preset(key, slot.id, SettingChange.PresetAction.SELECT)) })
+                        }
+                        AppButton(stringResource(R.string.delete), { deletingPreset = key to slot.id }, destructive = true)
+                    }
+                }
+                if (setting.slots.size < setting.maxSlots) {
+                    AppButton(
+                        stringResource(R.string.setting_preset_new),
+                        { presetDraft = PresetDraft(key, null, "", List(setting.bandCount) { (setting.min + setting.max) / 2 }) },
+                        Modifier.fillMaxWidth(),
+                        primary = true,
+                    )
+                } else {
+                    Text(stringResource(R.string.setting_preset_full, setting.maxSlots), style = Look.type.small, color = Look.colors.secondaryText)
+                }
+                AppButton(stringResource(R.string.close), { presetsOpen = null }, Modifier.fillMaxWidth())
+            }
+        }
+    }
+    deletingPreset?.let { (key, id) ->
+        val slot = groups.flatMap { it.settings }.filterIsInstance<Setting.Presets>().firstOrNull { it.key == key }?.slots?.firstOrNull { it.id == id }
+        if (slot == null) {
+            deletingPreset = null
+        } else {
+            ConfirmDialog(
+                title = stringResource(R.string.delete),
+                body = stringResource(R.string.setting_preset_delete_body, slot.name),
+                confirm = stringResource(R.string.delete),
+                onConfirm = { onChange(SettingChange.Preset(key, id, SettingChange.PresetAction.DELETE)); deletingPreset = null },
+                onDismiss = { deletingPreset = null },
+                destructive = true,
+            )
+        }
+    }
+    presetDraft?.let { draft ->
+        val setting = groups.flatMap { it.settings }.filterIsInstance<Setting.Presets>().firstOrNull { it.key == draft.key }
+        if (setting == null) {
+            presetDraft = null
+        } else {
+            PresetEditor(
+                draft = draft,
+                range = setting.min..setting.max,
+                onChange = { presetDraft = it },
+                onSave = {
+                    onChange(SettingChange.Preset(draft.key, draft.id ?: "", if (draft.id == null) SettingChange.PresetAction.CREATE else SettingChange.PresetAction.SAVE, draft.name, draft.values))
+                    presetDraft = null
+                },
+                onDismiss = { presetDraft = null },
+            )
+        }
+    }
 }
+
+/** What the user is editing for a [Setting.Presets] slot: its setting's [key], its [id] (null for a new slot), [name] and band [values]. */
+private data class PresetDraft(val key: String, val id: String?, val name: String, val values: List<Int>)
+
+/** The dialog that edits one [Setting.Presets] slot's name and band sliders, then sends it as a [SettingChange.Preset] through [onSave]. */
+@Composable
+private fun PresetEditor(draft: PresetDraft, range: IntRange, onChange: (PresetDraft) -> Unit, onSave: () -> Unit, onDismiss: () -> Unit) {
+    val c = Look.colors
+    val shape = Look.shape.control
+    AppDialog(stringResource(if (draft.id == null) R.string.setting_preset_new else R.string.setting_preset_edit), onDismiss) {
+        BasicTextField(
+            value = draft.name,
+            onValueChange = { onChange(draft.copy(name = it.take(PRESET_NAME_MAX))) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(Look.shape.hairline, c.accent, shape)
+                .padding(12.dp),
+            textStyle = Look.type.body.copy(color = c.text),
+            cursorBrush = SolidColor(c.accent),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            decorationBox = { field ->
+                Box {
+                    if (draft.name.isEmpty()) Text(stringResource(R.string.setting_preset_name_hint), color = c.label)
+                    field()
+                }
+            },
+        )
+        draft.values.forEachIndexed { i, value ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.setting_preset_band, i + 1), Modifier.weight(1f))
+                    Text(value.toString(), style = Look.type.number, color = c.accent)
+                }
+                AppSlider(value, range, { newValue -> onChange(draft.copy(values = draft.values.toMutableList().apply { this[i] = newValue })) }, Modifier.fillMaxWidth())
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AppButton(stringResource(R.string.cancel), onDismiss, Modifier.weight(1f))
+            AppButton(stringResource(R.string.save), onSave, Modifier.weight(1f), primary = true, enabled = draft.name.isNotBlank())
+        }
+    }
+}
+
+private const val PRESET_NAME_MAX = 30
+
+/** Sennheiser's fit test measures against a sound the phone plays, as the app's own clip does: a steady low tone, both ears, while the test runs. */
+@Composable
+private fun FitTone(active: Boolean) {
+    val context = LocalContext.current
+    val player = remember { io.github.omegadestroyer.pairfree.hearing.TonePlayer(context) }
+    DisposableEffect(active) {
+        if (active) player.playOnSide(FIT_TONE_HZ, FIT_TONE_DB, FIT_TONE_SECONDS, io.github.omegadestroyer.pairfree.hearing.TonePlayer.BOTH, loop = true) else player.stop()
+        onDispose { player.stop() }
+    }
+}
+
+/** Find my earbuds where the phone makes the sound (Soundcore's Space A40 and others): a loud tone through the earbuds at full media volume, in the ears not muted. */
+@Composable
+private fun FindTone(active: Boolean, group: SettingGroup) {
+    val context = LocalContext.current
+    val player = remember { io.github.omegadestroyer.pairfree.hearing.TonePlayer(context) }
+    fun muted(key: String) = group.settings.filterIsInstance<Setting.Toggle>().any { it.key == key && it.on }
+    val left = !muted("find_mute_left")
+    val right = !muted("find_mute_right")
+    DisposableEffect(active) {
+        if (active) player.begin()
+        onDispose { player.end() }
+    }
+    DisposableEffect(active, left, right) {
+        val side = when {
+            left && right -> io.github.omegadestroyer.pairfree.hearing.TonePlayer.BOTH
+            left -> io.github.omegadestroyer.pairfree.hearing.TonePlayer.LEFT
+            right -> io.github.omegadestroyer.pairfree.hearing.TonePlayer.RIGHT
+            else -> null
+        }
+        if (active && side != null) player.playOnSide(FIND_TONE_HZ, FIND_TONE_DB, 1, side, loop = true) else player.stop()
+        onDispose {} // stopping happens above on every change, and the effect above this one calls player.end() on leave
+    }
+}
+
+private const val FIND_TONE_HZ = 2700f
+private const val FIND_TONE_DB = -3f
+
+private const val FIT_TONE_HZ = 120f
+private const val FIT_TONE_DB = -24f
+private const val FIT_TONE_SECONDS = 30
 
 /** A level: up to five steps as a segmented row, more as a slider with minus and plus that sends once it settles. */
 @Composable
 private fun LevelRow(setting: Setting.Level, onChange: (SettingChange) -> Unit) {
     val title = settingTitle(setting.key)
-    val steps = (setting.min..setting.max).toList()
+    val note = settingNote(setting.key)
+    var open by remember { mutableStateOf(false) }
+    val steps = remember(setting.min, setting.max) { (setting.min..setting.max).toList() }
     if (steps.size <= 5) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title)
+                if (note != null) InfoButton(open) { open = !open }
+            }
+            if (note != null && open) Text(note, style = Look.type.small, color = Look.colors.secondaryText)
             Segmented(steps, setting.value, { levelName(setting.key, it, setting.max) }, { onChange(SettingChange.Level(setting.key, it)) }, primary = false)
         }
         return
@@ -127,870 +488,58 @@ private fun LevelRow(setting: Setting.Level, onChange: (SettingChange) -> Unit) 
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f))
-            Text(levelName(setting.key, current, setting.max), style = Studio.type.number, color = Studio.colors.accent)
+            Text(title, Modifier.weight(1f, fill = false))
+            if (note != null) InfoButton(open) { open = !open }
+            Spacer(Modifier.weight(1f))
+            Text(levelName(setting.key, current, setting.max), style = Look.type.number, color = Look.colors.accent)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StepButton(plus = false, { pending = (current - 1).coerceAtLeast(setting.min) }, enabled = current > setting.min)
-            StudioSlider(current, setting.min..setting.max, { pending = it }, Modifier.weight(1f), description = title, origin = levelOrigin(setting))
-            StepButton(plus = true, { pending = (current + 1).coerceAtMost(setting.max) }, enabled = current < setting.max)
+        if (note != null && open) Text(note, style = Look.type.small, color = Look.colors.secondaryText)
+        Physical {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StepButton(plus = false, { pending = (current - 1).coerceAtLeast(setting.min) }, enabled = current > setting.min)
+                AppSlider(current, setting.min..setting.max, { pending = it }, Modifier.weight(1f), description = title, origin = levelOrigin(setting))
+                StepButton(plus = true, { pending = (current + 1).coerceAtMost(setting.max) }, enabled = current < setting.max)
+            }
         }
     }
 }
 
-/** The slider's centre for levels that run from one side to the other, such as balance. */
-private fun levelOrigin(setting: Setting.Level): Int =
-    if (setting.key == "balance" || setting.key == "clear_bass" || setting.key.startsWith("eq_")) (setting.min + setting.max) / 2 else setting.min
+/** The slider's centre for levels that run from one side to the other, such as balance (data/<brand>/rows.json says which). */
+private fun levelOrigin(setting: Setting.Level): Int = if (Rows.words.levelFromMiddle(setting.key)) (setting.min + setting.max) / 2 else setting.min
 
 private const val SEND_AFTER_MS = 300L
 
-private val TOUCH_SIDES = setOf("left", "right", "whole", "case", "dial")
-
-/** Actions the user confirms first: restarting and powering off the earbuds (EarFun's). */
-private val CONFIRM_KEYS = setOf("restart", "power_off")
-
-/** Actions that open another app or a page instead of sending anything: Google's Find Hub for Pixel Buds. */
-private val LINKS = mapOf("find_hub" to "https://www.google.com/android/find")
-
-@Composable
-private fun groupTitle(key: String): String = stringResource(
-    when (key) {
-        "noise" -> R.string.setting_group_noise
-        "sound" -> R.string.setting_group_sound
-        "touch" -> R.string.setting_group_touch
-        "ambient_customize" -> R.string.setting_group_ambient_customize
-        "calls" -> R.string.setting_group_calls
-        "connection" -> R.string.connection
-        "other" -> R.string.setting_group_other
-        "sound_effects" -> R.string.setting_group_sound_effects
-        "noise_adaptive" -> R.string.setting_group_noise_adaptive
-        "find" -> R.string.find_earbuds
-        "find_hub" -> R.string.setting_group_find_hub
-        "light" -> R.string.setting_group_light
-        "touch_left" -> R.string.setting_group_touch_left
-        "touch_right" -> R.string.setting_group_touch_right
-        "touch_case" -> R.string.setting_group_touch_case
-        "touch_dial" -> R.string.setting_group_touch_dial
-        "touch_buttons" -> R.string.touch_controls
-        "sleep" -> R.string.setting_group_sleep
-        "sleep_sound" -> R.string.setting_group_sleep_sound
-        "attention" -> R.string.setting_group_attention
-        "ef_quality" -> R.string.setting_group_sound_quality
-        "power" -> R.string.setting_group_power
-        "ef_buttons" -> R.string.setting_group_buttons
-        "ca_eq" -> R.string.setting_ca_eq
-        "ca_connection" -> R.string.connection
-        else -> R.string.setting_group_other
-    },
-)
-
-@Composable
-private fun groupNote(key: String): String? = when (key) {
-    "find" -> stringResource(R.string.setting_find_note)
-    "find_hub" -> stringResource(R.string.setting_find_hub_note)
-    "touch_dial" -> stringResource(R.string.setting_group_touch_dial_note)
-    "ef_quality" -> stringResource(R.string.setting_ef_quality_note)
-    "ca_eq" -> stringResource(R.string.setting_ca_eq_note)
-    "ca_connection" -> stringResource(R.string.setting_ca_codec_note)
-    else -> null
-}
-
-@Composable
-private fun settingTitle(key: String): String = when (key) {
-    "ca_ambient" -> stringResource(R.string.setting_ambient_sound)
-    "ca_ambient_level" -> stringResource(R.string.setting_ca_ambient_level)
-    "ca_preset" -> stringResource(R.string.setting_ca_preset)
-    "ca_codec" -> stringResource(R.string.setting_ca_codec)
-    "ca_language" -> stringResource(R.string.setting_ca_language)
-    // The Melomania app labels its five sliders' ends and middle Bass, Mid-Range and Treble.
-    "ca_band_1" -> stringResource(R.string.setting_ca_band_bass)
-    "ca_band_2" -> stringResource(R.string.setting_ca_band, 2)
-    "ca_band_3" -> stringResource(R.string.setting_ca_band_mid)
-    "ca_band_4" -> stringResource(R.string.setting_ca_band, 4)
-    "ca_band_5" -> stringResource(R.string.setting_ca_band_treble)
-    "ca_control_play_pause" -> stringResource(R.string.setting_ca_play_pause)
-    "ca_control_next" -> stringResource(R.string.setting_ca_next)
-    "ca_control_previous" -> stringResource(R.string.setting_ca_previous)
-    "ca_control_volume_up" -> stringResource(R.string.setting_ca_volume_up)
-    "ca_control_volume_down" -> stringResource(R.string.setting_ca_volume_down)
-    "ca_control_accept_call" -> stringResource(R.string.setting_ca_accept_call)
-    "ca_control_reject_call" -> stringResource(R.string.setting_ca_reject_call)
-    "ca_control_end_call" -> stringResource(R.string.setting_ca_end_call)
-    "ca_control_assistant" -> stringResource(R.string.setting_ca_assistant)
-    "ca_control_ambient" -> stringResource(R.string.setting_ca_ambient_control)
-    "ambient_sound" -> stringResource(R.string.setting_ambient_sound)
-    "anc" -> stringResource(R.string.setting_anc)
-    "ambient_aware" -> stringResource(R.string.setting_ambient_aware)
-    "talk_thru" -> stringResource(R.string.setting_talk_thru)
-    "adaptive" -> stringResource(R.string.setting_adaptive_audio)
-    "adaptive_level" -> stringResource(R.string.setting_adaptive_level)
-    "conversation_awareness" -> stringResource(R.string.setting_conversation_awareness)
-    "personalized_volume" -> stringResource(R.string.setting_personalized_volume)
-    "press_speed" -> stringResource(R.string.setting_press_speed)
-    "hold_duration" -> stringResource(R.string.setting_hold_duration)
-    "volume_swipe" -> stringResource(R.string.setting_volume_swipe)
-    "volume_swipe_length" -> stringResource(R.string.setting_volume_swipe_length)
-    "ear_detection" -> stringResource(R.string.setting_ear_detection)
-    "allow_off" -> stringResource(R.string.setting_allow_off)
-    "microphone" -> stringResource(R.string.setting_microphone)
-    "sleep_detection" -> stringResource(R.string.setting_sleep_detection)
-    "in_case_tone" -> stringResource(R.string.setting_in_case_tone)
-    "crown_reversed" -> stringResource(R.string.setting_crown_reversed)
-    "chime_volume" -> stringResource(R.string.setting_chime_volume)
-    "call_press_once" -> stringResource(R.string.setting_call_press_once)
-    "cycle_off" -> stringResource(R.string.setting_cycle_mode, stringResource(R.string.action_off))
-    "cycle_anc" -> stringResource(R.string.setting_cycle_mode, stringResource(R.string.setting_anc))
-    "cycle_transparency" -> stringResource(R.string.setting_cycle_mode, stringResource(R.string.anc_transparency))
-    "cycle_adaptive" -> stringResource(R.string.setting_cycle_mode, stringResource(R.string.scene_adaptive))
-    "auto_off" -> stringResource(R.string.auto_shutdown)
-    "sleep_timer" -> stringResource(R.string.setting_sleep_timer)
-    "sleep_noise_canceling" -> stringResource(R.string.setting_sleep_noise_canceling)
-    "sleep_listening_mode" -> stringResource(R.string.setting_sleep_listening_mode)
-    "sleep_default_listening_mode" -> stringResource(R.string.setting_sleep_default_listening_mode)
-    "sleep_noise_canceling_prompt" -> stringResource(R.string.setting_sleep_noise_canceling_prompt)
-    "sleep_listening_mode_prompt" -> stringResource(R.string.setting_sleep_listening_mode_prompt)
-    "sleep_auto_power_off_prompt" -> stringResource(R.string.setting_sleep_auto_power_off_prompt)
-    "sleep_calls_during_bluetooth" -> stringResource(R.string.setting_sleep_calls_during_bluetooth)
-    "power_off_timer" -> stringResource(R.string.setting_power_off_timer)
-    "light_mode" -> stringResource(R.string.setting_light_mode)
-    "light_colour" -> stringResource(R.string.setting_light_colour)
-    "relieve_pressure" -> stringResource(R.string.setting_relieve_pressure)
-    "ambient_volume" -> stringResource(R.string.setting_ambient_volume)
-    "voice_focus" -> stringResource(R.string.setting_voice_focus)
-    "extra_loud" -> stringResource(R.string.setting_extra_loud)
-    "anc_level" -> stringResource(R.string.setting_anc_level)
-    "noise_one_earbud" -> stringResource(R.string.setting_noise_one_earbud)
-    "voice_detect" -> stringResource(R.string.setting_voice_detect)
-    "voice_detect_wait" -> stringResource(R.string.setting_voice_detect_wait)
-    "balance" -> stringResource(R.string.setting_balance)
-    "ambient_custom" -> stringResource(R.string.setting_ambient_custom)
-    "ambient_custom_left" -> stringResource(R.string.setting_ambient_custom_left)
-    "ambient_custom_right" -> stringResource(R.string.setting_ambient_custom_right)
-    "ambient_custom_tone" -> stringResource(R.string.setting_ambient_custom_tone)
-    "touch_controls" -> stringResource(R.string.touch_controls)
-    "touch_single" -> stringResource(R.string.setting_touch_single)
-    "touch_double" -> stringResource(R.string.setting_touch_double)
-    "touch_triple" -> stringResource(R.string.setting_touch_triple)
-    "touch_hold" -> stringResource(R.string.setting_touch_hold)
-    "touch_double_call" -> stringResource(R.string.setting_touch_double_call)
-    "touch_hold_call" -> stringResource(R.string.setting_touch_hold_call)
-    "hold_left" -> stringResource(R.string.setting_hold_side, stringResource(R.string.left))
-    "hold_right" -> stringResource(R.string.setting_hold_side, stringResource(R.string.right))
-    "hold_cycle" -> stringResource(R.string.setting_hold_cycle)
-    "hold_cycle_left" -> stringResource(R.string.setting_hold_cycle_side, stringResource(R.string.left))
-    "hold_cycle_right" -> stringResource(R.string.setting_hold_cycle_side, stringResource(R.string.right))
-    "edge_double_tap" -> stringResource(R.string.setting_edge_double_tap)
-    "extra_clear_call" -> stringResource(R.string.setting_extra_clear_call)
-    "sidetone" -> stringResource(R.string.setting_sidetone)
-    "call_path" -> stringResource(R.string.setting_call_path)
-    "seamless_connection" -> stringResource(R.string.setting_seamless_connection)
-    "voice_wakeup" -> stringResource(R.string.setting_voice_wakeup)
-    "auto_pause" -> stringResource(R.string.setting_auto_pause)
-    "siren_detect" -> stringResource(R.string.setting_siren_detect)
-    "adaptive_volume" -> stringResource(R.string.setting_adaptive_volume)
-    "conversation_boost" -> stringResource(R.string.setting_conversation_boost)
-    "wind_reduction" -> stringResource(R.string.setting_wind_reduction)
-    "speak_to_chat" -> stringResource(R.string.setting_speak_to_chat)
-    "clear_bass" -> stringResource(R.string.setting_clear_bass)
-    "dsee" -> stringResource(R.string.setting_dsee)
-    "pause_taken_off" -> stringResource(R.string.setting_pause_taken_off)
-    "voice_guidance" -> stringResource(R.string.setting_voice_guidance)
-    "connection_priority" -> stringResource(R.string.setting_sony_connection_priority)
-    "assign_left" -> stringResource(R.string.setting_sony_assign_side, stringResource(R.string.left))
-    "assign_right" -> stringResource(R.string.setting_sony_assign_side, stringResource(R.string.right))
-    "assign_custom" -> stringResource(R.string.setting_sony_assign_custom)
-    "assign_c" -> stringResource(R.string.setting_sony_assign_c)
-    "assign_nc_amb" -> stringResource(R.string.setting_sony_assign_nc_amb)
-    "spatial_audio_mode" -> stringResource(R.string.setting_bose_spatial_audio)
-    "bose_button_0" -> stringResource(R.string.setting_bose_button_noise)
-    "bose_button_2" -> stringResource(R.string.setting_bose_button_assistant)
-    "bose_button_3" -> stringResource(R.string.setting_bose_button_shortcut_side, stringResource(R.string.right))
-    "bose_button_4" -> stringResource(R.string.setting_bose_button_shortcut_side, stringResource(R.string.left))
-    "bose_button_16" -> stringResource(R.string.setting_bose_button_action)
-    "bose_button_128" -> stringResource(R.string.setting_bose_button_shortcut)
-    "audio_mode" -> stringResource(R.string.setting_audio_mode)
-    "anr" -> stringResource(R.string.setting_anr)
-    "noise_level" -> stringResource(R.string.setting_noise_level)
-    "eq_bass" -> stringResource(R.string.setting_eq_bass)
-    "eq_low_mid" -> stringResource(R.string.setting_eq_low_mid)
-    "eq_mid" -> stringResource(R.string.setting_eq_mid)
-    "eq_high_mid" -> stringResource(R.string.setting_eq_high_mid)
-    "eq_treble" -> stringResource(R.string.setting_eq_treble)
-    "multipoint" -> stringResource(R.string.setting_multipoint)
-    "auto_answer" -> stringResource(R.string.setting_auto_answer)
-    "voice_prompts" -> stringResource(R.string.setting_voice_prompts)
-    "jbl_smart_audio_video" -> stringResource(R.string.setting_jbl_smart_audio_video)
-    "jbl_voice_aware" -> stringResource(R.string.setting_jbl_voice_aware)
-    "jbl_safe_sound" -> stringResource(R.string.setting_jbl_safe_sound)
-    "jbl_spatial" -> stringResource(R.string.setting_jbl_spatial)
-    "jbl_call_effect" -> stringResource(R.string.setting_jbl_call_effect)
-    "jbl_audio_limiter" -> stringResource(R.string.setting_jbl_audio_limiter)
-    "jbl_speak_to_chat" -> stringResource(R.string.setting_jbl_speak_to_chat)
-    "jbl_hi_res" -> stringResource(R.string.setting_jbl_hi_res)
-    "jbl_touch_left", "jbl_touch_right" -> stringResource(R.string.touch_controls)
-    "jbl_adaptive_anc" -> stringResource(R.string.setting_jbl_adaptive_anc)
-    "jbl_low_volume_eq" -> stringResource(R.string.setting_jbl_low_volume_eq)
-    "jbl_auto_compensation" -> stringResource(R.string.setting_jbl_auto_compensation)
-    "sidetone_level" -> stringResource(R.string.setting_sidetone)
-    "find_mute_left" -> stringResource(R.string.setting_find_mute, stringResource(R.string.left))
-    "find_mute_right" -> stringResource(R.string.setting_find_mute, stringResource(R.string.right))
-    // SOUNDPEATS (SoundpeatsSettings)
-    "sp_dynamic_eq" -> stringResource(R.string.setting_sp_dynamic_eq)
-    "sp_dynamic_bass" -> stringResource(R.string.setting_dynamic_bass)
-    "sp_movie_mode" -> stringResource(R.string.setting_movie_mode)
-    "sp_spatial_audio" -> stringResource(R.string.setting_sp_spatial_audio)
-    "sp_dolby" -> stringResource(R.string.setting_dolby)
-    "sp_personal_volume" -> stringResource(R.string.setting_personalized_volume)
-    "sp_panoramic_sound" -> stringResource(R.string.setting_panoramic_sound)
-    "sp_volume_balance" -> stringResource(R.string.setting_balance)
-    "sp_hearing_protection" -> stringResource(R.string.setting_hearing_protection)
-    "sp_anc_env_adaptive" -> stringResource(R.string.setting_anc_env_adaptive)
-    "sp_privacy_mode" -> stringResource(R.string.setting_privacy_mode)
-    "sp_fall_detection" -> stringResource(R.string.setting_fall_detection)
-    "sp_light_effect" -> stringResource(R.string.setting_light_effect)
-    "noise_strength" -> stringResource(R.string.setting_noise_strength)
-    "eq_preset" -> stringResource(R.string.setting_eq_preset)
-    "bass_boost" -> stringResource(R.string.setting_bass_boost)
-    "bass_level" -> stringResource(R.string.setting_bass_level)
-    "spatial_audio" -> stringResource(R.string.setting_spatial_audio)
-    "head_tracking" -> stringResource(R.string.setting_head_tracking)
-    "audio_360" -> stringResource(R.string.setting_audio_360)
-    "adjust_sound_fit" -> stringResource(R.string.setting_adjust_sound_fit)
-    "voice_boost" -> stringResource(R.string.setting_voice_boost)
-    "volume_normalization" -> stringResource(R.string.setting_volume_normalization)
-    "loud_noise_reduction" -> stringResource(R.string.setting_loud_noise_reduction)
-    "neck_stretch" -> stringResource(R.string.setting_neck_stretch)
-    "codec" -> stringResource(R.string.setting_codec)
-    "custom_eq" -> stringResource(R.string.setting_custom_eq)
-    // Google Pixel Buds (PixelSession)
-    "adaptive_noise" -> stringResource(R.string.setting_adaptive_noise)
-    "volume_eq" -> stringResource(R.string.setting_volume_eq)
-    "conversation_detection" -> stringResource(R.string.setting_conversation_detection)
-    "mono" -> stringResource(R.string.setting_mono)
-    "volume_notifications" -> stringResource(R.string.setting_volume_notifications)
-    "case_sounds" -> stringResource(R.string.setting_case_sounds)
-    "bud_return_sound" -> stringResource(R.string.setting_bud_return_sound)
-    "head_gestures" -> stringResource(R.string.setting_head_gestures)
-    "call_mute" -> stringResource(R.string.setting_tap_mute)
-    "translate_anc" -> stringResource(R.string.setting_translate_anc)
-    "adaptive_sound" -> stringResource(R.string.setting_adaptive_sound)
-    "shared_mode" -> stringResource(R.string.setting_shared_mode)
-    "loudness_compensation" -> stringResource(R.string.setting_loudness_compensation)
-    "attention_alerts" -> stringResource(R.string.setting_attention_alerts)
-    "baby_cry" -> stringResource(R.string.setting_baby_cry)
-    "dog_bark" -> stringResource(R.string.setting_dog_bark)
-    "siren" -> stringResource(R.string.setting_siren)
-    "anc_scene" -> stringResource(R.string.setting_anc_scene)
-    "anc_scene_level" -> stringResource(R.string.setting_anc_scene_level)
-    "transparency_strength" -> stringResource(R.string.setting_transparency_strength)
-    "dynamic_eq" -> stringResource(R.string.setting_dynamic_eq)
-    "sleep_mode" -> stringResource(R.string.setting_sleep_mode)
-    "wind_detection" -> stringResource(R.string.setting_wind_detection)
-    "led" -> stringResource(R.string.setting_led)
-    "transparency_mode" -> stringResource(R.string.setting_transparency_mode)
-    "connection_mode" -> stringResource(R.string.setting_connection_mode)
-    "smart_playback" -> stringResource(R.string.setting_smart_playback)
-    "voice_command" -> stringResource(R.string.setting_voice_command)
-    "ear_return" -> stringResource(R.string.setting_ear_return)
-    "volume_limit" -> stringResource(R.string.setting_volume_limit)
-    // Sony (SonySession, set 2)
-    "power_saving" -> stringResource(R.string.setting_power_saving)
-    "sound_leakage_reduction" -> stringResource(R.string.setting_sound_leakage_reduction)
-    "voice_contents" -> stringResource(R.string.setting_voice_contents)
-    "upmix_cinema" -> stringResource(R.string.setting_upmix_cinema)
-    "battery_voice" -> stringResource(R.string.setting_battery_voice)
-    "power_sound" -> stringResource(R.string.setting_power_sound)
-    "ult_beep" -> stringResource(R.string.setting_ult_beep)
-    "bgm_effect" -> stringResource(R.string.setting_bgm_effect)
-    "voice_guidance_volume" -> stringResource(R.string.setting_voice_guidance_volume)
-    // EarFun (EarfunSession)
-    "ef_anc_mode" -> stringResource(R.string.setting_ef_anc_mode)
-    "ef_ambient_mode" -> stringResource(R.string.setting_transparency_mode)
-    "ef_prompt_volume", "prompt_volume" -> stringResource(R.string.setting_ef_prompt_volume)
-    "ef_hearing_protection" -> stringResource(R.string.setting_hearing_protection)
-    "ef_touch_lock", "ef_touch_lock_left", "ef_touch_lock_right" -> stringResource(R.string.setting_ef_touch_lock)
-    "ef_ldac" -> "LDAC"
-    "ef_aptx" -> "aptX"
-    "ef_aptx_adaptive" -> "aptX Adaptive"
-    "ef_aptx_lossless" -> "aptX Lossless"
-    "ef_voice_language" -> stringResource(R.string.setting_ef_voice_language)
-    "restart" -> stringResource(R.string.setting_restart)
-    "power_off" -> stringResource(R.string.setting_power_off)
-    else -> jblP5Title(key) ?: sonyGeneralTitle(key) ?: buttonTitle(key) ?: touchTitle(key) ?: if (key.startsWith("bose_button_")) stringResource(R.string.setting_bose_button_shortcut) else key
-}
-
-/**
- * A gesture row of the form touch_<gesture>[_call]_<side> (Nothing's: left, right, whole, dial for the CMF Buds
- * Pro 2's case dial, which is pressed and turned rather than tapped, or case for the Ear (3)'s case button), by its
- * gesture; on headphones the gesture also names the button, roller or slider.
+/*
+ * The words of the rows. Which string names each group, row, option, level and button is data (data/<brand>/rows.json, read by `Rows.words` in android/core,
+ * which the desktop apps use too); these only turn a chosen word into text in the app's language (RowText.kt).
  */
-@Composable
-private fun touchTitle(key: String): String? {
-    val side = key.substringAfterLast('_')
-    if (!key.startsWith("touch_") || side !in TOUCH_SIDES) return null
-    val gesture = key.removePrefix("touch_").removeSuffix("_$side")
-    if (side == "case" || side == "dial") return when (gesture) {
-        "single" -> stringResource(R.string.setting_dial_press)
-        "double" -> stringResource(R.string.setting_dial_double)
-        "triple" -> stringResource(R.string.setting_dial_triple)
-        "hold" -> stringResource(R.string.setting_dial_hold)
-        "turn" -> stringResource(R.string.setting_dial_turn)
-        "double_call" -> stringResource(R.string.setting_dial_double_call)
-        "triple_call" -> stringResource(R.string.setting_dial_triple_call)
-        else -> null
-    }
-    return when (gesture) {
-        "single" -> stringResource(R.string.setting_touch_single)
-        "double" -> stringResource(R.string.setting_touch_double)
-        "triple" -> stringResource(R.string.setting_touch_triple)
-        "hold" -> stringResource(R.string.setting_touch_hold)
-        "double_hold" -> stringResource(R.string.setting_touch_double_hold)
-        "double_call" -> stringResource(R.string.setting_touch_double_call)
-        "triple_call" -> stringResource(R.string.setting_touch_triple_call)
-        "hold_call" -> stringResource(R.string.setting_touch_hold_call)
-        // The headphones' control button, roller and slider (Nothing's).
-        "single_button" -> stringResource(R.string.setting_button_press)
-        "hold_button" -> stringResource(R.string.setting_button_hold)
-        "single_roller" -> stringResource(R.string.setting_roller_press)
-        "hold_roller" -> stringResource(R.string.setting_roller_hold)
-        "single_slider" -> stringResource(R.string.setting_slider)
-        else -> null
-    }
-}
-
-/** A Sony general setting's row, by the title the earbuds gave: one of Sony's names, or their own text (SonySession). */
-@Composable
-private fun sonyGeneralTitle(key: String): String? {
-    if (!key.startsWith("sony_gs_")) return null
-    val title = key.removePrefix("sony_gs_")
-    if (title.startsWith("raw:")) return title.removePrefix("raw:")
-    return when (title) {
-        "TOUCH_PANEL_SETTING" -> stringResource(R.string.setting_touch_panel)
-        "FACETAP_SETTING", "SELECTABLE_FACETAP_SETTING" -> stringResource(R.string.setting_wide_area_tap)
-        "SIDETONE_SETTING" -> stringResource(R.string.setting_sidetone)
-        "TWS_ONE_SIDE_USE_NCASM_SETTING" -> stringResource(R.string.setting_noise_one_earbud)
-        "TAP_SENSITIVITY_SETTING" -> stringResource(R.string.setting_tap_sensitivity)
-        "VOICE_GUIDANCE_SETTING" -> stringResource(R.string.setting_voice_guidance)
-        else -> title.lowercase().removeSuffix("_setting").replace('_', ' ').replaceFirstChar { it.uppercase() }
-    }
-}
-
-/** One of the headphones' buttons and a gesture on it, from a key such as `ef_button_nc_hold_call` (EarFun's). */
-@Composable
-private fun buttonTitle(key: String): String? {
-    if (!key.startsWith("ef_button_")) return null
-    val rest = key.removePrefix("ef_button_")
-    val button = when (rest.substringBefore('_')) {
-        "plus" -> R.string.setting_ef_button_plus
-        "minus" -> R.string.setting_ef_button_minus
-        else -> R.string.setting_ef_button_nc
-    }
-    val gesture = when (rest.substringAfter('_')) {
-        "double" -> R.string.setting_ef_press_double
-        "hold" -> R.string.setting_ef_press_hold
-        "single_call" -> R.string.setting_ef_press_call
-        "hold_call" -> R.string.setting_ef_hold_call
-        else -> R.string.setting_ef_press
-    }
-    return stringResource(R.string.setting_ef_button, stringResource(button), stringResource(gesture))
-}
 
 @Composable
-private fun settingNote(key: String): String? = when (key) {
-    "relieve_pressure" -> stringResource(R.string.setting_relieve_pressure_note)
-    "voice_focus" -> stringResource(R.string.setting_voice_focus_note)
-    "extra_loud" -> stringResource(R.string.setting_extra_loud_note)
-    "noise_one_earbud" -> stringResource(R.string.setting_noise_one_earbud_note)
-    "voice_detect" -> stringResource(R.string.setting_voice_detect_note)
-    "touch_controls" -> stringResource(R.string.touch_controls_note)
-    "edge_double_tap" -> stringResource(R.string.setting_edge_double_tap_note)
-    "sidetone" -> stringResource(R.string.setting_sidetone_note)
-    "call_path" -> stringResource(R.string.setting_call_path_note)
-    "seamless_connection" -> stringResource(R.string.setting_seamless_connection_note)
-    "wind_reduction" -> stringResource(R.string.setting_wind_reduction_note)
-    "speak_to_chat" -> stringResource(R.string.setting_speak_to_chat_note)
-    "dsee" -> stringResource(R.string.setting_dsee_note)
-    "connection_priority" -> stringResource(R.string.setting_sony_connection_priority_note)
-    "noise_level" -> stringResource(R.string.setting_noise_level_note)
-    "talk_thru" -> stringResource(R.string.setting_talk_thru_note)
-    "adaptive" -> stringResource(R.string.setting_adaptive_audio_note)
-    "adaptive_level" -> stringResource(R.string.setting_adaptive_level_note)
-    "conversation_awareness" -> stringResource(R.string.setting_conversation_awareness_note)
-    "personalized_volume" -> stringResource(R.string.setting_personalized_volume_note)
-    "allow_off" -> stringResource(R.string.setting_allow_off_note)
-    "spatial_audio" -> stringResource(R.string.setting_spatial_audio_note)
-    "sleep_timer" -> stringResource(R.string.setting_sleep_timer_note)
-    "sleep_listening_mode" -> stringResource(R.string.setting_sleep_listening_mode_note)
-    "jbl_smart_audio_video" -> stringResource(R.string.setting_jbl_smart_audio_video_note)
-    "jbl_voice_aware" -> stringResource(R.string.setting_jbl_voice_aware_note)
-    "jbl_safe_sound" -> stringResource(R.string.setting_jbl_safe_sound_note)
-    "jbl_speak_to_chat" -> stringResource(R.string.setting_jbl_speak_to_chat_note)
-    "jbl_touch_left", "jbl_touch_right" -> stringResource(R.string.setting_jbl_touch_note)
-    "jbl_adaptive_anc" -> stringResource(R.string.setting_jbl_adaptive_anc_note)
-    "jbl_low_volume_eq" -> stringResource(R.string.setting_jbl_low_volume_eq_note)
-    "jbl_auto_compensation" -> stringResource(R.string.setting_jbl_auto_compensation_note)
-    "sleep_detection" -> stringResource(R.string.setting_sleep_detection_note)
-    "call_press_once" -> stringResource(R.string.setting_call_press_once_note)
-    "adjust_sound_fit" -> stringResource(R.string.setting_adjust_sound_fit_note)
-    "voice_boost" -> stringResource(R.string.setting_voice_boost_note)
-    "volume_normalization" -> stringResource(R.string.setting_volume_normalization_note)
-    "loud_noise_reduction" -> stringResource(R.string.setting_loud_noise_reduction_note)
-    "neck_stretch" -> stringResource(R.string.setting_neck_stretch_note)
-    "codec" -> stringResource(R.string.setting_codec_note)
-    "custom_eq" -> stringResource(R.string.setting_custom_eq_note)
-    "adaptive_noise" -> stringResource(R.string.setting_adaptive_noise_note)
-    "volume_eq" -> stringResource(R.string.setting_volume_eq_note)
-    "conversation_detection" -> stringResource(R.string.setting_conversation_detection_note)
-    "volume_notifications" -> stringResource(R.string.setting_volume_notifications_note)
-    "case_sounds" -> stringResource(R.string.setting_case_sounds_note)
-    "bud_return_sound" -> stringResource(R.string.setting_bud_return_sound_note)
-    "head_gestures" -> stringResource(R.string.setting_head_gestures_note)
-    "translate_anc" -> stringResource(R.string.setting_translate_anc_note)
-    "adaptive_sound" -> stringResource(R.string.setting_adaptive_sound_note)
-    "shared_mode" -> stringResource(R.string.setting_shared_mode_note)
-    "loudness_compensation" -> stringResource(R.string.setting_loudness_compensation_note)
-    "attention_alerts" -> stringResource(R.string.setting_attention_alerts_note)
-    "sleep_mode" -> stringResource(R.string.setting_sleep_mode_note)
-    "connection_mode" -> stringResource(R.string.setting_connection_mode_note)
-    "ear_return" -> stringResource(R.string.setting_ear_return_note)
-    "power_off_timer" -> stringResource(R.string.setting_power_off_timer_note)
-    "ef_hearing_protection" -> stringResource(R.string.setting_ef_hearing_protection_note)
-    "ef_touch_lock", "ef_touch_lock_left", "ef_touch_lock_right" -> stringResource(R.string.setting_ef_touch_lock_note)
-    "ef_voice_language" -> stringResource(R.string.setting_ef_voice_language_note)
-    "power_off" -> stringResource(R.string.setting_power_off_note)
-    else -> null
-}
+private fun groupTitle(key: String): String = rowText(Rows.words.group(key) ?: Word("setting_group_other"))
 
-/** A JBL customized button page gesture ("jbl_p5_<place>_<gesture>"): where it is and the gesture. */
 @Composable
-private fun jblP5Title(key: String): String? {
-    if (!key.startsWith("jbl_p5_")) return null
-    val (place, gesture) = key.removePrefix("jbl_p5_").split("_", limit = 2).takeIf { it.size == 2 } ?: return null
-    val where = when (place) {
-        "left" -> R.string.setting_jbl_place_left
-        "right" -> R.string.setting_jbl_place_right
-        "multiFunctionalButton" -> R.string.setting_jbl_place_button
-        "ancButton" -> R.string.setting_jbl_place_anc_button
-        "touchPanel" -> R.string.setting_jbl_place_touch_panel
-        else -> return null
-    }
-    val what = when (gesture) {
-        "tap" -> R.string.setting_jbl_gesture_tap
-        "doubleTap" -> R.string.setting_jbl_gesture_double_tap
-        "tripleTap" -> R.string.setting_jbl_gesture_triple_tap
-        "tapAndHold" -> R.string.setting_jbl_gesture_tap_hold
-        "press" -> R.string.setting_jbl_gesture_press
-        "doublePress" -> R.string.setting_jbl_gesture_double_press
-        "triplePress" -> R.string.setting_jbl_gesture_triple_press
-        "pressAndHold" -> R.string.setting_jbl_gesture_press_hold
-        else -> return null
-    }
-    return stringResource(R.string.setting_jbl_place_gesture, stringResource(where), stringResource(what))
-}
+private fun groupNote(key: String): String? = Rows.words.groupNote(key)?.let { rowText(it) }
+
+/** A row's title; a key no table names shows as it is, so a missing word is seen at once. */
+@Composable
+private fun settingTitle(key: String): String = Rows.words.title(key)?.let { rowText(it) } ?: key
+
+@Composable
+private fun settingNote(key: String): String? = Rows.words.note(key)?.let { rowText(it) }
 
 @Composable
 private fun optionName(key: String, option: String): String = LocalContext.current.optionLabel(key, option)
 
-private val DIAL_GESTURES = setOf("single", "double", "triple", "hold", "turn", "double_call", "triple_call")
-private val TOUCH_GESTURES = setOf(
-    "single", "double", "triple", "hold", "double_hold", "double_call", "triple_call", "hold_call",
-    "single_button", "hold_button", "single_roller", "hold_roller", "single_slider",
-)
-
-/** True when [touchTitle] has words for the row: a touch row of a known side and gesture, decided without a composition. */
-private fun isTouchRow(key: String): Boolean {
-    val side = key.substringAfterLast('_')
-    if (!key.startsWith("touch_") || side !in TOUCH_SIDES) return false
-    val gesture = key.removePrefix("touch_").removeSuffix("_$side")
-    return gesture in if (side == "case" || side == "dial") DIAL_GESTURES else TOUCH_GESTURES
-}
-
 /** The screens' words for a brand row's [option], as a [Context] function so the home screen widget says the same. */
-internal fun Context.optionLabel(key: String, option: String): String = when {
-    key == "ca_language" -> getString(when (option) {
-        "yue" -> R.string.setting_ca_cantonese
-        "zh" -> R.string.language_zh
-        "fr" -> R.string.language_fr
-        "de" -> R.string.language_de
-        "it" -> R.string.language_it
-        "ja" -> R.string.language_ja
-        "es" -> R.string.language_es
-        else -> R.string.language_en
-    })
-    key == "ca_codec" -> when (option) {
-        "sbc" -> "SBC"
-        "aac" -> "AAC"
-        "aptx" -> "aptX"
-        else -> "AAC + aptX"
-    }
-    key == "ca_preset" -> getString(when (option) {
-        "neutral" -> R.string.setting_ca_neutral
-        "immersive" -> R.string.setting_ca_immersive
-        "rnb" -> R.string.setting_ca_rnb
-        "electronic" -> R.string.setting_ca_electronic
-        "rock" -> R.string.setting_ca_rock
-        else -> R.string.setting_ca_voice
-    })
-    key.startsWith("jbl_p5_") -> getString(
-        when (option) {
-            "ambientSound" -> R.string.setting_jbl_fn_noise
-            "talkThruOnOff" -> R.string.setting_jbl_fn_talk_thru
-            "volumeUp" -> R.string.setting_jbl_fn_volume_up
-            "volumeDown" -> R.string.setting_jbl_fn_volume_down
-            "playPause" -> R.string.setting_jbl_fn_play_pause
-            "nextTrack" -> R.string.setting_jbl_fn_next
-            "previousTrack" -> R.string.setting_jbl_fn_previous
-            "eQOnOff" -> R.string.setting_jbl_fn_eq
-            "spatialSoundOnOff", "spatialSoundControl" -> R.string.setting_jbl_fn_spatial
-            "voiceAwareOnOff" -> R.string.setting_jbl_fn_voice_aware
-            "activateNativeVoiceAssistant" -> R.string.setting_jbl_fn_assistant
-            "none" -> R.string.action_none
-            else -> R.string.action_other
-        },
-    )
-    key == "sp_panoramic_sound" -> getString(
-        when (option) {
-            "music" -> R.string.setting_panoramic_music
-            "movie" -> R.string.setting_panoramic_movie
-            else -> R.string.setting_panoramic_normal
-        },
-    )
-    key == "anc_level" -> getString(if (option == "high") R.string.setting_anc_level_high else R.string.setting_anc_level_low)
-    key == "noise_strength" -> getString(
-        when (option) {
-            "adaptive" -> R.string.scene_adaptive
-            "high" -> R.string.setting_level_high
-            "mid" -> R.string.setting_level_mid
-            "wind" -> R.string.scene_wind
-            else -> R.string.setting_level_low
-        },
-    )
-    key == "eq_preset" -> getString(
-        when (option) {
-            "bass" -> R.string.setting_eq_more_bass
-            "treble" -> R.string.setting_eq_more_treble
-            "voice" -> R.string.setting_eq_voice
-            "custom" -> R.string.setting_eq_custom
-            "dirac" -> R.string.setting_eq_dirac
-            else -> R.string.setting_eq_balanced
-        },
-    )
-    key == "anc_scene" -> getString(
-        when (option) {
-            "adaptive" -> R.string.scene_adaptive
-            "indoor" -> R.string.scene_indoor
-            "commuting" -> R.string.setting_scene_commuting
-            "noisy" -> R.string.setting_scene_noisy
-            else -> R.string.scene_wind
-        },
-    )
-    key == "transparency_mode" -> getString(
-        when (option) {
-            "pass_through" -> R.string.setting_transparency_pass_through
-            "voice" -> R.string.setting_transparency_voice
-            else -> R.string.setting_transparency_normal
-        },
-    )
-    key == "connection_mode" -> when (option) {
-        "ldac" -> "LDAC"
-        "game" -> getString(R.string.action_game_mode)
-        else -> getString(R.string.setting_connection_standard)
-    }
-    key == "smart_playback" -> getString(
-        when (option) {
-            "pause_play" -> R.string.setting_playback_pause_play
-            "pause" -> R.string.setting_playback_pause
-            else -> R.string.setting_level_off
-        },
-    )
-    key == "ear_return" || key == "volume_limit" -> getString(
-        when (option) {
-            "off" -> R.string.setting_level_off
-            "low" -> R.string.setting_level_low
-            "medium" -> R.string.setting_level_medium
-            else -> R.string.setting_level_high
-        },
-    )
-    key == "codec" -> when (option) {
-        "ldac" -> "LDAC"
-        "lhdc" -> "LHDC"
-        else -> getString(R.string.setting_codec_standard)
-    }
-    key == "ef_voice_language" -> getString(
-        when (option) {
-            "japanese" -> R.string.language_ja
-            "chinese" -> R.string.language_zh
-            "german" -> R.string.language_de
-            else -> R.string.language_en
-        },
-    )
-    (key.startsWith("touch_") && isTouchRow(key)) || key.startsWith("ef_button_") -> getString(
-        when (option) {
-            "none" -> R.string.action_none
-            "play_pause" -> R.string.action_play_pause
-            "previous" -> R.string.action_previous
-            "next" -> R.string.action_next
-            "noise_control" -> R.string.action_anc_cycle
-            "voice_assistant" -> R.string.action_voice_assistant
-            "game_mode" -> R.string.action_game_mode
-            "volume_up" -> R.string.action_volume_up
-            "volume_down" -> R.string.action_volume_down
-            "spatial_audio" -> R.string.action_spatial_audio
-            "mic_mute" -> R.string.action_mic_mute
-            "answer_call" -> R.string.action_answer_call
-            "answer_mute" -> R.string.action_answer_mute
-            "hang_up" -> R.string.action_hang_up
-            "volume_control" -> R.string.action_volume_control
-            "eq_preset" -> R.string.action_eq_preset
-            "bass_boost" -> R.string.action_bass_boost
-            "treble_boost" -> R.string.action_treble_boost
-            "previous_next" -> R.string.action_previous_next
-            "volume" -> R.string.action_volume
-            // EarFun's
-            "anc_off" -> R.string.setting_cycle_anc_off
-            "call_repeat" -> R.string.action_call_repeat
-            "power_off" -> R.string.setting_power_off
-            "privacy_mode" -> R.string.action_privacy_mode
-            "multipoint" -> R.string.setting_multipoint
-            "answer_hang_up" -> R.string.action_answer_hang_up
-            "decline_call" -> R.string.action_decline_call
-            "switch_calls" -> R.string.action_switch_calls
-            else -> R.string.action_other
-        },
-    )
-    key == "voice_detect_wait" -> getString(R.string.setting_seconds, option.toIntOrNull() ?: 0)
-    key == "ef_anc_mode" -> when (option) {
-        "level1", "level2", "level3", "level4" -> getString(R.string.scene_level, option.last().digitToInt())
-        "anc1" -> getString(R.string.setting_ef_anc_number, 1)
-        "anc2" -> getString(R.string.setting_ef_anc_number, 2)
-        else -> getString(
-            when (option) {
-                "adaptive" -> R.string.scene_adaptive
-                "ear_adaptive" -> R.string.setting_ef_ear_adaptive
-                "wind" -> R.string.scene_wind
-                "balance" -> R.string.setting_ef_balanced
-                else -> R.string.setting_ef_standard
-            },
-        )
-    }
-    key == "ef_ambient_mode" -> getString(
-        when (option) {
-            "total" -> R.string.setting_ef_ambient_full
-            "natural" -> R.string.setting_ef_ambient_natural
-            else -> R.string.setting_transparency_normal
-        },
-    )
-    key == "bgm_effect" -> getString(
-        when (option) {
-            "small" -> R.string.setting_bgm_small
-            "medium" -> R.string.setting_bgm_medium
-            "large" -> R.string.setting_bgm_large
-            else -> R.string.action_off
-        },
-    )
-    key == "ef_prompt_volume" -> getString(R.string.setting_percent, option.toIntOrNull() ?: 0)
-    key == "ef_hearing_protection" -> option.toIntOrNull()?.let { getString(R.string.setting_ef_db, it) } ?: getString(R.string.action_off)
-    option == "off" && key.startsWith("jbl_") -> getString(R.string.action_off)
-    key == "jbl_speak_to_chat" -> getString(R.string.setting_jbl_after_seconds, option.toIntOrNull() ?: 0)
-    key == "jbl_voice_aware" -> getString(
-        when (option) {
-            "low" -> R.string.setting_level_low
-            "mid" -> R.string.setting_level_mid
-            else -> R.string.setting_level_high
-        },
-    )
-    key == "jbl_smart_audio_video" -> getString(
-        when (option) {
-            "audio" -> R.string.setting_jbl_audio
-            "video" -> R.string.setting_jbl_video
-            else -> R.string.action_off
-        },
-    )
-    key == "jbl_spatial" -> getString(
-        when (option) {
-            "music" -> R.string.setting_jbl_music
-            "game" -> R.string.setting_jbl_game
-            else -> R.string.setting_jbl_movie
-        },
-    )
-    key == "jbl_touch_left" || key == "jbl_touch_right" -> getString(
-        when (option) {
-            "playback" -> R.string.setting_jbl_touch_playback
-            "ambient" -> R.string.setting_jbl_touch_ambient
-            "volume" -> R.string.setting_jbl_touch_volume
-            "voice_assistant" -> R.string.setting_jbl_touch_assistant
-            "none" -> R.string.action_none
-            else -> R.string.action_other
-        },
-    )
-    key == "jbl_call_effect" -> when (option) {
-        "standard" -> getString(R.string.setting_jbl_natural)
-        "treble" -> getString(R.string.setting_eq_more_treble)
-        "bass" -> getString(R.string.setting_eq_more_bass)
-        else -> option
-    }
-    key == "microphone" -> getString(
-        when (option) {
-            "right" -> R.string.setting_microphone_right
-            "left" -> R.string.setting_microphone_left
-            else -> R.string.setting_microphone_automatic
-        },
-    )
-    key == "call_press_once" -> getString(if (option == "hang_up") R.string.setting_call_hang_up else R.string.setting_call_mute)
-    key == "press_speed" || key == "hold_duration" || key == "volume_swipe_length" -> getString(
-        when (option) {
-            "slower" -> R.string.setting_option_slower
-            "slowest" -> R.string.setting_option_slowest
-            "shorter" -> R.string.setting_option_shorter
-            "shortest" -> R.string.setting_option_shortest
-            "longer" -> R.string.setting_option_longer
-            "longest" -> R.string.setting_option_longest
-            else -> R.string.setting_option_default
-        },
-    )
-    key == "sleep_listening_mode" || key == "sleep_default_listening_mode" ->
-        getString(if (option == "local") R.string.setting_sleep_mode_local else R.string.setting_sleep_mode_bluetooth)
-    key == "sleep_timer" -> option.toIntOrNull()?.let { getString(R.string.shutdown_minutes, it) } ?: getString(R.string.action_off)
-    key == "auto_off" && option == "when_taken_off" -> getString(R.string.shutdown_when_taken_off)
-    key == "auto_off" -> option.toIntOrNull()?.let { getString(R.string.shutdown_minutes, it) } ?: getString(R.string.shutdown_never)
-    key == "connection_priority" -> getString(
-        when (option) {
-            "sound_quality" -> R.string.setting_sony_sound_quality
-            "low_latency" -> R.string.setting_sony_low_latency
-            else -> R.string.setting_sony_stable
-        },
-    )
-    key.startsWith("assign_") -> getString(
-        when (option) {
-            "noise_control" -> R.string.action_anc_cycle
-            "noise_control_mic" -> R.string.setting_sony_noise_control_mic
-            "noise_control_listening_mode" -> R.string.setting_sony_noise_control_listening_mode
-            "volume" -> R.string.setting_hold_volume
-            "playback", "playback_limited" -> R.string.setting_sony_playback
-            "track" -> R.string.setting_sony_track
-            "voice_assistant" -> R.string.action_voice_assistant
-            "google_assistant" -> R.string.setting_sony_google_assistant
-            "alexa" -> R.string.setting_sony_alexa
-            "quick_access", "noise_control_quick_access", "listening_mode_quick_access" -> R.string.setting_sony_quick_access
-            "none" -> R.string.setting_sony_no_function
-            else -> R.string.setting_sony_other_function
-        },
-    )
-    key == "spatial_audio_mode" -> getString(
-        when (option) {
-            "room" -> R.string.setting_bose_spatial_room
-            "head" -> R.string.setting_bose_spatial_head
-            else -> R.string.action_off
-        },
-    )
-    key.startsWith("bose_button_") -> getString(
-        when (option) {
-            "voice_assistant" -> R.string.action_voice_assistant
-            "noise_cycle" -> R.string.action_anc_cycle
-            "battery_level" -> R.string.setting_bose_action_battery
-            "play_pause" -> R.string.action_play_pause
-            "cnc_up" -> R.string.setting_bose_action_cnc_up
-            "cnc_down" -> R.string.setting_bose_action_cnc_down
-            "switch_device" -> R.string.setting_bose_action_switch_device
-            "conversation_mode" -> R.string.setting_bose_action_conversation
-            "track_forward" -> R.string.action_next
-            "track_back" -> R.string.action_previous
-            "wind_mode" -> R.string.setting_bose_action_wind
-            "disabled" -> R.string.action_none
-            "modes_carousel" -> R.string.action_change_mode
-            "volume_presets" -> R.string.setting_bose_action_volume_presets
-            "spatial_audio" -> R.string.setting_bose_spatial_audio
-            else -> R.string.setting_bose_action_other
-        },
-    )
-    key == "light_mode" || key == "light_colour" -> getString(
-        when (option) {
-            "monochrome" -> R.string.setting_light_monochrome
-            "breathe" -> R.string.setting_light_breathe
-            "rgb" -> R.string.setting_light_rgb
-            "ice_blue" -> R.string.setting_light_ice_blue
-            "white" -> R.string.setting_light_white
-            "green" -> R.string.setting_light_green
-            "red" -> R.string.setting_light_red
-            "yellow" -> R.string.setting_light_yellow
-            else -> R.string.action_off
-        },
-    )
-    key == "power_off_timer" -> option.toIntOrNull()?.let { getString(R.string.setting_power_off_timer_minutes, it) } ?: getString(R.string.action_off)
-    key == "anr" || key == "sidetone_level" -> getString(
-        when (option) {
-            "off" -> R.string.setting_level_off
-            "low" -> R.string.setting_level_low
-            "medium" -> R.string.setting_level_medium
-            "wind" -> R.string.setting_anr_wind
-            else -> R.string.setting_level_high
-        },
-    )
-    key.startsWith("hold_cycle") -> getString(
-        when (option) {
-            "anc_ambient" -> R.string.setting_cycle_anc_ambient
-            "anc_off" -> R.string.setting_cycle_anc_off
-            else -> R.string.setting_cycle_ambient_off
-        },
-    )
-    key.startsWith("hold_") -> getString(
-        when (option) {
-            "voice_assistant" -> R.string.action_voice_assistant
-            "bixby" -> R.string.setting_hold_bixby
-            "digital_assistant" -> R.string.setting_hold_digital_assistant
-            "noise_control" -> R.string.action_anc_cycle
-            "volume" -> R.string.setting_hold_volume
-            "spotify" -> R.string.setting_hold_spotify
-            "ambient_sound" -> R.string.setting_ambient_sound
-            "anc" -> R.string.setting_anc
-            "quick_ambient_sound" -> R.string.setting_hold_quick_ambient
-            // Google Pixel Buds' press and hold.
-            "live_translate" -> R.string.setting_hold_live_translate
-            "check_notifications" -> R.string.setting_hold_check_notifications
-            "previous" -> R.string.action_previous
-            "next" -> R.string.action_next
-            "play_pause" -> R.string.action_play_pause
-            "set_in_google_app" -> R.string.setting_hold_google_app
-            else -> R.string.setting_hold_custom
-        },
-    )
-    else -> option
-}
+internal fun Context.optionLabel(key: String, option: String): String = Rows.words.option(key, option)?.joinToString(": ") { rowText(it) } ?: option
 
 /** A level's value in words where it has some: balance from the middle, the tone from soft to clear. */
 @Composable
-private fun levelName(key: String, value: Int, max: Int): String = when (key) {
-    "balance" -> {
-        val middle = max / 2
-        when {
-            value < middle -> stringResource(R.string.setting_balance_left, middle - value)
-            value > middle -> stringResource(R.string.setting_balance_right, value - middle)
-            else -> stringResource(R.string.setting_balance_middle)
-        }
-    }
-    "clear_bass", "eq_bass", "eq_low_mid", "eq_mid", "eq_high_mid", "eq_treble" -> if (value > 0) "+$value" else value.toString()
-    "ambient_custom_tone" -> when (value - max / 2) {
-        -2 -> stringResource(R.string.setting_tone_softer)
-        -1 -> stringResource(R.string.setting_tone_soft)
-        0 -> stringResource(R.string.setting_tone_neutral)
-        1 -> stringResource(R.string.setting_tone_clear)
-        2 -> stringResource(R.string.setting_tone_clearer)
-        else -> value.toString()
-    }
-    else -> value.toString()
-}
+private fun levelName(key: String, value: Int, max: Int): String = Rows.words.level(key, value, max)?.let { rowText(it) } ?: value.toString()
 
-private fun actionStart(key: String): Int = when (key) {
-    "find" -> R.string.setting_find_start
-    "find_hub" -> R.string.setting_find_hub_open
-    "nc_optimizer" -> R.string.setting_nc_optimizer_start
-    "restart" -> R.string.setting_restart
-    "power_off" -> R.string.setting_power_off
-    else -> R.string.setting_action_start
-}
+/** The button's words: the brand's own (data/<brand>/rows.json), else a plain start or stop. */
+@Composable
+private fun actionStartText(key: String): String = rowText(Rows.words.actionStart(key) ?: Word("setting_action_start"))
 
-private fun actionStop(key: String): Int = when (key) {
-    "find" -> R.string.setting_find_stop
-    "nc_optimizer" -> R.string.setting_nc_optimizer_stop
-    else -> R.string.setting_action_stop
-}
+@Composable
+private fun actionStopText(key: String): String = rowText(Rows.words.actionStop(key) ?: Word("setting_action_stop"))

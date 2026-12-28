@@ -72,7 +72,7 @@ product does not list. PairFree follows the same list: a read is sent only for a
 
 ## In PairFree
 
-`BeatsSession` and `B2pFrame` (`protocol/apple/`), opened over the plain serial channel (`EarbudsConnection.serveBeats`) for the Beats
+`BeatsSession` and `B2pFrame` (`protocol/apple/`), opened over the plain serial channel (`BeatsTalk`) for the Beats
 whose `data/apple/devices.json` entry has `b2p` (known by name, `AppleModels.b2p`). On connecting it reads the product id and the
 battery (0152), then one read for each feature in the table above that the model lists, 200 ms apart. It shows the battery, the
 listening mode (off, noise cancelling, transparency), one-bud noise cancelling, ear detection, the microphone and the in-case tones, each
@@ -126,7 +126,7 @@ layout is unread; Android shows these models' battery through the standard Bluet
 ## BTP (Beats Pill+), not built
 
 Beats Pill+ is a speaker (`libBtpAdapter.so`: sessions, partner mode, authentication, volume, cue sounds). PairFree holds speakers as
-future work (CLAUDE.md, Speakers), so BTP is not built; blocked: the owner's rule on speakers; checked: the adapter's exports show a
+future work ([the speaker decision in docs/ADDING_A_VENDOR.md](../ADDING_A_VENDOR.md#standing-decisions-owner)), so BTP is not built; blocked: the owner's rule on speakers; checked: the adapter's exports show a
 session and partner layer that no earbud or headphone uses.
 
 ## Never sent

@@ -1,5 +1,6 @@
 package io.github.omegadestroyer.pairfree.widget
 
+import io.github.omegadestroyer.pairfree.Languages
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -21,9 +22,11 @@ import io.github.omegadestroyer.pairfree.protocol.Setting
 import io.github.omegadestroyer.pairfree.protocol.SettingChange
 import io.github.omegadestroyer.pairfree.protocol.widget.NoiseChoice
 import io.github.omegadestroyer.pairfree.protocol.widget.Sub
+import io.github.omegadestroyer.pairfree.protocol.widget.ToggleKeys
+import io.github.omegadestroyer.pairfree.protocol.blockedByLdac
 import io.github.omegadestroyer.pairfree.protocol.widget.WidgetCycle
 import io.github.omegadestroyer.pairfree.protocol.widget.WidgetSlot
-import io.github.omegadestroyer.pairfree.ui.modelOf
+import io.github.omegadestroyer.pairfree.brands.modelOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,6 +50,8 @@ class WidgetService : Service() {
 
     private data class Tap(val widgetId: Int, val slot: Int, val address: String)
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -57,6 +62,7 @@ class WidgetService : Service() {
         when (intent?.action) {
             ACTION_TAP -> taps.trySend(Tap(intent.getIntExtra(EXTRA_WIDGET, -1), intent.getIntExtra(EXTRA_SLOT, -1), intent.getStringExtra(EXTRA_ADDRESS).orEmpty()))
             ACTION_SYNC -> taps.trySend(Tap(-1, SYNC, intent.getStringExtra(EXTRA_ADDRESS).orEmpty()))
+            ACTION_CYCLE_NOISE -> taps.trySend(Tap(-1, CYCLE_NOISE, intent.getStringExtra(EXTRA_ADDRESS).orEmpty()))
         }
         if (!worker) {
             worker = true
@@ -90,19 +96,38 @@ class WidgetService : Service() {
         if (!hub.hasPermission()) return
         val device = hub.pairedEarbuds().firstOrNull { it.address == tap.address } ?: return
         if (tap.slot == SYNC) return sync(device)
+        if (tap.slot == CYCLE_NOISE) {
+            bareNoiseChoices(device)?.let { change(device, WidgetSlot.NoiseCycle(it)) }
+            return PairFreeWidget.requestRefresh(this)
+        }
         val slot = WidgetStore.load(hub.prefs, tap.widgetId)?.devices?.get(tap.address)?.let(WidgetStore::padded)?.getOrNull(tap.slot) ?: return
         if (slot == WidgetSlot.Empty) return
+        // Use for sound asks Android alone (the same request its Bluetooth settings make); it is for earbuds that are paired but not playing,
+        // so it does not wait for the sound link or open a channel.
+        if (slot == WidgetSlot.UseForSound) {
+            hub.audio.useForSound(tap.address)
+            return PairFreeWidget.requestRefresh(this)
+        }
+        change(device, slot)
+        PairFreeWidget.requestRefresh(this)
+    }
+
+    /** The bare noise modes the model has, or null when its replies are still unknown or it has fewer than two. */
+    private fun bareNoiseChoices(device: Paired): List<NoiseChoice>? =
+        WidgetOptions.noiseChoicesOrNull(this, device)?.filter { it.sub == null }?.takeIf { it.size >= 2 }
+
+    /** Opens the channel if needed and applies [slot], the same way a widget button and the tile do. */
+    private suspend fun change(device: Paired, slot: WidgetSlot) {
         val connection = hub.connection
-        val onIt = (connection.status.value as? LinkStatus.Connected)?.device?.address == tap.address
+        val onIt = (connection.status.value as? LinkStatus.Connected)?.device?.address == device.address
         // Earbuds that are not connected to the phone: nothing to change, and nothing to open a channel to.
-        if (!onIt && !connectedForSound(tap.address)) return PairFreeWidget.requestRefresh(this)
+        if (!onIt && !connectedForSound(device.address)) return
         hub.widget(holds = true)
         if (!onIt) {
             connection.connect(device)
-            val opened = withTimeoutOrNull(CONNECT_MS) {
-                connection.status.first { it is LinkStatus.Connected && it.device.address == tap.address }
-            }
-            if (opened == null) return
+            withTimeoutOrNull(CONNECT_MS) {
+                connection.status.first { it is LinkStatus.Connected && it.device.address == device.address }
+            } ?: return
         }
         when (slot) {
             is WidgetSlot.Noise -> setNoise(slot.choice)
@@ -116,9 +141,9 @@ class WidgetService : Service() {
             }
             is WidgetSlot.Eq -> selectEq(device, slot.profileId, null)
             is WidgetSlot.EqCycle -> selectEq(device, null, slot.profileIds)
-            WidgetSlot.Empty -> Unit
+            is WidgetSlot.Toggle -> flip(slot.key, device)
+            WidgetSlot.Empty, WidgetSlot.UseForSound -> Unit
         }
-        PairFreeWidget.requestRefresh(this)
     }
 
     /**
@@ -211,6 +236,26 @@ class WidgetService : Service() {
         }
     }
 
+    /**
+     * Turns a switch the other way (issue 72): a shared switch by its command, a brand's by its row. The earbuds say where it is a moment after the channel
+     * opens, so it waits for that; a switch that does not show (its model lacks it, or another setting rules it out) is left alone.
+     */
+    private suspend fun flip(key: String, device: Paired) {
+        val connection = hub.connection
+        val command = ToggleKeys.commandOf(key)
+        if (command != null) {
+            val now = withTimeoutOrNull(STATE_MS) { connection.state.first { it.switch(command) != null } }?.switch(command) ?: return
+            val model = modelOf(device, connection.state.value)
+            // As the Home tab: game mode is not offered with LDAC on on some models, and turning it off stays possible.
+            if (!now && connection.state.value.blockedByLdac(command, model)) return
+            connection.set(command, if (now) 0 else 1)
+            return
+        }
+        val groups = withTimeoutOrNull(STATE_MS) { connection.settings.first { g -> g.any { it.settings.any { s -> s.key == key && s is Setting.Toggle } } } } ?: return
+        val row = groups.flatMap { it.settings }.firstOrNull { it.key == key } as? Setting.Toggle ?: return
+        if (row.enabled) connection.changeSetting(SettingChange.Toggle(key, !row.on))
+    }
+
     /** Opens the EQ for [device] without a screen, then selects [profileId] or the profile after the selected one in [ids]. */
     private suspend fun selectEq(device: Paired, profileId: String?, ids: List<String>?) {
         val hub = hub
@@ -238,6 +283,7 @@ class WidgetService : Service() {
         private const val NOTIFICATION_ID = 2
         private const val ACTION_TAP = "io.github.omegadestroyer.pairfree.widget.TAP"
         private const val ACTION_SYNC = "io.github.omegadestroyer.pairfree.widget.SYNC"
+        private const val ACTION_CYCLE_NOISE = "io.github.omegadestroyer.pairfree.widget.CYCLE_NOISE"
         private const val EXTRA_WIDGET = "widget"
         private const val EXTRA_SLOT = "slot"
         private const val EXTRA_ADDRESS = "address"
@@ -252,6 +298,7 @@ class WidgetService : Service() {
         private const val AUDIO_TRIES = 8
         private const val SYNC_AUDIO_TRIES = 36
         private const val SYNC = -2
+        private const val CYCLE_NOISE = -3
         private const val AUDIO_STEP_MS = 250L
         private const val EQ_TRIES = 20
         private const val EQ_STEP_MS = 500L
@@ -282,6 +329,20 @@ class WidgetService : Service() {
                 androidx.core.content.ContextCompat.startForegroundService(context, intent)
             } catch (_: IllegalStateException) {
                 // Not allowed from the background: the widget shows what it last knew until the next tap or visit.
+            }
+        }
+
+        /**
+         * Cycles the connected earbuds' noise mode for the quick settings tile (docs/DESIGN.md, Quick settings tile).
+         * Returns false when Android refuses the foreground start, so the tile can open the app instead.
+         */
+        fun cycleNoise(context: Context, address: String): Boolean {
+            val intent = Intent(context, WidgetService::class.java).setAction(ACTION_CYCLE_NOISE).putExtra(EXTRA_ADDRESS, address)
+            return try {
+                androidx.core.content.ContextCompat.startForegroundService(context, intent)
+                true
+            } catch (_: IllegalStateException) {
+                false
             }
         }
 

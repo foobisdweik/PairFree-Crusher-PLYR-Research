@@ -1,5 +1,7 @@
 package io.github.omegadestroyer.pairfree.protocol.jbl
 
+import io.github.omegadestroyer.pairfree.protocol.sortedValues
+
 /** A frame to or from JBL earbuds: Harman's AA commands ([JblPacket]) or protocol 4's ([JblP4Packet]). */
 public interface JblFrame {
     public fun bytes(): ByteArray
@@ -104,7 +106,7 @@ public class JblP4Packet(
  * length does not match is dropped.
  */
 public class JblP4Parser {
-    private val parts = sortedMapOf<Int, ByteArray>()
+    private val parts = mutableMapOf<Int, ByteArray>()
     private var expected = 0
 
     public fun feed(bytes: ByteArray): List<JblP4Packet> {
@@ -122,7 +124,7 @@ public class JblP4Parser {
         }
         parts[index] = bytes.copyOfRange(HEADER, bytes.size)
         if (parts.size < count) return emptyList()
-        val payload = parts.values.fold(ByteArray(0)) { acc, p -> acc + p }
+        val payload = parts.sortedValues().fold(ByteArray(0)) { acc, p -> acc + p }
         parts.clear()
         return listOf(JblP4Packet(command, payload, identifier))
     }
@@ -155,11 +157,16 @@ public class JblReader(private val race: Boolean = false, private val p4: Boolea
 
 /** One part of a protocol 4 packet too long for one frame ([JblP4Packet.frames]): its command, and the frame as sent. */
 public class JblP4Part(public val command: Int, private val raw: ByteArray) : JblFrame {
+    /** How many parts the packet went out in, and this part's place among them (both from the frame's header). */
+    public val count: Int get() = raw[4].toInt() and 0xFF
+    public val index: Int get() = raw[5].toInt() and 0xFF
+    public val last: Boolean get() = index >= count - 1
+
     override fun bytes(): ByteArray = raw.copyOf()
 
     override fun equals(other: Any?): Boolean = other is JblP4Part && command == other.command && raw.contentEquals(other.raw)
 
     override fun hashCode(): Int = command * 31 + raw.contentHashCode()
 
-    override fun toString(): String = "JblP4Part(${command.toString(16).padStart(4, '0')}, ${raw.size} bytes)"
+    override fun toString(): String = "JblP4Part(${command.toString(16).padStart(4, '0')}, ${index + 1}/$count, ${raw.size} bytes)"
 }

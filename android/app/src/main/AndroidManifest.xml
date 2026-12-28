@@ -4,6 +4,12 @@
 
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
+    <!-- Android 12 and later ask only for BLUETOOTH_CONNECT, but a Xiaomi M2007J20CG on Android 12 answered the first
+         serial channel with "lacks permission android.permission.BLUETOOTH" (issue #469). The old permission is a normal one
+         (granted at install, no prompt, no new access: the user still has to allow the connect permission above), so
+         declaring it costs nothing and removes that check. Not confirmed on the phone yet. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+
     <!-- JBL and QCY only (docs/DESIGN.md, Permissions): most JBL models are controlled over
          Bluetooth LE, and when their LE side does not answer on the paired address, PairFree looks
          for its advert; QCY's always need their advert, which names the model and the LE side.
@@ -23,6 +29,10 @@
     <uses-feature
         android:name="android.software.companion_device_setup"
         android:required="false" />
+
+    <!-- Local sleep audio continues while the screen is off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Works with no network (docs/DESIGN.md). Strip it even if a library asks for it. -->
     <uses-permission
@@ -66,6 +76,11 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
+        <service
+            android:name=".sleep.LocalSleepPlayback"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <!-- Earbuds connecting or disconnecting. Only the system can send these protected
              broadcasts, so the receiver needs no permission of its own. -->
         <receiver
@@ -104,5 +119,18 @@
             android:name=".widget.WidgetService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <!-- The quick settings tile (docs/DESIGN.md, Quick settings tile): Android binds it, so it is exported behind the
+             system's BIND_QUICK_SETTINGS_TILE permission. -->
+        <service
+            android:name=".tile.NoiseTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_status"
+            android:label="@string/noise_control"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

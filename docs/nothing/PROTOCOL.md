@@ -1,7 +1,7 @@
 # Nothing and CMF protocol
 
-How Nothing and CMF earbuds and headphones are controlled, as PairFree does it. No Nothing or CMF
-model has been tried with PairFree yet.
+How Nothing and CMF earbuds and headphones are controlled, as PairFree does it. Users' device
+reports from a Nothing Ear (B171, issue #41) and Ear (open) (B174, issue #91) are the only trials with PairFree so far.
 
 ## 1. Sources
 
@@ -55,6 +55,26 @@ Every number of two bytes is low byte first.
 - **fsn:** counts 0 to 253, then starts over (`HeadsetSppConnector.createFsn`).
 - **crc16:** CRC-16/MODBUS (reflected polynomial 0xA001, initial 0xFFFF) over every byte before
   it. Its check value for "123456789" is 0x4B37.
+- **Reading what the earbuds send (2026-12-11, issues #255, #335 and #341):** Nothing X does not check the CRC of anything it receives
+  (`Message.checkPacket` has no caller), and its splitter (`XDefaultParser.getReceiveCommand`) takes a frame that sets the CRC bit but
+  arrived as exactly header and payload (`length + 8` bytes in one read) as one without CRC bytes, and `length + 10` otherwise. nada
+  (written against a CMF Buds 2 Plus) accepts a frame whose CRC does not match, with the comment "some devices have buggy CRC", and
+  nadamas logs the mismatch and goes on. PairFree used to drop every frame whose CRC it could not verify, so CMF Buds that answer with
+  a CRC it did not match looked like earbuds that answer nothing. `NothingParser` now takes a frame when its CRC matches, when it does
+  not but the frame ends where the bytes read end or the next `55` begins, and when the CRC bytes are missing (the next `55` follows the
+  payload, or the read ended exactly after it, as Nothing X takes it). It counts each kind and the device report's `Frames read:` line
+  gives the counts, the bytes skipped and the first four bytes, which tells a CRC that differs from a stream that is not Nothing's
+  at all (a Hands-Free channel answers with AT text, nadamas found). Whether these earbuds send a bad CRC or none is not known: the
+  reports carry byte counts only.
+  **The CRC rule itself (2026-12-15):** Nothing X's `Message.obtainCrc16` calls `Utils.obtainCrc16`: initial 0xFFFF, polynomial 0xA001 reflected, no final xor,
+  over start byte, control, command, length, fsn and payload (every number low byte first), written low byte first. `NothingFrame.crc16` is that, and it
+  verifies the frames Nothing X sent (`data/nothing/emulator_vectors.json`) and a Nothing earbuds reply (`test_vectors.json`). The CMF Buds' replies
+  (four reports, every frame) do not verify, so they follow another rule or carry none. A frame that fails is tested against twelve other rules
+  (`NothingParser.matchingVariant`: without the start byte, the command's bit 15 set or clear, the request's control field, without the fsn, the payload
+  alone, ARC, XMODEM, CCITT-FALSE, KERMIT, X-25, a byte sum, each low or high byte first) and the device report's `CRC rule:` line names the one a report's
+  frames follow. Registry: `nothing-cmf-checksum-never-matches` (needs a report with that line).
+  **B195 (2026-12-15):** a CMF Buds Pro 2 reporting product `B195` (issue #341) is in no Nothing X 3.10.5 table. Its key table answer (`C018`, 15 keys) has
+  exactly the keys of B172 and B187, so `devices.json` lists B195 with B187's features and gestures, marked inferred in its `source`.
 
 ## 3. Session
 
@@ -64,6 +84,7 @@ Every number of two bytes is low byte first.
   - nadamas follows `C001` with `F001` (protocol activated, no payload).
   - PairFree sends `C001` like Nothing X. It sends `F001` only if a reply comes back with
     response code 2 (not activated), and then reads everything again, once.
+- **Opening the channel:** Nothing X (`BaseSppConnector`) opens the serial service by its record, twice, and when that fails opens RFCOMM channel 15 directly (`createRfcommSocket(15)`); PairFree's third attempt does the same (`SppLink`, issue #77: a CMF Buds Pro 2 on a Nothing phone failed both record lookups after about 5 s each). Whether the phone's own earbud integration holds the channel is not known. On Windows (`WinsockLink`) PairFree likewise opens channel 15 directly when Windows' service lookup fails. Issue #255 (CMF Buds 2a, Windows, 0.24.0): the channel opened and no answer came back that PairFree understood. The 0.24.1 reports of #255 (phone 191 bytes sent and 279 received, Windows 131 and 243), #335 (CMF Buds Neo, 81 and 162) and #341 (CMF Buds Pro 2, Windows, 201 and 311) showed bytes arriving at about one frame per read: the earbuds answered and PairFree's frame reader dropped the frames (section 2, reading what the earbuds send).
 - **Timing:** Nothing X sends one command at a time and waits for its reply: 5 s for most,
   1 s for the version read. It leaves 40 ms between writes.
   - PairFree waits up to 1 s per command. A read the earbuds lack gets no reply at all on some
@@ -161,8 +182,11 @@ Every number of two bytes is low byte first.
   PairFree sent up to 0.8.x. The answer (`C041`) is read from its first byte.
 - **Bass boost (`C04E`, `F051`):** on, then the level 1 to 5. Nothing X's plain switch writes
   level 5. nada found that with spatial audio on, a bass write is acknowledged and ignored.
-- **Spatial audio (`C04F`, `F052`):** on, then on the models with head tracking (the
-  headphones) head tracking.
+- **Spatial audio (`C04F`, `F052`):** the first byte is the mode (0 off, 1 on, 2 concert, 3 movie; 4 is game, which no table of 3.10.5 offers a Nothing model), the second head tracking on the models that have it.
+  Read 2026-12-20 from Nothing X 3.10.5's Dart (`NtEarSpatialAudio.obtain` at 0x1c1e784 and `parser` at 0x3774c24, `EarSpatialAudioCard.initSpatialList` at 0x2d6169c): the table's `spatialAudio` is a bit mask that decides which options the card lists,
+  bit 1 head tracking, bit 2 on, bit 8 concert, bit 16 movie, bit 32 game (a bit that is set offers it; bit 4 adds no option there). 7 (Headphone (1), Headphone (1) Pro) is on and head tracking; 6 is on; 28 (CMF Headphone Pro B175, Headphone (a) B186 and B198) is concert and movie.
+  PairFree shows those three as a choice (off, on, concert, movie; `spatialModes` in `data/nothing/devices.json`) and keeps "on", which the card also reaches there through its Audiodo path. Nothing X's Kotlin layer says `hasHeadTrack` is true for the B175 (`IOTProductDeviceForretress`) although its mask has no head tracking bit; PairFree keeps the head tracking switch there until a report says otherwise.
+
 - **Codec (`C029`, `F01C`):** two bytes: 0 standard (SBC and AAC), 1 LHDC, 2 LDAC.
   - Nothing X's builder writes only 0 or 1.
   - nadamas found that the Ear (3a) acknowledges and keeps 1 yet offers no LHDC, and that 2
@@ -220,18 +244,76 @@ The Ear (3a) (B190) is newer than 3.4.15. Its row comes from nadamas, which read
 and tried its features. A product id PairFree does not know gets every setting its earbuds answer
 for.
 
+## 6.1 Advanced equalizer (2026-11-29)
+
+Eight parametric bands, from Nothing X's `EQEntity`, `AdvanceEQViewModel` and `EQAlgorithm`, and a user's recording of Nothing X with an
+Ear (open) (`data/nothing/reports/B174_1.0.1.28.txt`, issue #91), which PairFree's bytes match.
+
+- **Switch:** `F04F` the mode and a 0 (`01 00` on), as the recording shows (3.4.15's Kotlin sends the mode alone; off is taken to have the same
+  second byte); `C04C` reads it. Nothing X turns it on with its advanced tab and off with its simple one.
+- **Curve:** `C04D` with `FF 00` (the curve in use) or `00 00` (profile 0) answers, and `F050` writes: the profile index, the band count (8), the
+  total gain (a little-endian float), then per band the filter type (1 peak) and floats for gain, frequency and Q. A count of 0 is a curve never set.
+- **Profile index:** Nothing X writes every curve it makes with profile 0 and keeps its named profiles on the phone, so PairFree writes the
+  index it read, 0 on a curve never set.
+- **Limits:** gain -6 to 6 dB in half steps (`EQGainDragBar`), Q 0.1 to 10, and each band's frequency within its own range (20-99, 100-199,
+  200-399, 400-999, 1000-2999, 3000-5999, 6000-11999, 12000-20000 Hz; they start at 55, 110, 220, 440, 1320, 3300, 6600 and 13200 Hz).
+- **Total gain:** 0 for a flat curve (the recording's), else minus one more than the whole dB of the curve's highest point, worked out as
+  `EQAlgorithm` does: peaking filters at 441000 Hz with the gain and frequency cut to whole numbers, each point held as a float. A cut alone
+  therefore goes with -1 dB.
+- **PairFree:** the Sound tab's switch, then while it is on a gain row for each band, the frequency and Q of a chosen band, and a reset to
+  flat. It does not switch the mode off when a preset or the three-band curve is chosen (the screen says to turn it off first), since PairFree
+  sends that equalizer again on every connection.
+- **Not seen:** filter types other than peak (the editor makes none), a curve with gains in a recording, and a real earbud taking PairFree's write.
+  Nothing X's import, sharing and named profiles stay on the phone and are not part of the protocol.
+
+## 6.2 What a real Ear (open) confirmed (issue #91, 2026-11-28)
+
+Nothing X's own messages in that recording match PairFree's: the key table and `F003` writes (a count of 1, device, button, gesture,
+action; pinch and hold's 18 is volume up and 19 volume down, 11 the voice assistant, 1 no action), low lag as `F040` 01 on and 02 off,
+and the reads PairFree sends. `C00E` answers nine switches (wear detection, game mode, fast pair, new mobile, multi split, auto answer,
+noise reduction for cancelling and for calls, volume adjust); Nothing X 3.4.15 writes only wear detection (`extraFeatureStatus`), so
+PairFree offers no others. The app there also sent `C063`, `F00A` (the clock), `F070` (not in 3.4.15) and `FC21` (a log), none of which
+PairFree needs.
+
+## 6.3 Nothing X 3.10.5 (read 2026-12-01)
+
+The owner supplied Nothing X 3.10.5; its Kotlin layer, command table and bundled lists were read as for 3.4.15 (decompiled outside the repo).
+
+- **Products added:** Headphone (a) (B198 and B186; a user's report is B198), Headphone (1) Pro (B192), CMF Clip Pro (B189), CMF Buds Neo
+  (B193) and B201, which the app names nowhere (it shares the Ear (3)'s table row). Names are from `devices_info_list.json`. None has a Kotlin
+  class: the app drives them with its generic protocol (CRC, activation). E494 and E495 are speakers and are left out.
+- **Feature table:** the Ear (open) has the presets and the advanced equalizer from 1.0.1.28; the Ear (3a) is now Nothing X's own row (bass
+  boost off, unlike nadamas'; the advanced equalizer and the fit test on); some gesture tables and Dirac values changed.
+- **Sound leakage protection** (CMF Clip Pro, `supportLeakageProtection`): the scenario mode, `F075` writes and `C071` reads one byte, 2
+  protection and 0 off (`EqualizerLeakageGuard.isLeakageOn`, `SCENARIO_MODE_OFF`). Inferred for the write: the app was seen in code to write 0,
+  and 2 is the value it treats as on.
+- **Middle equalizer** (Headphone (1) Pro, `supportMiddleEq`): `C06C`/`F06C` its mode, `C06D`/`F06D` its curve, four bands. blocked: the app turns
+  it off for everyone; checked: `AdvanceEQViewModel.resolveSupportMiddleEq` and `UnknownFunction.isSupportMiddleEq` both return `false` in
+  3.10.5 (`data/completeness.json`). Nothing's own page for the headphones says the advanced equalizer can "control individual drivers", which the
+  eight-band curve is taken to be.
+- **Head tracking:** the Headphone (1) Pro's page lists "Spatial audio with head tracking", so PairFree offers it there (the write then carries
+  the second byte). The Headphone (a) has no head tracking option in the app's card (bit 1 of its `spatialAudio` is clear, see Spatial audio above), which offers concert and movie instead.
+- **Also new:** studio mode (`C068`, `E01C`; read only in the app), detail enhancement (`C069`/`F069`; no product has it), and an unnamed mode
+  (`C072`/`F076`). `data/unused_ids.json` says why each is unused.
+- **The Flutter layer of 3.10.5:** readable since 2026-12-20: blutter's dump without its analysis step (`--no-analysis`, in the Docker image the Moondrop research built) works on this Dart 3.13.2 snapshot and gives the object pool and every function's address, which `dartdis.py` then disassembles. What was read that way: `ultraBassType`, the spatial audio card's options and the bass card (below).
+
+- **`ultraBassType`** (3 on the CMF Buds Neo and the Headphone (a), `privateCode` 247, 248, 251 and 252; 0 on 256 and 257; read 2026-12-20 from Nothing X 3.10.5's `libapp.so`, Dart 3.13.2, dumped with blutter in its no-analysis mode and disassembled): the field is read in two places only. `bassBoostName` (0x2ed2154) titles the card "Bass Tuning" when the product's `privateCode` is not 246, otherwise "Bass Enhancement" for a CMF product and "Ultra Bass" when `ultraBassType` is 3; `useBassBoostV2` (0x29209b8) is true when `privateCode` is 247 and `ultraBassType` is 3. That one decides the bass card's type, the request builder (`NtEarBassEnhance.obtain` or `obtainV2`) and the reply parser. Both builders write `F051` (the Kotlin layer's `SET_BASS_BOOST`, two bytes: a flag, a level), so no new command exists; they differ in the level byte (the level as it is, or the level times five) and the parser divides the reply by 2 or by 5. The bass slider is a three-position control (`EarBassEnhancementSlider`, `_buildSlotIndexes`). Which path writes which byte for which product is not settled by the code alone: the builders' names and the branch that picks them disagree (`useBassBoostV2` true calls `obtain`), and PairFree's 1 to 5 range comes from nada's recording of a B184. blocked: the level byte of the 247 products is not built; checked: the two readers above, the builders and the parser in `nt_ear_bass_enhance.dart`, the slider's `_handleSelected`, `actionBassBoost` and `originActionBassBoost`, and `TWSDeviceExtKt`'s three `F051` builders, which write the level byte the caller gives. Registry item `nothing-ultra-bass-type` (needs-report): a recording of Nothing X moving the Ultra Bass slider on a CMF Buds Neo or Headphone (a) settles the bytes.
+
+None of this has been tried on earbuds, apart from what the user's Headphone (a) report shows (PairFree 0.12.0's reads answered).
+
 ## 7. Not yet
 
-- **Advanced EQ:** `F04F`/`C04C` the mode (0 off, 1 on: Nothing X's advanced tab). `F050`/`C04D`
-  the curve (`EQEntity`): the profile index, a count, the total gain (a little-endian float), then
-  for each band its filter type and its gain, frequency and Q as floats; `C04D` asks with a profile
-  index, 255 for the current one. Nothing X's default is eight bands at 55, 110, 220, 440, 1320,
-  3300, 6600 and 13200 Hz, Q 1, type 1. When it sends a profile the total gain is minus the peak of
-  the whole curve's response (`EQAlgorithm`, rounded up to the next whole dB), not of the highest
-  band. Left out until a report shows what the profile index means on the earbuds (Nothing X keeps
-  its profiles on the phone, and writing one index may replace what it stored there) and how the
-  mode and the presets interact. nada uses `C06C`/`C06D`, which are not in 3.4.15.
-- **Dual connection** (`F01A`/`C027`): what its value means is in Dart, so it is left out. Some
-  models restart after a change (`dualConnectionReboot`).
-- **Ear tip fit test:** the result arrives as `E00D`; how to start it is in Dart.
+- **Dual connection** (`F01A` write, `C027` read): built 2026-11-13 from Nothing X's Kotlin (`TWSDeviceExtKt.dual`, `DualConnectViewModel`): one byte, 1 on and 0 off, any
+  other value on a read counts as on; shown on the models whose table row has `dual_connection`. The paired devices' list (`C02E`/`E00E` and the connect and disconnect
+  writes) holds other devices' addresses and stays unsent. Some models restart after a change (`dualConnectionReboot`, in Dart).
+- **Personalised noise cancelling** (`F011` write, `C020` read, `DeviceANCSwitch`): the switch byte, then a calibration byte; PairFree writes only the switch, and
+  never starts the calibration (`SET_CALIBRATION`, in the never-sent list). It reads the switch on every model and shows it where the earbuds answer.
+- **Read from the Flutter layer (2026-11-13).** Nothing X 3.4.15's Dart code (Dart 3.9.2, `libapp.so` decompiled with blutter in Docker, outside the repo) was read for what the Kotlin
+  layer leaves out: **Dirac Opteo presets** (`F01D` write, `C050` read, one byte, `DiracEQMode`: 0 Opteo, 1 rock, 2 electronic, 3 pop, 4 enhance vocals, 5 classical, 6 the custom
+  curve; the models whose table row has `diracOpteoSupport`), the **timed power off** (`F00B`/`C011`: the mode, 0 shut down or 1 standby, then the minutes in two bytes, low byte first;
+  half an hour to four hours; only the CMF Headphone Pro's row has `powerOffTime`), **call transparency** (`F060`/`C05F`, one byte; the Ear (3)) and the **advanced equalizer's switch**
+  (`F04F`/`C04C`, one byte; the models with `advancedEq`). The Dart `EarHelper` has no method for the 3D sound, smart ANC and smart free, adaptive EQ, bass enhancer mode, FIR ANC,
+  high volume gain, system audio, box LED or LE switch commands, nor does the Kotlin layer call them, so their payloads are in no source (`data/unused_ids.json` says so for each).
+  blocked: the super mic and walkie-talkie modes of the Ear (3) (`F05F`/`F061`) are phone-side audio features, and PairFree does not use the phone's microphone; checked: `supermic/NtSupperMicApi` (watches Android's audio devices, sends no command) and `walktalk/WalkieTalkieService` (a foreground service with a turn-off button, sends no command); what the Dart layer sends for the two commands was not read.
+- **Ear tip fit test:** started with `F014` (`SET_LEAK_DETECT`) and the byte 1; the result arrives as `E00D`, one byte per earbud (left, right). The start and the layout are from the open-source web client ear-web and desktop client attune (AGPL-3.0: facts only), which send them on the Ear (2), Ear (a), Ear, Ear (3) and the CMF Buds models; Nothing X's own start sits in its Dart code (`libapp.so`, not yet read, `isSupportEarTipFitTest` gates the screen). Which value means what (0 good, 1 poor, 2 not in the ear) is attune's reading, not Nothing X's: inferred, to be settled by a recording or the Dart code. PairFree offers the test on the models whose feature table says `fit_test` (`NothingTest.fitTestOnTheModelsThatHaveItAndNoOther`).
 - **Other features:** personalised noise cancelling and sound (Mimi).

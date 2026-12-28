@@ -35,6 +35,19 @@ class EqLayoutTest {
         }
     }
 
+    /** The official app's first preset, "Classic" (issue #127), is the curve PairFree calls Stock: the classic bands and the base bands, no user gain. */
+    @Test
+    fun theClassicPresetIsTheStockCurve() {
+        var checked = 0
+        for (model in Models.ALL) {
+            val layout = model.eq ?: continue
+            val classic = layout.presets.firstOrNull { it.name == "Classic" } ?: continue
+            assertEquals(layout.payloads(List(layout.bands.size) { 0 }).map { it.hex() }, layout.payloads(classic).map { it.hex() }, model.code)
+            checked++
+        }
+        assertTrue(checked > 50, "$checked models have a Classic preset")
+    }
+
     @Test
     fun everySliderPositionIsExact() {
         // Gains travel as dB x 60, truncated. Base curve plus whole-dB steps must never lose a unit to rounding.
@@ -55,6 +68,29 @@ class EqLayoutTest {
                         assertEquals((expected * 60).roundToInt(), gain, "${model.code} band ${i + 1}, user $user")
                     }
                 }
+            }
+        }
+    }
+
+    @Test
+    fun halfStepsAreExactAndWholeStepsStayTheSame() {
+        // Owner, 2026-11-13: half-dB steps where the wire takes them. A whole-dB list written as doubles is the same bytes as before,
+        // and each half step moves the gain by exactly 30 units of the wire's 1/60 dB.
+        for (model in Models.ALL) {
+            val layout = model.eq ?: continue
+            val at = if (layout.command == Wire.EQ_COMMAND_QUALCOMM) 1 else 2
+            for (user in -layout.userRangeDb..layout.userRangeDb) {
+                assertEquals(
+                    layout.payloads(List(layout.bands.size) { user }).map { it.hex() },
+                    layout.payloads(List(layout.bands.size) { user.toDouble() }).map { it.hex() },
+                    model.code,
+                )
+            }
+            val flat = layout.payloads(List(layout.bands.size) { 0.0 })
+            val half = layout.payloads(List(layout.bands.size) { 0.5 })
+            half.forEachIndexed { i, p ->
+                if (i < layout.fixedBands.size) return@forEachIndexed
+                assertEquals(30, p.u16(at + 4).toShort().toInt() - flat[i].u16(at + 4).toShort().toInt(), "${model.code} band ${i + 1}")
             }
         }
     }

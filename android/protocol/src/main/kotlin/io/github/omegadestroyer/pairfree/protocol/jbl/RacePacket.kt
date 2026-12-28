@@ -41,7 +41,7 @@ public class RacePacket(
     public val data: ByteArray
         get() = when {
             type == JblRace.TYPE_COMMAND || type == JblRace.TYPE_COMMAND_NO_RESPONSE -> payload
-            id == JblRace.NV_READ -> {
+            id == JblRace.NV_READ -> if (payload.size < 2) ByteArray(0) else {
                 val n = u16(0).coerceAtMost(payload.size - 2).coerceAtLeast(0)
                 payload.copyOfRange(2, 2 + n)
             }
@@ -62,6 +62,13 @@ public class RacePacket(
     public companion object {
         /** A command [id] with the bytes [bytes]. */
         public fun of(id: Int, vararg bytes: Int): RacePacket = RacePacket(id, ByteArray(bytes.size) { bytes[it].toByte() })
+
+        /** Airoha sends successive ATT writes as one RACE byte stream. */
+        public fun gattWrites(frame: ByteArray, mtu: Int): List<ByteArray> {
+            val limit = (mtu.coerceAtLeast(23) - 3).coerceAtMost(512)
+            if (frame.size <= limit) return listOf(frame)
+            return (frame.indices step limit).map { frame.copyOfRange(it, minOf(it + limit, frame.size)) }
+        }
 
         /** A read of module [module] (id 0901), as JBL's app reads noise control. */
         public fun mmiGet(module: Int): RacePacket = of(JblRace.MMI_GET, module and 0xFF, module shr 8)

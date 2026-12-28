@@ -39,7 +39,8 @@ class CambridgeTest {
     }
 
     @Test fun modelsStayWithinTheirEvidenceAndSharedServicesDoNotIdentifyThem() {
-        assertNull(CambridgeModels.fromName("Melomania A100"))
+        assertEquals(true, CambridgeModels.fromName("Melomania A100")?.connect)
+        assertEquals("Melomania M100", CambridgeModels.fromName("Melomania T100")?.name)
         assertNull(CambridgeModels.fromName("Melomania 1"))
         assertNull(CambridgeModels.fromName("Melomania Touch Extra"))
         assertEquals("Melomania Touch", CambridgeModels.fromName(" melomania touch ")?.name)
@@ -74,6 +75,15 @@ class CambridgeTest {
         assertNull(s.state.batteryLeft)
         assertNull(s.state.batteryRight)
         assertFalse(rows(s).any { it.key == "ca_language" })
+    }
+
+    @Test fun theCodecInUseIsByte31() {
+        fun codec(v: Int): String? {
+            val s = session()
+            s.feed(ack(0x0780, composite().apply { this[31] = v.toByte() }))
+            return rows(s).filterIsInstance<Setting.Information>().singleOrNull { it.key == "codec_in_use" }?.value
+        }
+        assertEquals(listOf("SBC", "AAC", "aptX", "aptX", null), listOf(0, 1, 2, 3, 255).map(::codec))
     }
 
     @Test fun writesPreserveControlBitsAndRespectModelsAndReadBacks() {

@@ -13,7 +13,9 @@ import kotlin.math.floor
  * ends it, as the SDK's manager does.
  *
  * The AB155x keeps JBL's presets on the earbuds and picks them by group; a curve of the user's own goes to custom slot
- * 2 (category 103). The other chips take every curve, presets too, into custom slot 0.
+ * 2 (category 103). The other chips take every curve, presets too, into custom slot 0. [CUSTOM] is the older
+ * EQSettings entry's category for a curve of the user's own; the models written through EQSettings2 (see
+ * [UiFields]) pass 230 (EQSettings2.CUSTOMIZED_EQ) and payload id -1 instead.
  */
 internal class JblAirohaEq private constructor(
     private val chip: RaceChip,
@@ -22,9 +24,16 @@ internal class JblAirohaEq private constructor(
     private val category: Int,
     private val bands: List<JblEqBand>,
     private val masterDb: Float,
+    private val library: AirohaPeq.Library = AirohaPeq.Library.PEQ,
+    private val selectOnly: Boolean = false,
+    private val strictReadPaths: Boolean = false,
+    private val uiFields: UiFields = UiFields(),
 ) {
     /** One step: the command (built when its turn comes, since it may need what earlier steps read) and what to do with the answer. */
     private class Step(val relay: Boolean, val build: () -> RacePacket?, val answer: (RacePacket) -> Boolean)
+
+    /** Airoha vendors may set a payload ID, a bitmask of rates, and their own rescale flag. */
+    internal data class UiFields(val payloadId: Int = 0, val ratesMask: Int? = null, val autoRescale: Boolean = true)
 
     private val steps = ArrayDeque<Step>()
     private var waiting: Step? = null
@@ -32,14 +41,81 @@ internal class JblAirohaEq private constructor(
 
     // What the reads found: the audio path's PEQ subset key, the subset's content and the records it lists.
     private var subsetKey = 0
+    private var path = ByteArray(0)
+    private var pathNamesSubset = false
     private var subset = ByteArray(0)
     private var records: List<Record> = emptyList()
+
+    /** A verified stream and its group table, before saving the current or the first custom slot. */
+    data class Path(
+        val key: Int,
+        val bytes: ByteArray,
+        val subsetKey: Int,
+        val subset: ByteArray,
+        val coefficientKey: Int,
+        val sourceGroup: Int,
+        val group: Int,
+    ) {
+        val createsGroup: Boolean get() = sourceGroup != group
+    }
+
+    fun customPath(category: Int): Path? {
+        if (category !in CUSTOM_FIRST..CUSTOM_FIRST + 3 ||
+            !done || !strictReadPaths || !pathNamesSubset || runningIndex !in 1..records.size
+        ) return null
+        val keys = subsetCoefficientKeys() ?: return null
+        val coefficient = coefBase + JblRace.PEQ_CUSTOM_OFFSET + (category - CUSTOM_FIRST)
+        val record = records[runningIndex - 1]
+        val target = when {
+            record.custom && record.category == category && keys.count { it == coefficient } == 1 -> runningIndex
+            category == CUSTOM_FIRST && coefficient !in keys && records.size < 255 -> records.size + 1
+            else -> return null
+        }
+        return Path(audioPathKey, path.copyOf(), subsetKey, subset.copyOf(), coefficient, runningIndex, target)
+    }
+
+    private fun subsetCoefficientKeys(): List<Int>? {
+        if (subset.size < 2 || u16(subset, 0) != records.size) return null
+        val keys = mutableListOf<Int>()
+        var at = 2
+        repeat(records.size) {
+            val count = u16(subset, at)
+            val end = at + 2 + count * 4
+            if (count == 0 || end > subset.size) return null
+            repeat(count) { keys.add(u16(subset, at + 4 + it * 4)) }
+            at = end
+        }
+        return keys.takeIf { at == subset.size }
+    }
+
+    /** Firmware group index by category, after an actual subset read. */
+    val presetGroups: Map<Int, Int>
+        get() = records.mapIndexedNotNull { index, record ->
+            if (record.custom) null else record.category to (index + 1)
+        }.toMap()
+
+    /** Firmware group index by custom category, after an actual subset read. */
+    val customGroups: Map<Int, Int>
+        get() = records.mapIndexedNotNull { index, record ->
+            if (record.custom) record.category to (index + 1) else null
+        }.toMap()
 
     /** One group the PEQ subset lists: its coefficient NV key, custom or not, its slot and the category it stands for. */
     private class Record(val coefKey: Int, val custom: Boolean, val offset: Int, val category: Int)
 
     /** Every command this write has sent, which [JblSession.allowed] lets through although some are never sent otherwise. */
     val sent: MutableSet<RacePacket> = mutableSetOf()
+
+    /** What [readBack] found the earbuds hold: the category of the running group and, for a custom one, its enabled bands. */
+    internal class Held(val category: Int, val custom: Boolean, val bands: List<JblEqBand>, val masterDb: Float = 0f)
+
+    /** Set by a [readBack] once its steps have been answered. */
+    var held: Held? = null
+        private set
+
+    private var reading = false
+    private var readsExt = false
+    private var runningIndex = 0
 
     /** True once every step has been answered. */
     var done: Boolean = false
@@ -64,7 +140,9 @@ internal class JblAirohaEq private constructor(
     /** The SDK's band data (PeqBandInfo): bandwidth = frequency / Q in single precision; the 1568 control enables only the first band of category 1. */
     private class UiBand(val enable: Boolean, val hz: Float, val gain: Float, val bw: Float) {
         val q: Float = hz / bw
-        fun native(): AirohaPeqBand = AirohaPeqBand(hz.toString().toDouble(), gain.toString().toDouble(), bw.toString().toDouble())
+        /** The library's band: its third value is the bandwidth for [AirohaPeq.Library.PEQ] and the Q itself for [AirohaPeq.Library.SERIALIZE]. */
+        fun native(library: AirohaPeq.Library): AirohaPeqBand =
+            AirohaPeqBand(hz.toString().toDouble(), gain.toString().toDouble(), (if (library == AirohaPeq.Library.SERIALIZE) q else bw).toString().toDouble())
     }
 
     private val uiBands: List<UiBand> = List(UI_BANDS) { i ->
@@ -76,20 +154,17 @@ internal class JblAirohaEq private constructor(
         }
     }
 
-    private val enabled: List<AirohaPeqBand> get() = uiBands.filter { it.enable }.map { it.native() }
+    private val enabled: List<AirohaPeqBand> get() = uiBands.filter { it.enable }.map { it.native(library) }
 
-    private fun rates(): List<Pair<Int, Double>> = buildList {
-        add(RATE_441 to 44100.0)
-        add(RATE_48 to 48000.0)
-        if (chip == RaceChip.AB158X) {
-            add(RATE_882 to 88200.0)
-            add(RATE_96 to 96000.0)
-        }
+    private fun rates(): List<Pair<Int, Double>> {
+        val mask = uiFields.ratesMask
+        if (mask != null) return ALL_RATES.filter { (id, _) -> (mask and (1 shl id)) != 0 }
+        return if (chip == RaceChip.AB158X) ALL_RATES else ALL_RATES.take(2)
     }
 
     /** The coefficient blocks (CoefParamStruct): the rate's id, the count of shorts, the shorts, all low byte first; null when the library refuses the curve. */
     private fun coefBlocks(): List<ByteArray>? = rates().map { (id, fs) ->
-        val r = AirohaPeq.coefficients(fs, enabled, masterDb.toDouble())
+        val r = AirohaPeq.coefficients(fs, enabled, masterDb.toDouble(), library)
         val shorts = r.shorts ?: return null
         val out = ByteArray(4 + shorts.size * 2)
         out[0] = id.toByte()
@@ -103,10 +178,11 @@ internal class JblAirohaEq private constructor(
         out
     }
 
-    /** PeqUiDataStru: keep-rescale (1), the rescale value (0), then ten bands of 18 bytes. */
+    /** PeqUiDataStru: the rescale flag, the rescale value (0), then ten bands of 18 bytes. */
     private fun uiData(): ByteArray {
         val out = ArrayList<Byte>(5 + UI_BANDS * 18)
-        out += listOf(1, 0, 0, 0, 0)
+        out += (if (uiFields.autoRescale) 1 else 0).toByte()
+        out += listOf(0, 0, 0, 0)
         for (b in uiBands) {
             out += (if (b.enable) 1 else 0).toByte()
             out += 2
@@ -115,11 +191,12 @@ internal class JblAirohaEq private constructor(
         return out.toByteArray()
     }
 
-    /** PeqUiExtDataStru: the category, the payload id (0), the sample rate (48 kHz, as JBL's app sets it), the band count and the master gain in hundredths. */
+    /** PeqUiExtDataStru: category, payload id, sample-rate field, band count and master gain in hundredths. */
     private fun uiExtData(): ByteArray =
-        int(airohaCategory) + int(0) + int(48000) + byteArrayOf(bands.size.toByte(), (bands.size shr 8).toByte()) + int((masterDb.toDouble() * 100.0).toInt())
+        int(airohaCategory) + int(uiFields.payloadId) + int(uiFields.ratesMask ?: 48000) +
+            byteArrayOf(bands.size.toByte(), (bands.size shr 8).toByte()) + int((masterDb.toDouble() * 100.0).toInt())
 
-    private val peak100: Int by lazy { (AirohaPeq.peakDb(enabled, masterDb.toDouble()) * 100.0).toInt() }
+    private val peak100: Int by lazy { (AirohaPeq.peakDb(enabled, masterDb.toDouble(), library) * 100.0).toInt() }
 
     private fun nvWrite(key: Int, data: ByteArray): RacePacket = RacePacket(JblRace.NV_WRITE, byteArrayOf(key.toByte(), (key shr 8).toByte()) + data)
 
@@ -133,15 +210,17 @@ internal class JblAirohaEq private constructor(
         steps += Step(false, build, answer)
     }
 
+    /** A preset the earbuds hold, picked by its group: always on the AB155x, and on any chip for a write that only [selectOnly] picks (Skullcandy's presets). */
+    private val presetOnEarbuds: Boolean get() = (chip == RaceChip.AB155X || selectOnly) && airohaCategory in 1..100
+
     private fun plan(): Boolean {
-        val coefs = coefBlocks() ?: return false
+        val coefs = if (selectOnly) emptyList() else (coefBlocks() ?: return false)
         if (chip == RaceChip.AB1568 && nvdmVersion == null) {
             steps += Step(false, { nvRead(JblRace.NV_NVDM_VERSION) }) { p ->
                 nvdmVersion = p.data.firstOrNull()?.toInt()?.and(0xFF) ?: 0
                 true
             }
         }
-        val presetOnEarbuds = chip == RaceChip.AB155X && airohaCategory in 1..100
         if (presetOnEarbuds) {
             readPath(0)
             pickGroup { records.indexOfFirst { it.category == airohaCategory } + 1 }
@@ -184,21 +263,26 @@ internal class JblAirohaEq private constructor(
     private fun readPath(coefKey: Int) {
         steps += Step(false, { nvRead(audioPathKey) }) { p ->
             val d = p.data
+            path = d
+            pathNamesSubset = false
             subsetKey = groupBase
+            if (strictReadPaths && (d.size < 2 || d.all { it.toInt() == 0 })) return@Step false
             if (d.any { it.toInt() != 0 } && d.size >= 2) {
                 val count = u16(d, 0)
                 for (i in 0 until count) {
                     val at = i * 4
                     if (at + 5 < d.size && u16(d, at + 2) == 0) {
                         subsetKey = u16(d, at + 4)
+                        pathNamesSubset = true
                         break
                     }
                 }
             }
-            true
+            !strictReadPaths || subsetKey in groupBase until coefBase
         }
         steps += Step(false, { nvRead(subsetKey) }) { p ->
             val d = p.data
+            if (strictReadPaths && (d.size < 2 || d.all { it.toInt() == 0 })) return@Step false
             subset = if (d.any { it.toInt() != 0 }) d else byteArrayOf(1, 0, 1, 0, 0, 0) + key(coefKey)
             records = records(subset)
             true
@@ -240,12 +324,59 @@ internal class JblAirohaEq private constructor(
         return c + byteArrayOf(1, 0, 0, 0) + key(coefKey)
     }
 
+    /**
+     * The read of what the earbuds hold, as AirohaPeqMgr reads it (PeqStageReadAudiPath, ReadPeqSubset, GetPeqGrpIdx and, for a custom group, LoadUiData): the PEQ subset's
+     * groups, which one runs (the module read 0901 for module 0 answers its 1-based index), and for a custom group the band data its NV key holds
+     * (PeqUiDataStru: five header bytes, then ten bands of 18 bytes: enable, type, and the frequency, gain, bandwidth and Q as hundredths).
+     */
+    private fun planRead() {
+        if (chip == RaceChip.AB1568 && nvdmVersion == null) {
+            steps += Step(false, { nvRead(JblRace.NV_NVDM_VERSION) }) { p ->
+                nvdmVersion = p.data.firstOrNull()?.toInt()?.and(0xFF) ?: 0
+                true
+            }
+        }
+        readPath(0)
+        steps += Step(false, { RacePacket.mmiGet(0) }) { p ->
+            if (p.status != 0) return@Step false
+            runningIndex = p.data.firstOrNull()?.toInt()?.and(0xFF) ?: 0
+            val r = records.getOrNull(runningIndex - 1) ?: return@Step false
+            if (!r.custom) {
+                held = Held(r.category, false, emptyList())
+            } else {
+                steps += Step(false, { nvRead(JblRace.PEQ_UI_DATA + r.offset) }) { q ->
+                    val d = q.data
+                    val out = ArrayList<JblEqBand>()
+                    var at = 5
+                    while (at + 18 <= d.size) {
+                        if (d[at].toInt() == 1) out += JblEqBand(d[at + 1].toInt() and 0xFF, i32(d, at + 2) / 100f, i32(d, at + 6) / 100f, i32(d, at + 14) / 100f)
+                        at += 18
+                    }
+                    held = Held(r.category, true, out)
+                    // The extra data (PeqStageLoadUiExtData, EF10 plus the slot): the category the curve was written under (a preset on the chips that keep every curve in slot 0),
+                    // the payload id, the sample rate, the band count and the master gain in hundredths of a dB.
+                    if (readsExt) steps += Step(false, { nvRead(JblRace.PEQ_UI_EXT + r.offset) }) { e ->
+                        val x = e.data
+                        if (x.size >= UI_EXT_SIZE) held = Held(i32(x, 0), true, out, i32(x, UI_EXT_GAIN_AT) / 100f)
+                        true
+                    }
+                    true
+                }
+            }
+            true
+        }
+    }
+
+    private fun i32(d: ByteArray, at: Int): Int =
+        (d[at].toInt() and 0xFF) or ((d[at + 1].toInt() and 0xFF) shl 8) or ((d[at + 2].toInt() and 0xFF) shl 16) or ((d[at + 3].toInt() and 0xFF) shl 24)
+
     /** The first frames: the sync of the curve with the firmware (no answer awaited) and the first step. */
     fun start(): List<RacePacket> {
-        val sync = RacePacket(JblRace.PEQ_SYNC_UI, uiData() + int(peak100))
         val first = advance() ?: return emptyList()
-        val presetOnEarbuds = chip == RaceChip.AB155X && airohaCategory in 1..100
-        return (if (presetOnEarbuds) listOf(first) else listOf(sync, first)).onEach { sent += it }
+        if (reading) return listOf(first).onEach { sent += it }
+        if (presetOnEarbuds) return listOf(first).onEach { sent += it }
+        val sync = RacePacket(JblRace.PEQ_SYNC_UI, uiData() + int(peak100))
+        return listOf(sync, first).onEach { sent += it }
     }
 
     /**
@@ -257,7 +388,9 @@ internal class JblAirohaEq private constructor(
         val answer = if (step.relay) {
             relayAnswer(p) ?: return false
         } else {
-            if (p.type != JblRace.TYPE_RESPONSE || p.id != pendingId) return false
+            // PeqStage.handleRespOrInd takes any frame that carries the step's id (the earbuds answer some steps with an
+            // indication), as the gesture and assistant flows here already do.
+            if (p.type == JblRace.TYPE_COMMAND || p.type == JblRace.TYPE_COMMAND_NO_RESPONSE || p.id != pendingId) return false
             p
         }
         waiting = null
@@ -317,22 +450,44 @@ internal class JblAirohaEq private constructor(
 
     companion object {
         private const val UI_BANDS = 10
+        private const val UI_EXT_SIZE = 18
+        private const val UI_EXT_GAIN_AT = 14
         private const val CUSTOM_FIRST = 101
 
-        /** The custom category JBL's app writes a curve of the user's own under on Airoha (EqCatIndex.CUSTOM_EQ). */
+        /**
+         * The custom category of JBL's older Airoha entry (EqCatIndex.CUSTOM_EQ, the EQSettings path). JBL's app writes
+         * EQSettings2's CUSTOMIZED_EQ, 230, on the models whose control class calls G1; see [JblEqSpec.eqSettings2].
+         */
         const val CUSTOM = 103
 
         private const val RATE_441 = 1
         private const val RATE_48 = 2
         private const val RATE_882 = 5
         private const val RATE_96 = 6
+        private val ALL_RATES = listOf(RATE_441 to 44100.0, RATE_48 to 48000.0, RATE_882 to 88200.0, RATE_96 to 96000.0)
 
         /**
          * The write of [bands] under JBL's [category] with the master gain [masterDb] (the curve's left gain) on [chip];
          * [earbuds] relays every write to the other earbud. Null when Airoha's library refuses the curve.
          */
-        fun of(chip: RaceChip, earbuds: Boolean, nvdmVersion: Int?, category: Int, bands: List<JblEqBand>, masterDb: Float): JblAirohaEq? {
-            val w = JblAirohaEq(chip, earbuds, nvdmVersion, category, bands, masterDb)
+        /** The read of what the earbuds hold, for [chip]; see [planRead]. */
+        fun readBack(
+            chip: RaceChip, earbuds: Boolean, nvdmVersion: Int?, library: AirohaPeq.Library = AirohaPeq.Library.SERIALIZE,
+            strictReadPaths: Boolean = false, readExt: Boolean = false,
+        ): JblAirohaEq {
+            val w = JblAirohaEq(chip, earbuds, nvdmVersion, 0, emptyList(), 0f, library, false, strictReadPaths = strictReadPaths)
+            w.reading = true
+            w.readsExt = readExt
+            w.planRead()
+            return w
+        }
+
+        fun of(
+            chip: RaceChip, earbuds: Boolean, nvdmVersion: Int?, category: Int, bands: List<JblEqBand>, masterDb: Float,
+            library: AirohaPeq.Library = AirohaPeq.Library.PEQ, selectOnly: Boolean = false,
+            uiFields: UiFields = UiFields(),
+        ): JblAirohaEq? {
+            val w = JblAirohaEq(chip, earbuds, nvdmVersion, category, bands, masterDb, library, selectOnly, uiFields = uiFields)
             return if (w.plan()) w else null
         }
     }

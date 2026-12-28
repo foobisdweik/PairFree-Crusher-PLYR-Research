@@ -69,6 +69,13 @@ public data class QcyAdvert(
     /** True when the advert comes from the earbuds paired at [address]. */
     public fun matches(address: String): Boolean = classicAddress.equals(address, ignoreCase = true) || otherAddress.equals(address, ignoreCase = true)
 
+    /**
+     * False when neither earbud's battery is in the advert. QCY's app takes the LE side to connect to only from an advert
+     * with a battery (`EarphoneListManager.updateDeviceBleMac`, `Devicebind.isNoBattery`); an advert without one comes from
+     * earbuds in their case, which it does not connect to.
+     */
+    public val hasBattery: Boolean get() = left != null || right != null
+
     public companion object {
         private const val MIN_SIZE = 20
         private const val FULL_SIZE = 24
@@ -84,5 +91,21 @@ public data class QcyAdvert(
             fun battery(i: Int) = (d[i].toInt() and 0x7F).takeIf { it in 1..100 }
             return QcyAdvert(((d[0].toInt() and 0xFF) shl 8) or (d[1].toInt() and 0xFF), classic, other, battery(5), battery(6), battery(7))
         }
+    }
+}
+
+/**
+ * QCY's rule for placing a renamed pair (docs/qcy/PROTOCOL.md section 2): an advert under QCY's company id that carries the paired
+ * address names the model by its vendor id, as QCY's app takes it (`Devicebind.refreshInfoFromAVData`).
+ */
+public object QcyAdvertRule : io.github.omegadestroyer.pairfree.protocol.AdvertRule {
+    override val maker: io.github.omegadestroyer.pairfree.protocol.Maker get() = io.github.omegadestroyer.pairfree.protocol.Maker.QCY
+    override val company: Int get() = QcyWire.COMPANY
+    override fun carries(data: ByteArray, address: String): Boolean = QcyAdvert.parse(data)?.matches(address) == true
+    override fun modelName(data: ByteArray, address: String): String? {
+        val advert = QcyAdvert.parse(data)?.takeIf { it.matches(address) } ?: return null
+        val model = QcyModels.of(advert.vendorId) ?: return null
+        // Only a name the brand's own matcher takes back (the N70 has two vendor ids under one name: the name still finds it, the vendor id tells them apart later).
+        return model.name.takeIf { QcyModels.fromName(it).isNotEmpty() }
     }
 }

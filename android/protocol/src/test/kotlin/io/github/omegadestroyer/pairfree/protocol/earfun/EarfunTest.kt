@@ -146,6 +146,41 @@ class EarfunTest {
     }
 
     @Test
+    fun inEarDetectionOnTheAirPro4() {
+        val s = EarfunSession(model("EarFun Air Pro 4"))
+        assertTrue("ff040000000a034a" in s.start().map(::hex), "the Air Pro 4 reads its in-ear switch on connecting")
+        assertNull(s.groups.flatMap { it.settings }.firstOrNull { it.key == EarfunSession.EAR_DETECTION_KEY }, "shown once the earbuds answer")
+        s.feed(qccReply(EarfunQcc.GET_CHECK_EAR, "00"))
+        val rows = { s.groups.flatMap { it.settings }.associateBy { it.key } }
+        assertTrue((rows()[EarfunSession.EAR_DETECTION_KEY] as Setting.Toggle).on, "0 is on")
+        assertNull(rows()["auto_pause"], "one switch, not the Air Pro 4+'s two bits")
+        assertNull(rows()["auto_answer"])
+        // Off writes 1 (the whole byte), then reads the byte back; the session follows, then the reply.
+        assertEquals(listOf("ff040001000a034901"), s.change(SettingChange.Toggle(EarfunSession.EAR_DETECTION_KEY, false))!!.map(::hex))
+        assertEquals(listOf("ff040000000a034a"), s.takeReadBacks().map(::hex))
+        assertFalse((rows()[EarfunSession.EAR_DETECTION_KEY] as Setting.Toggle).on)
+        s.feed(qccReply(EarfunQcc.GET_CHECK_EAR, "01"))
+        assertFalse((rows()[EarfunSession.EAR_DETECTION_KEY] as Setting.Toggle).on)
+        // On writes 0.
+        assertEquals(listOf("ff040001000a034900"), s.change(SettingChange.Toggle(EarfunSession.EAR_DETECTION_KEY, true))!!.map(::hex))
+        s.feed(qccReply(EarfunQcc.GET_CHECK_EAR, "00"))
+        assertTrue((rows()[EarfunSession.EAR_DETECTION_KEY] as Setting.Toggle).on)
+        assertEquals(listOf("ff040000000a034a"), s.takeReadBacks().map(::hex))
+        // Bit 0 is the switch; another bit set keeps it off.
+        s.feed(qccReply(EarfunQcc.GET_CHECK_EAR, "81"))
+        assertFalse((rows()[EarfunSession.EAR_DETECTION_KEY] as Setting.Toggle).on)
+        // The Air Pro 4+ keeps its two bit toggles and has no detection row.
+        val plus = EarfunSession(model("EarFun Air Pro 4+"))
+        plus.feed(qccReply(EarfunQcc.GET_CHECK_EAR, "02"))
+        val keys = plus.groups.flatMap { it.settings }.map { it.key }
+        assertTrue("auto_pause" in keys && "auto_answer" in keys, keys.toString())
+        assertFalse(EarfunSession.EAR_DETECTION_KEY in keys)
+        val plusRows = plus.groups.flatMap { it.settings }.associateBy { it.key }
+        assertTrue((plusRows["auto_pause"] as Setting.Toggle).on)
+        assertFalse((plusRows["auto_answer"] as Setting.Toggle).on)
+    }
+
+    @Test
     fun noiseOnTheAir2Nc() {
         val s = EarfunSession(model("EarFun Air 2 NC"))
         s.feed(efReply(EarfunCommand.GET_NOISE, "05"))
@@ -218,6 +253,11 @@ class EarfunTest {
         assertEquals(sent.getValue("033a").toSet(), modes, "the cancelling sub-modes " + row.options)
         assertEquals(sent.getValue("0314").toSet(), setOf(anc("anc"), anc("transparency")).map { hex(n.set(Command.ANC_MODE, it)!!.single()).takeLast(2) }.toSet() + setOf("00").filter { "00" in sent.getValue("0314") })
         assertEquals(sent.getValue("0312").toSet(), listOf(1, 0).map { hex(n.set(Command.GAME_MODE, it)!!.single()).takeLast(2) }.toSet())
+        // In-ear detection (0349): the app wrote 01 (off) and 00 (on); one switch, the whole byte.
+        assertEquals(setOf("00", "01"), sent.getValue("0349").toSet(), "in-ear detection: off 01, on 00")
+        val ear = EarfunSession(model("EarFun Air Pro 4"))
+        ear.feed(qccReply(EarfunQcc.GET_CHECK_EAR, "00"))
+        assertEquals(sent.getValue("0349").toSet(), listOf(false, true).map { hex(ear.change(SettingChange.Toggle(EarfunSession.EAR_DETECTION_KEY, it))!!.single()).takeLast(2) }.toSet())
         // Gestures (030a): action bytes 03 volume down, 05 next, 02 volume up and 06 the assistant, on the left earbud; the right earbud's
         // four gestures all set to volume down. Read the key table first, so the rows show.
         n.feed(qccReply(EarfunQcc.GET_KEY, "01050104020102020306031011071109"))
@@ -306,6 +346,32 @@ class EarfunTest {
     }
 
     @Test
+    fun ldacWaitsForTwoDevicesToBeOff() {
+        val s = EarfunSession(model("EarFun Air Pro 4"))
+        s.feed(qccReply(EarfunQcc.GET_QUALITY, "00") + qccReply(EarfunQcc.GET_MULTIPOINT, "01"))
+        val ldac = s.groups.flatMap { it.settings }.filterIsInstance<Setting.Toggle>().first { it.key == "ef_ldac" }
+        assertEquals(Setting.Toggle("ef_ldac", false, blocked = true), ldac)
+        assertNull(s.change(SettingChange.Toggle("ef_ldac", true)))
+        // With two devices off, LDAC is not blocked and goes out as before.
+        s.feed(qccReply(EarfunQcc.GET_MULTIPOINT, "00"))
+        val free = s.groups.flatMap { it.settings }.filterIsInstance<Setting.Toggle>().first { it.key == "ef_ldac" }
+        assertEquals(Setting.Toggle("ef_ldac", false), free)
+        assertEquals(listOf("ff040001000a032e08"), s.change(SettingChange.Toggle("ef_ldac", true))!!.map(::hex))
+    }
+
+    @Test
+    fun twoDevicesWaitsForLdacToBeOff() {
+        val s = EarfunSession(model("EarFun Air Pro 4"))
+        s.feed(qccReply(EarfunQcc.GET_QUALITY, "08") + qccReply(EarfunQcc.GET_MULTIPOINT, "00"))
+        assertTrue(Command.MULTIPOINT in s.state.blocked)
+        assertNull(s.set(Command.MULTIPOINT, 1))
+        // With LDAC off, two devices is offered as before.
+        s.feed(qccReply(EarfunQcc.GET_QUALITY, "00"))
+        assertFalse(Command.MULTIPOINT in s.state.blocked)
+        assertEquals(listOf("ff040001000a032701"), s.set(Command.MULTIPOINT, 1)!!.map(::hex))
+    }
+
+    @Test
     fun twoDevicesRestartsTheAirPro4Plus() {
         val s = EarfunSession(model("EarFun Air Pro 4+"))
         s.feed(qccReply(EarfunQcc.GET_MULTIPOINT, "00") + qccReply(EarfunQcc.GET_QUALITY, "01"))
@@ -343,6 +409,63 @@ class EarfunTest {
     }
 
     @Test
+    fun theExtrasEarFunsAppEnablesPerModel() {
+        // The Clip 2 (EarFun frame): bass 2340/2345, manner mode, game EQ, DAC and the balance byte; a switch is 2 on and 1 off.
+        val clip2 = EarfunSession(model("EarFun Clip 2"))
+        val reads = clip2.start().map(::hex)
+        for (c in listOf(EarfunCommand.GET_BASS, EarfunCommand.GET_MANNER_MODE, EarfunCommand.GET_GAME_EQ, EarfunCommand.GET_DAC, EarfunCommand.GET_BALANCE)) {
+            assertTrue(hex(EarfunFrame(c, ByteArray(0)).bytes()) in reads, "read $c")
+        }
+        clip2.feed(efReply(EarfunCommand.GET_BASS, "02"))
+        clip2.feed(efReply(EarfunCommand.GET_DAC, "01"))
+        clip2.feed(efReply(EarfunCommand.GET_BALANCE, "32"))
+        val rows = clip2.groups.flatMap { it.settings }
+        assertEquals(true, (rows.first { it.key == "ef_extra_bass" } as Setting.Toggle).on)
+        assertEquals(false, (rows.first { it.key == "ef_extra_dac" } as Setting.Toggle).on)
+        assertEquals(50, (rows.first { it.key == "ef_extra_balance" } as Setting.Level).value)
+        assertEquals(listOf(hex(EarfunFrame(EarfunCommand.SET_DAC, byteArrayOf(2)).bytes())), clip2.change(SettingChange.Toggle("ef_extra_dac", true))!!.map(::hex))
+        assertEquals(listOf(hex(EarfunFrame(EarfunCommand.SET_BALANCE, byteArrayOf(30)).bytes())), clip2.change(SettingChange.Level("ef_extra_balance", 30))!!.map(::hex))
+        // No manner mode answer on the Clip 2 yet, so no row (a setting shows once its read answered).
+        assertTrue(rows.none { it.key == "ef_extra_manner" })
+
+        // The Wave Pro X (Qualcomm): USB charging and the call environment are 1 and 0.
+        val x = EarfunSession(model("EarFun Wave Pro X"))
+        x.feed(qccReply(EarfunQcc.GET_USB_CHARGE, "01"))
+        x.feed(qccReply(EarfunQcc.GET_BALANCE, "28"))
+        val xRows = x.groups.flatMap { it.settings }
+        assertEquals(true, (xRows.first { it.key == "ef_extra_usb_charge" } as Setting.Toggle).on)
+        assertEquals(40, (xRows.first { it.key == "ef_extra_balance" } as Setting.Level).value)
+        assertEquals(listOf("ff040001000a0363" + "00"), x.change(SettingChange.Toggle("ef_extra_usb_charge", false))!!.map(::hex))
+        // The voice prompts switch (Qualcomm 33/32) and the codec in use (77, 1 to 7), shown by name.
+        x.feed(qccReply(EarfunQcc.GET_VOICE_TIP, "01"))
+        x.feed(qccReply(EarfunQcc.GET_AUDIO_MODE, "07"))
+        val x2 = x.groups.flatMap { it.settings }
+        assertEquals(true, (x2.first { it.key == "ef_extra_voice_tip" } as Setting.Toggle).on)
+        assertEquals("LDAC", (x2.first { it.key == "ef_codec_in_use" } as Setting.Choice).value)
+        assertEquals(listOf("ff040001000a0320" + "00"), x.change(SettingChange.Toggle("ef_extra_voice_tip", false))!!.map(::hex))
+        // A model without them has no rows.
+        val air = EarfunSession(model("EarFun Air Pro 3"))
+        air.feed(qccReply(EarfunQcc.GET_BALANCE, "28"))
+        assertTrue(air.groups.flatMap { it.settings }.none { it.key.startsWith("ef_extra_") })
+    }
+
+    @Test
+    fun theNoiseModesAKeyCyclesThrough() {
+        // EarFun's app (setKeyCustomNoise): a byte for the left key, one for the right; 1 off, 2 ambient, 4 noise cancelling, 8 wind, 16 adaptive.
+        val s = EarfunSession(model("EarFun Air Pro 4i"))
+        assertTrue(hex(EarfunFrame(EarfunCommand.GET_KEY_CUSTOM_NOISE, ByteArray(0)).bytes()) in s.start().map(::hex))
+        s.feed(efReply(EarfunCommand.GET_KEY_CUSTOM_NOISE, "0705"))
+        val rows = s.groups.flatMap { it.settings }.filterIsInstance<Setting.Toggle>().filter { it.key.startsWith("ef_cycle_") }
+        assertTrue(rows.isNotEmpty())
+        assertEquals(true, rows.first { it.key == "ef_cycle_left_off" }.on)
+        assertEquals(false, rows.first { it.key == "ef_cycle_right_ambient" }.on)
+        assertEquals(listOf(hex(EarfunFrame(EarfunCommand.SET_KEY_CUSTOM_NOISE, byteArrayOf(5, 5)).bytes())), s.change(SettingChange.Toggle("ef_cycle_left_ambient", false))!!.map(::hex))
+        // Turning off the last mode of a key is refused.
+        s.change(SettingChange.Toggle("ef_cycle_right_off", false))
+        assertNull(s.change(SettingChange.Toggle("ef_cycle_right_anc", false)))
+    }
+
+    @Test
     fun headphoneButtons() {
         val life = EarfunSession(model("EarFun Wave Life"))
         life.feed(efReply(EarfunCommand.GET_KEY, "020504030800"))
@@ -360,4 +483,23 @@ class EarfunTest {
         assertEquals(listOf("ff040003000a030a515209"), x.change(SettingChange.Choice("ef_button_nc_hold_call", "anc_off"))!!.map(::hex))
         assertEquals(listOf("ff040003000a030a010304"), x.change(SettingChange.Choice("ef_button_plus_hold", "previous"))!!.map(::hex))
     }
+
+    @Test
+    fun theFixedNoiseLevelsSitUnderManualWithTheirOwnRow() {
+        val s = EarfunSession(model("EarFun Air Pro 4+"))
+        // Noise cancelling on, the cancelling sub-mode at level 3 (issue #61: levels 1 to 4 belong under "Manual").
+        s.feed(qccReply(EarfunQcc.GET_NOISE_MODE, "01") + qccReply(EarfunQcc.GET_NOISE_CANCEL_MODE, "03"))
+        val rows = s.groups.flatMap { it.settings }
+        val mode = rows.first { it.key == EarfunSession.ANC_MODE_KEY } as Setting.Choice
+        assertEquals(listOf("ear_adaptive", "adaptive", "manual", "wind"), mode.options)
+        assertEquals("manual", mode.value)
+        val level = rows.first { it.key == EarfunSession.ANC_LEVEL_KEY } as Setting.Choice
+        assertEquals(listOf("level1", "level2", "level3", "level4"), level.options)
+        // A level goes out as the cancelling sub-mode; "manual" returns to the level last chosen; the widget's fixed level still goes through the mode row.
+        val viaLevel = s.change(SettingChange.Choice(EarfunSession.ANC_LEVEL_KEY, "level2"))!!.map(::hex)
+        assertEquals(viaLevel, s.change(SettingChange.Choice(EarfunSession.ANC_MODE_KEY, "level2"))!!.map(::hex))
+        s.change(SettingChange.Choice(EarfunSession.ANC_MODE_KEY, "wind"))
+        assertEquals(viaLevel, s.change(SettingChange.Choice(EarfunSession.ANC_MODE_KEY, "manual"))!!.map(::hex))
+    }
 }
+
