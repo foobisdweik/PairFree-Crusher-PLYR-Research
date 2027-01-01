@@ -37,7 +37,7 @@ class SavedCaptures(unittest.TestCase):
     def test_aux_lost_after_a_call(self):  # STREAM 299, 300
         a = saved("mic-aux-1")
         self.assertEqual(3, len(a["calls"]))
-        self.assertEqual(["AUX cut", "AUX stayed off"], kinds(a))
+        self.assertEqual(["Jack dip", "AUX stayed off"], kinds(a))
         self.assertIn("the end of a call", a["problems"][1][2])
         self.assertIn("stopped detecting", a["problems"][1][2])
 
@@ -63,6 +63,18 @@ class Rules(unittest.TestCase):
             {"kind": "change", "key": "slave:14235ED4", "from": "00000000", "to": "00000100", "t": 20.0},
             {"kind": "change", "key": "get:2C83:0D00", "from": "000d0000", "to": "000d0001", "t": 24.0})))
         self.assertEqual(["Chips disagree", "Setting moved"], kinds(a))
+
+    def test_a_cut_is_found_when_aux_is_forced_and_the_jack_reads_0(self):
+        a = mw.analyse(mw.load(self.capture(
+            {"kind": "baseline", "key": "ram:04247684", "value": "00010000", "status": 0, "t": 1.1},
+            {"kind": "baseline", "key": "ram:0420F43C", "value": "05011a01", "status": 0, "t": 1.1},
+            {"kind": "baseline", "key": "ram:0420F4D8", "value": "00000101", "status": 0, "t": 1.1},
+            {"kind": "change", "key": "slave:14235ED4", "from": "00000000", "to": "00000100", "t": 20.0},
+            {"kind": "change", "key": "ram:04247728", "from": "00010000", "to": "01010000", "t": 20.5},
+            {"kind": "change", "key": "ram:0420F43C", "from": "05011a01", "to": "05001a01", "t": 22.0},
+            {"kind": "change", "key": "ram:0420F43C", "from": "05001a01", "to": "05011a01", "t": 23.5})))
+        self.assertEqual(["AUX cut"], kinds(a))
+        self.assertIn("AUX was forced on", mw.report("x", a))
 
     def test_lost_link_and_half_written_line(self):
         folder = self.capture({"kind": "error", "msg": "disconnected", "t": 30.0}, end=False)

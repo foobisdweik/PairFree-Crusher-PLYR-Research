@@ -65,7 +65,8 @@ SETTLE = 12          # seconds of quiet before a re-read, because the second AUX
 WINDOW = (-3.0, 12.0)  # a change this close to a mic edge is listed under it; polls can show it slightly early
 STUCK = 15.0
 MIC = ("mic (Master)", "mic (Slave)")
-AUX = ("jack detect", "AUX path", "AUX vote")
+# Jack detect is not part of this: with AUX forced on (F323 = "0"), sound plays although the jack reads 0 (STREAM 350).
+AUX = ("AUX path", "AUX vote")
 
 
 def watch_args(seconds, stop, tee, deep=False):
@@ -185,6 +186,12 @@ def analyse(rows):
                 edges.append({"t": t, "in": new, "seen": {name: t}})
     calls = spans(changes, first, lambda s: s.get("call vote") == 1)
     cuts = spans(changes, first, lambda s: any(s.get(n) == 0 for n in AUX), need=AUX[-1:])
+    for start, stop in spans(changes, first, lambda s: s.get("jack detect") == 0):
+        edge = start is not None and next((e for e in reversed(edges) if WINDOW[0] <= start - e["t"] <= WINDOW[1]), None)
+        if edge and not any(c[0] is not None and abs(c[0] - start) <= 3 for c in cuts):
+            size = f"for about {stop - start:.1f} s" if stop is not None else "and did not see it again"
+            problems.append((start, "Jack dip", f"The headset lost sight of the AUX cable close to a mic "
+                             f"{'plug' if edge['in'] else 'unplug'} {size}, but no AUX cut was recorded."))
     for start, stop in cuts:
         if start is None:
             continue  # off since the start, so there was no cut to explain
@@ -270,6 +277,9 @@ def report(name, a):
     out += ["", "## Limits of this capture", ""]
     out.append(f"- One reading cycle took about {a['cycle']:.2f} s. A shorter change can be missed." if a["cycle"]
                else "- The cycle time was not recorded. Short changes can be missed.")
+    if a["first"].get("jack detect") == 0 and a["first"].get("AUX path") == 1:
+        out.append("- AUX was forced on at the start: the path was open although the headset did not detect the cable. "
+                   "So jack detection probably could not cause cuts here, and a quiet result says nothing about automatic AUX.")
     if late:
         out.append(f"- Values marked slow are read in turns, so they can appear up to about {late:.0f} s late.")
     if a["gaps"]:
