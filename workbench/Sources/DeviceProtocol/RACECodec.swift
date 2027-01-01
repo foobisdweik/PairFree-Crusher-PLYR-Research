@@ -132,6 +132,10 @@ struct RACERequest: Sendable {
         case .guardULL: return .word(0x04247C1C, target: .master)
         case .auxArbiterVotes: return .word(0x0420F4D8, target: .master)
         case .auxMCUMask: return .word(0x0420F4C4, target: .master)
+        case .micPresent: return .word(0x04247728, target: .master)
+        case .micMute:
+            return RACERequest(target: .master, command: 0x2C83, arguments: [0x0D, 0],
+                               response: .tagged(tag: 0x000D, bytes: 1))
         case let .lineInGainTable(target):
             return .nvRead(0xE021, maximum: 0x0100, bytes: LineInGain.byteCount, target: target)
         case .lineInApplied: return .word(0x04211B98, target: .master)
