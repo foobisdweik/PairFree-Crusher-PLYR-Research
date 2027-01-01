@@ -43,6 +43,15 @@ func dataSource(_ d: AudioObjectID, _ scope: AudioObjectPropertyScope) -> String
   guard ok, let n = name else { return String(format: "id %08X", id) }
   return n.takeRetainedValue() as String
 }
+// The input volume in System Settings. At 0 the microphone is silent on the Mac although the headset sends it.
+func inputVolume(_ d: AudioObjectID) -> String {
+  for element in [kAudioObjectPropertyElementMain, AudioObjectPropertyElement(1)] {
+    var a = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyVolumeScalar, mScope: kAudioDevicePropertyScopeInput, mElement: element)
+    var v: Float32 = 0; var size = UInt32(MemoryLayout<Float32>.size)
+    if AudioObjectHasProperty(d, &a), AudioObjectGetPropertyData(d, &a, 0, nil, &size, &v) == noErr { return String(format: "%.2f", v) }
+  }
+  return ""
+}
 func fourcc(_ v: UInt32) -> String { String(bytes: [24, 16, 8, 0].map { UInt8((v >> $0) & 255) }, encoding: .ascii) ?? "\(v)" }
 func snapshot() -> [String: String] {
   var out: [String: String] = [:]
@@ -54,14 +63,22 @@ func snapshot() -> [String: String] {
     let name = str(d, kAudioObjectPropertyName)
     let k = "dev[\(name)]"
     out[k + ".transport"] = fourcc(prop(d, kAudioDevicePropertyTransportType, kAudioObjectPropertyScopeGlobal, UInt32(0)))
-    out[k + ".in_ch"] = "\(channels(d, kAudioDevicePropertyScopeInput))"
-    out[k + ".out_ch"] = "\(channels(d, kAudioDevicePropertyScopeOutput))"
-    out[k + ".in_source"] = dataSource(d, kAudioDevicePropertyScopeInput)
-    out[k + ".out_source"] = dataSource(d, kAudioDevicePropertyScopeOutput)
-    out[k + ".in_jack"] = "\(prop(d, kAudioDevicePropertyJackIsConnected, kAudioDevicePropertyScopeInput, UInt32(99)))"
-    out[k + ".out_jack"] = "\(prop(d, kAudioDevicePropertyJackIsConnected, kAudioDevicePropertyScopeOutput, UInt32(99)))"
-    out[k + ".alive"] = "\(prop(d, kAudioDevicePropertyDeviceIsAlive, kAudioObjectPropertyScopeGlobal, UInt32(0)))"
-    out[k + ".running"] = "\(prop(d, kAudioDevicePropertyDeviceIsRunningSomewhere, kAudioObjectPropertyScopeGlobal, UInt32(0)))"
+    // macOS lists a Bluetooth headset twice under one name, once per direction. Keep each direction's values from
+    // the entry that has channels in that direction, or the empty entry would hide them.
+    let inputs = channels(d, kAudioDevicePropertyScopeInput), outputs = channels(d, kAudioDevicePropertyScopeOutput)
+    if inputs > 0 || out[k + ".in_ch"] == nil {
+      out[k + ".in_ch"] = "\(inputs)"
+      out[k + ".in_volume"] = inputVolume(d)
+      out[k + ".in_source"] = dataSource(d, kAudioDevicePropertyScopeInput)
+      out[k + ".in_jack"] = "\(prop(d, kAudioDevicePropertyJackIsConnected, kAudioDevicePropertyScopeInput, UInt32(99)))"
+    }
+    if outputs > 0 || out[k + ".out_ch"] == nil {
+      out[k + ".out_ch"] = "\(outputs)"
+      out[k + ".out_source"] = dataSource(d, kAudioDevicePropertyScopeOutput)
+      out[k + ".out_jack"] = "\(prop(d, kAudioDevicePropertyJackIsConnected, kAudioDevicePropertyScopeOutput, UInt32(99)))"
+    }
+    if out[k + ".alive"] != "1" { out[k + ".alive"] = "\(prop(d, kAudioDevicePropertyDeviceIsAlive, kAudioObjectPropertyScopeGlobal, UInt32(0)))" }
+    if out[k + ".running"] != "1" { out[k + ".running"] = "\(prop(d, kAudioDevicePropertyDeviceIsRunningSomewhere, kAudioObjectPropertyScopeGlobal, UInt32(0)))" }
   }
   out["default_in"] = str(prop(sys, kAudioHardwarePropertyDefaultInputDevice, kAudioObjectPropertyScopeGlobal, AudioObjectID(0)), kAudioObjectPropertyName)
   out["default_out"] = str(prop(sys, kAudioHardwarePropertyDefaultOutputDevice, kAudioObjectPropertyScopeGlobal, AudioObjectID(0)), kAudioObjectPropertyName)
@@ -72,7 +89,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--duration") { duration = Doubl
 let t0 = Date()
 func emit(_ o: [String: Any]) { var r = o; r["t"] = (Date().timeIntervalSince(t0) * 1000).rounded() / 1000
   print(String(data: try! JSONSerialization.data(withJSONObject: r, options: [.sortedKeys]), encoding: .utf8)!); fflush(stdout) }
-var last = snapshot(); emit(["kind": "baseline", "state": last])
+var last = snapshot(); emit(["kind": "baseline", "epoch": t0.timeIntervalSince1970, "state": last])
 while Date().timeIntervalSince(t0) < duration {
   Thread.sleep(forTimeInterval: 0.25)
   let now = snapshot()
