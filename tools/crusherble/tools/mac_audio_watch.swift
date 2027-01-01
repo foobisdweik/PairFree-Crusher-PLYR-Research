@@ -43,6 +43,15 @@ func dataSource(_ d: AudioObjectID, _ scope: AudioObjectPropertyScope) -> String
   guard ok, let n = name else { return String(format: "id %08X", id) }
   return n.takeRetainedValue() as String
 }
+// The input volume in System Settings. At 0 the microphone is silent on the Mac although the headset sends it.
+func inputVolume(_ d: AudioObjectID) -> String {
+  for element in [kAudioObjectPropertyElementMain, AudioObjectPropertyElement(1)] {
+    var a = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyVolumeScalar, mScope: kAudioDevicePropertyScopeInput, mElement: element)
+    var v: Float32 = 0; var size = UInt32(MemoryLayout<Float32>.size)
+    if AudioObjectHasProperty(d, &a), AudioObjectGetPropertyData(d, &a, 0, nil, &size, &v) == noErr { return String(format: "%.2f", v) }
+  }
+  return ""
+}
 func fourcc(_ v: UInt32) -> String { String(bytes: [24, 16, 8, 0].map { UInt8((v >> $0) & 255) }, encoding: .ascii) ?? "\(v)" }
 func snapshot() -> [String: String] {
   var out: [String: String] = [:]
@@ -56,6 +65,7 @@ func snapshot() -> [String: String] {
     out[k + ".transport"] = fourcc(prop(d, kAudioDevicePropertyTransportType, kAudioObjectPropertyScopeGlobal, UInt32(0)))
     out[k + ".in_ch"] = "\(channels(d, kAudioDevicePropertyScopeInput))"
     out[k + ".out_ch"] = "\(channels(d, kAudioDevicePropertyScopeOutput))"
+    out[k + ".in_volume"] = inputVolume(d)
     out[k + ".in_source"] = dataSource(d, kAudioDevicePropertyScopeInput)
     out[k + ".out_source"] = dataSource(d, kAudioDevicePropertyScopeOutput)
     out[k + ".in_jack"] = "\(prop(d, kAudioDevicePropertyJackIsConnected, kAudioDevicePropertyScopeInput, UInt32(99)))"

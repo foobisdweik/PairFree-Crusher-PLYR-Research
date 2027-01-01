@@ -139,6 +139,9 @@ def mac_change(row):
         return f"Mac {'input' if key == 'default_in' else 'output'} device"
     if key in (f"dev[{PLYR}].{k}" for k in ("in_ch", "out_ch", "running", "alive")):
         return "Mac view of PLYR, " + key.rsplit(".", 1)[1]
+    # Any other input counts too: a mic that reaches the AUX cable would appear as a new Mac input device.
+    if key.startswith("dev[") and key.endswith(("].in_ch", "].in_volume", "].in_source")):
+        return "Mac " + key[4:].replace("].in_", " input ").replace("input ch", "input channels")
     return None
 
 
@@ -150,6 +153,8 @@ def analyse(rows):
     end = max((r["t"] for r in rows), default=0.0)
     for r in rows:
         kind, t, key = r.get("kind"), r["t"], r.get("key", "")
+        if r["stream"] == "mac" and kind == "baseline" and r["state"].get(f"dev[{PLYR}].in_volume") == "0.00":
+            problems.append((t, "Mac input muted", "The Mac's input volume for the headset was 0, so the Mac would not hear the mic."))
         if r["stream"] == "marks":
             marks.append((t, r["text"]))
         elif r["stream"] == "mac":

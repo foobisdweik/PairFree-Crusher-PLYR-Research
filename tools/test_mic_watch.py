@@ -88,6 +88,15 @@ class Rules(unittest.TestCase):
             {"kind": "change", "key": "get:2C83:0D00", "from": "000d0000", "to": "000d0001", "t": 22.6})))
         self.assertEqual([], kinds(a))
 
+    def test_mac_inputs(self):  # Firas's input volume was 0 during mic-path-1
+        folder = self.capture()
+        rows = [{"kind": "baseline", "t": 0, "epoch": 100.0, "state": {f"dev[{mw.PLYR}].in_volume": "0.00"}},
+                {"kind": "change", "t": 9, "key": "dev[External Microphone].in_ch", "from": "(none)", "to": "1"}]
+        (folder / "mac.jsonl").write_text("\n".join(map(json.dumps, rows)))
+        a = mw.analyse(mw.load(folder))
+        self.assertEqual(["Mac input muted"], kinds(a))
+        self.assertIn("Mac External Microphone input channels", [c[1] for c in a["changes"]])
+
     def test_lost_link_and_half_written_line(self):
         folder = self.capture({"kind": "error", "msg": "disconnected", "t": 30.0}, end=False)
         a = mw.analyse(mw.load(folder))
