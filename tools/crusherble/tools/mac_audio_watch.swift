@@ -63,15 +63,22 @@ func snapshot() -> [String: String] {
     let name = str(d, kAudioObjectPropertyName)
     let k = "dev[\(name)]"
     out[k + ".transport"] = fourcc(prop(d, kAudioDevicePropertyTransportType, kAudioObjectPropertyScopeGlobal, UInt32(0)))
-    out[k + ".in_ch"] = "\(channels(d, kAudioDevicePropertyScopeInput))"
-    out[k + ".out_ch"] = "\(channels(d, kAudioDevicePropertyScopeOutput))"
-    out[k + ".in_volume"] = inputVolume(d)
-    out[k + ".in_source"] = dataSource(d, kAudioDevicePropertyScopeInput)
-    out[k + ".out_source"] = dataSource(d, kAudioDevicePropertyScopeOutput)
-    out[k + ".in_jack"] = "\(prop(d, kAudioDevicePropertyJackIsConnected, kAudioDevicePropertyScopeInput, UInt32(99)))"
-    out[k + ".out_jack"] = "\(prop(d, kAudioDevicePropertyJackIsConnected, kAudioDevicePropertyScopeOutput, UInt32(99)))"
-    out[k + ".alive"] = "\(prop(d, kAudioDevicePropertyDeviceIsAlive, kAudioObjectPropertyScopeGlobal, UInt32(0)))"
-    out[k + ".running"] = "\(prop(d, kAudioDevicePropertyDeviceIsRunningSomewhere, kAudioObjectPropertyScopeGlobal, UInt32(0)))"
+    // macOS lists a Bluetooth headset twice under one name, once per direction. Keep each direction's values from
+    // the entry that has channels in that direction, or the empty entry would hide them.
+    let inputs = channels(d, kAudioDevicePropertyScopeInput), outputs = channels(d, kAudioDevicePropertyScopeOutput)
+    if inputs > 0 || out[k + ".in_ch"] == nil {
+      out[k + ".in_ch"] = "\(inputs)"
+      out[k + ".in_volume"] = inputVolume(d)
+      out[k + ".in_source"] = dataSource(d, kAudioDevicePropertyScopeInput)
+      out[k + ".in_jack"] = "\(prop(d, kAudioDevicePropertyJackIsConnected, kAudioDevicePropertyScopeInput, UInt32(99)))"
+    }
+    if outputs > 0 || out[k + ".out_ch"] == nil {
+      out[k + ".out_ch"] = "\(outputs)"
+      out[k + ".out_source"] = dataSource(d, kAudioDevicePropertyScopeOutput)
+      out[k + ".out_jack"] = "\(prop(d, kAudioDevicePropertyJackIsConnected, kAudioDevicePropertyScopeOutput, UInt32(99)))"
+    }
+    if out[k + ".alive"] != "1" { out[k + ".alive"] = "\(prop(d, kAudioDevicePropertyDeviceIsAlive, kAudioObjectPropertyScopeGlobal, UInt32(0)))" }
+    if out[k + ".running"] != "1" { out[k + ".running"] = "\(prop(d, kAudioDevicePropertyDeviceIsRunningSomewhere, kAudioObjectPropertyScopeGlobal, UInt32(0)))" }
   }
   out["default_in"] = str(prop(sys, kAudioHardwarePropertyDefaultInputDevice, kAudioObjectPropertyScopeGlobal, AudioObjectID(0)), kAudioObjectPropertyName)
   out["default_out"] = str(prop(sys, kAudioHardwarePropertyDefaultOutputDevice, kAudioObjectPropertyScopeGlobal, AudioObjectID(0)), kAudioObjectPropertyName)
