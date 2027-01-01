@@ -30,7 +30,7 @@ class SavedCaptures(unittest.TestCase):
     def test_short_cuts_at_each_plug_and_unplug(self):  # STREAM 339
         a = saved("mic-jack-2")
         self.assertEqual(4, len(a["edges"]))
-        self.assertEqual({"AUX cut"}, set(kinds(a)))
+        self.assertEqual({"AUX cut", "Jack dip"}, set(kinds(a)))
         for edge in a["edges"]:
             self.assertTrue(any(-3 <= t - edge["t"] <= 12 for t, _, _ in a["problems"]))
 
@@ -75,6 +75,18 @@ class Rules(unittest.TestCase):
             {"kind": "change", "key": "ram:0420F43C", "from": "05001a01", "to": "05011a01", "t": 23.5})))
         self.assertEqual(["AUX cut"], kinds(a))
         self.assertIn("AUX was forced on", mw.report("x", a))
+
+    def test_the_mute_key_is_not_a_cut_or_a_fault(self):  # mic-path-1, 155.6 s: AUX kept playing
+        a = mw.analyse(mw.load(self.capture(
+            {"kind": "baseline", "key": "ram:0420F43C", "value": "05011a01", "status": 0, "t": 1.1},
+            {"kind": "baseline", "key": "ram:0420F4D8", "value": "00000101", "status": 0, "t": 1.1},
+            {"kind": "baseline", "key": "slave:14235ED0", "value": "00000000", "status": 0, "t": 1.1},
+            {"kind": "change", "key": "slave:14235ED4", "from": "00000000", "to": "00000100", "t": 20.0},
+            {"kind": "change", "key": "ram:04247728", "from": "00010000", "to": "01010000", "t": 20.1},
+            {"kind": "change", "key": "slave:14235ED0", "from": "00000000", "to": "00000001", "t": 21.4},
+            {"kind": "change", "key": "ram:0420F4D8", "from": "00000101", "to": "00000001", "t": 21.6},
+            {"kind": "change", "key": "get:2C83:0D00", "from": "000d0000", "to": "000d0001", "t": 22.6})))
+        self.assertEqual([], kinds(a))
 
     def test_lost_link_and_half_written_line(self):
         folder = self.capture({"kind": "error", "msg": "disconnected", "t": 30.0}, end=False)

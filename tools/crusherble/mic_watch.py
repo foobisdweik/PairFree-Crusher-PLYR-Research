@@ -41,11 +41,13 @@ FAST = {
 SLOW = {
     "ram:042479DC": [(0, "line_in state")],
     "ram:042479EC": [(1, "line_in queued ops")],
-    "ram:04247A20": [(0, "line_out state")],
-    "ram:04247A30": [(1, "line_out queued ops")],
+    "ram:04247A20": [(0, "line_out state"), (1, "line_out op slot")],   # the slot keeps its last op: 1 = start
+    "ram:04247A30": [(1, "line_out queued ops"), (3, "line_out byte +0x37")],
     "ram:04247A64": [(0, "usb_in A state")],
     "ram:04247AA8": [(0, "usb_in B state")],
     "ram:04247AEC": [(0, "usb_out state")],
+    "ram:042479A0": [(0, "AUX vote hold"), (1, "line_out block")],     # the mute key flips byte 0 (STREAM 344)
+    "ram:0420F4C4": [(0, "output chip mask")],
     "ram:042479A4": [(2, "mic restart guard")],
     "ram:04247C1C": [(1, "dongle active")],
     "ram:04247C2C": [(3, "pin levels seen")],                         # sticky bits, high byte of 0x04247C2E
@@ -56,7 +58,10 @@ SLOW = {
 TRANSMITTERS = 0x0423F72C
 for i in range(16):
     SLOW[f"ram:{TRANSMITTERS + i * 0x54:08X}"] = [(0, f"stream entry {i} state"), (1, f"stream entry {i} DSP stream")]
-CONFIG_WORDS = [TRANSMITTERS + i * 0x54 + 0xC for i in range(16)]
+# Entries 5 and 6 ran during a call in mic-path-1. A re-read shows only changes, so read their type directly.
+for i in (5, 6):
+    SLOW[f"ram:{TRANSMITTERS + i * 0x54 + 0xC:08X}"] = [(0, f"stream entry {i} type"), (1, f"stream entry {i} sub-id")]
+CONFIG_WORDS = [TRANSMITTERS + i * 0x54 + 0xC for i in range(16) if i not in (5, 6)]
 GETS = {"2C83:0C00": "mic volume", "2C83:0D00": "mic mute", "2C83:0600": "sidetone level", "2C83:0700": "sidetone"}
 # --deep: ranges re-read after a change settles. Resource table: 25 slots of 0x38 bytes, first word of each.
 DEEP = [(0x0423E790 + i * 0x38, 4) for i in range(25)] + [(0x0420F400, 0x100), (0x04247980, 0x40)]
@@ -65,8 +70,8 @@ SETTLE = 12          # seconds of quiet before a re-read, because the second AUX
 WINDOW = (-3.0, 12.0)  # a change this close to a mic edge is listed under it; polls can show it slightly early
 STUCK = 15.0
 MIC = ("mic (Master)", "mic (Slave)")
-# Jack detect is not part of this: with AUX forced on (F323 = "0"), sound plays although the jack reads 0 (STREAM 350).
-AUX = ("AUX path", "AUX vote")
+# Sound follows the route, not the jack or the vote. With AUX forced on it plays although the jack reads 0, and in
+# mic-path-1 it kept playing while the mute key and a call changed the vote. So a cut means path 0 or line_in stopped.
 
 
 def watch_args(seconds, stop, tee, deep=False):
@@ -185,7 +190,7 @@ def analyse(rows):
             else:
                 edges.append({"t": t, "in": new, "seen": {name: t}})
     calls = spans(changes, first, lambda s: s.get("call vote") == 1)
-    cuts = spans(changes, first, lambda s: any(s.get(n) == 0 for n in AUX), need=AUX[-1:])
+    cuts = spans(changes, first, lambda s: s.get("AUX path") == 0 or s.get("line_in state", 4) not in (3, 4))
     for start, stop in spans(changes, first, lambda s: s.get("jack detect") == 0):
         edge = start is not None and next((e for e in reversed(edges) if WINDOW[0] <= start - e["t"] <= WINDOW[1]), None)
         if edge and not any(c[0] is not None and abs(c[0] - start) <= 3 for c in cuts):
@@ -217,7 +222,8 @@ def analyse(rows):
             problems.append((e["t"], "Chips disagree", f"Only the {next(iter(e['seen']))[5:-1]} chip reported this mic change."))
     for t, name, old, new, _ in changes:
         edge = next((e for e in edges if WINDOW[0] <= t - e["t"] <= WINDOW[1]), None)
-        if edge and name in ("mic button toggle", *GETS.values()):
+        pressed = name == "mic mute" and any(n == "mic button toggle" and -8 <= u - t <= 1 for u, n, *_ in changes)
+        if edge and name in GETS.values() and not pressed:
             problems.append((t, "Setting moved", f"{name} went {old} -> {new} near a mic {'plug' if edge['in'] else 'unplug'}."))
     for name in ("line_in queued ops", "line_out queued ops"):
         for start, stop in spans(changes, first, lambda s, n=name: s.get(n, 0) > 0):
@@ -234,11 +240,9 @@ def near(cause):
     return f"close to {cause}" if cause else "with no mic change or call near it"
 
 
-def spans(changes, first, test, need=()):
+def spans(changes, first, test):
     """[start, stop] while test holds. start None: already true at the first read. stop None: still true at the end."""
     now, out = dict(first), []
-    if any(n not in first for n in need):
-        return []
     if test(now):
         out.append([None, None])
     for t, name, _, new, _ in changes:
