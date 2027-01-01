@@ -7,6 +7,12 @@
 // Usage: plyr_watch [--addr 0xADDR ...] [--saddr 0xADDR ...] [--get IIII[:PAYLOAD] ...] [--sget IIII[:PAYLOAD] ...] [--block 0xSTART:0xLEN ...]
 //                   [--duration SECONDS] [--stop-file PATH] [--peer IDPREFIX] [--samples] [--ready-file PATH]
 //                   [--diff-block 0xSTART:0xLEN ...] [--sdiff-block 0xSTART:0xLEN ...] [--trigger KEYPREFIX ...] [--settle SECONDS]
+//                   [--slow-addr 0xADDR ...] [--slow-saddr 0xADDR ...] [--slow-get IIII[:PAYLOAD] ...] [--slow-per-cycle N]
+//                   [--tee PATH] [--heartbeat SECONDS]
+// --slow-*: values that are read in rotation, N per cycle (default 2), after the values that are read every cycle.
+// One read takes about 70 ms, so a long list without this rotation would miss changes shorter than a second.
+// --tee: also append every output line to PATH, because ble.sh shows the output only after the tool exits.
+// --heartbeat: emit "alive" with the slowest cycle since the last one, so a quiet headset and a stalled link differ.
 // --diff-block: read the range once after the start blocks (the diff base). Then, each time a polled key that
 // matches a --trigger prefix (all keys if none) changes and then stays quiet for --settle seconds (default 2),
 // read the range again and emit "block-diff" with every word that differs from the previous read.
@@ -50,6 +56,7 @@ func sgetReq(_ s: String) -> Req {
 var peer: String? = nil
 var samples = false
 var readyFile: String? = nil
+var slow: [Req] = [], slowPerCycle = 2, tee: FileHandle? = nil, heartbeat: Double? = nil
 var addrs: [Req] = [], blocks: [(UInt32, UInt32)] = [], duration = 60.0, stopFile: String? = nil
 var diffBlocks: [(UInt32, UInt32, Bool)] = [], triggers: [String] = [], settle = 2.0
 var it = CommandLine.arguments.dropFirst().makeIterator()
@@ -59,6 +66,16 @@ while let a = it.next() {
   case "--saddr": addrs.append(slaveReq(UInt32(it.next()!.dropFirst(2), radix: 16)!))
   case "--get": addrs.append(getReq(it.next()!))
   case "--sget": addrs.append(sgetReq(it.next()!))
+  case "--slow-addr": slow.append(readReq(UInt32(it.next()!.dropFirst(2), radix: 16)!))
+  case "--slow-saddr": slow.append(slaveReq(UInt32(it.next()!.dropFirst(2), radix: 16)!))
+  case "--slow-get": slow.append(getReq(it.next()!))
+  case "--slow-per-cycle": slowPerCycle = max(1, Int(it.next()!)!)
+  case "--heartbeat": heartbeat = Double(it.next()!)!
+  case "--tee": let path = it.next()!
+    guard FileManager.default.createFile(atPath: path, contents: nil), let f = FileHandle(forWritingAtPath: path) else {
+      FileHandle.standardError.write("cannot write \(path)\n".data(using: .utf8)!); exit(73)
+    }
+    tee = f
   case "--block": let v = it.next()!.split(separator: ":")
     blocks.append((UInt32(v[0].dropFirst(2), radix: 16)!, UInt32(v[1].dropFirst(2), radix: 16)!))
   case "--diff-block": let v = it.next()!.split(separator: ":")
@@ -79,14 +96,17 @@ let t0 = Date()
 func emit(_ o: [String: Any]) {
   var r = o; r["t"] = (Date().timeIntervalSince(t0) * 1000).rounded() / 1000
   if samples { r["monotonic_ns"] = DispatchTime.now().uptimeNanoseconds }
-  print(String(data: try! JSONSerialization.data(withJSONObject: r, options: [.sortedKeys]), encoding: .utf8)!); fflush(stdout)
+  let line = try! JSONSerialization.data(withJSONObject: r, options: [.sortedKeys])
+  print(String(data: line, encoding: .utf8)!); fflush(stdout)
+  tee?.write(line + Data([10]))
 }
 
 final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   var c: CBCentralManager!; var p: CBPeripheral?; var tx: CBCharacteristic?
   var queue: [Req] = []; var pending: Req?; var pendingSince = Date(); var last: [String: String] = [:]
   var requestNS: UInt64 = 0
-  var successfulReads = 0
+  var successfulReads = 0, batch = 0, slowNext = 0
+  var cycleStart = Date(), slowest = 0.0, lastBeat = Date()
   var phase = "start"; var cycle = 0; var pollStart: Date? = nil; var blockOut: [String: String] = [:]; var rxBuf: [UInt8] = []
   var diffBase: [String: String] = [:], diffOut: [String: String] = [:], dirty = false, lastTrig = Date(), diffStart = Date()
   func centralManagerDidUpdateState(_ cm: CBCentralManager) {
@@ -121,7 +141,7 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
   // so begin() also runs from a 1 s fallback timer. It runs only once.
   func begin() {
     guard phase == "start" else { return }
-    emit(["kind": "start", "addrs": addrs.map { $0.key }, "blocks": blocks.map { String(format: "%08X+%X", $0.0, $0.1) },
+    emit(["kind": "start", "epoch": t0.timeIntervalSince1970, "addrs": (addrs + slow).map { $0.key }, "slow": slow.map { $0.key }, "blocks": blocks.map { String(format: "%08X+%X", $0.0, $0.1) },
           "diff_blocks": diffBlocks.map { ($0.2 ? "slave:" : "") + String(format: "%08X+%X", $0.0, $0.1) }, "triggers": triggers, "duration": duration,
           "max_write": p!.maximumWriteValueLength(for: .withResponse), "max_write_nr": p!.maximumWriteValueLength(for: .withoutResponse)])
     phase = "block-start"; queueBlocks(); pump()
@@ -159,15 +179,21 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
       var ch: [String: [String]] = [:]
       for (k, v) in diffOut where diffBase[k] != v { ch[k] = [diffBase[k] ?? "(none)", v] }
       emit(["kind": "block-diff", "changed": ch, "words": diffOut.count, "read_s": Date().timeIntervalSince(diffStart)])
-      diffBase.merge(diffOut) { $1 }; pollNext()
+      diffBase.merge(diffOut) { $1 }; cycleStart = Date(); pollNext()
     case "poll": pollNext()
     case "block-end": emitBlocks("end"); finish()
     default: break
     }
   }
-  func startPoll() { pollStart = Date(); emit(["kind": "poll-start"]); pollNext() }
+  func startPoll() { pollStart = Date(); cycleStart = Date(); lastBeat = Date(); emit(["kind": "poll-start"]); pollNext() }
   func pollNext() {
-    if successfulReads == addrs.count, successfulReads > 0, let path = readyFile {
+    if let beat = heartbeat, cycle > 0 {
+      slowest = max(slowest, Date().timeIntervalSince(cycleStart))
+      if Date().timeIntervalSince(lastBeat) >= beat {
+        emit(["kind": "alive", "cycle": cycle, "slowest_cycle_s": (slowest * 1000).rounded() / 1000]); slowest = 0; lastBeat = Date()
+      }
+    }
+    if successfulReads == batch, successfulReads > 0, slow.allSatisfy({ last[$0.key] != nil }), let path = readyFile {
       do {
         try Data().write(to: URL(fileURLWithPath: path), options: .atomic)
         readyFile = nil
@@ -179,7 +205,9 @@ final class W: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     if dirty && Date().timeIntervalSince(lastTrig) >= settle {
       dirty = false; phase = "diff"; emit(["kind": "diff-start"]); queueDiff(); return
     }
-    phase = "poll"; cycle += 1; queue = addrs; successfulReads = 0
+    phase = "poll"; cycle += 1; queue = addrs; successfulReads = 0; cycleStart = Date()
+    for _ in 0..<min(slowPerCycle, slow.count) { queue.append(slow[slowNext % slow.count]); slowNext += 1 }
+    batch = queue.count
   }
   func emitBlocks(_ when: String) { if !blocks.isEmpty { emit(["kind": "block", "when": when, "words": blockOut]) } }
   func finish() { emit(["kind": "end", "cycles": cycle]); exit(0) }

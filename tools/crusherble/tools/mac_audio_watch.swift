@@ -72,7 +72,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--duration") { duration = Doubl
 let t0 = Date()
 func emit(_ o: [String: Any]) { var r = o; r["t"] = (Date().timeIntervalSince(t0) * 1000).rounded() / 1000
   print(String(data: try! JSONSerialization.data(withJSONObject: r, options: [.sortedKeys]), encoding: .utf8)!); fflush(stdout) }
-var last = snapshot(); emit(["kind": "baseline", "state": last])
+var last = snapshot(); emit(["kind": "baseline", "epoch": t0.timeIntervalSince1970, "state": last])
 while Date().timeIntervalSince(t0) < duration {
   Thread.sleep(forTimeInterval: 0.25)
   let now = snapshot()
