@@ -25,6 +25,7 @@ private final class FixtureTransport: DeviceTransport {
         .ullPhase: Data([0, 0, 0, 0]),
         .guardULL: Data([0, 0, 0, 0]), .auxArbiterVotes: Data([0, 0, 1, 1]),
         .auxMCUMask: Data([7, 0, 0, 0]),
+        .micPresent: Data([1, 1, 0, 0]), .micMute: Data([0]),
         .crusherRAM(.level): Data([1, 4, 0, 0]), .crusherRAM(.boost): Data([1, 0, 0, 0])
     ]
     var readFailures: [ReadOperation: DeviceProtocolError] = [:]
@@ -111,7 +112,8 @@ final class DeviceServiceTests: XCTestCase {
         "ram:04247C36", "ram:Slave:142028C0", "ram:Slave:14235EE4", "ram:Slave:14235EE8",
         "ram:04247684", "ram:0420F43C", "nv:F323", "race:2C83/000B", "nv:F601", "ram:0423F364",
         "ram:0423D524", "ram:0423B074",
-        "ram:04247C1D", "ram:0420F4D8", "ram:0420F4C4"
+        "ram:04247C1D", "ram:0420F4D8", "ram:0420F4C4",
+        "ram:04247728", "act:3E"
     ]
 
     private func temporaryDirectory() -> URL {
@@ -135,11 +137,11 @@ final class DeviceServiceTests: XCTestCase {
         try service.setRecording(ids: ["ram:0420F4B0", "ram:Slave:142028C0"])
         service.start()
         let before = await service.captureSnapshot()
-        XCTAssertEqual(before.samples.count, 28)
+        XCTAssertEqual(before.samples.count, 30)
         XCTAssertEqual(before.samples.first { $0.bindingID == "aux.jack" }?.values.first?.display, "On")
         XCTAssertEqual(before.samples.first { $0.bindingID == "aux.votes" }?.values[2].display, "On")
         XCTAssertNil(before.error)
-        XCTAssertEqual(service.state().observations.filter { !$0.stale }.count, 28)
+        XCTAssertEqual(service.state().observations.filter { !$0.stale }.count, 30)
         XCTAssertEqual(service.state().predictions.first { $0.register == 0x27 }?.value, 0x30)
         XCTAssertEqual(service.state().predictions.first { $0.register == 0x2C }?.value, 0x80)
 
