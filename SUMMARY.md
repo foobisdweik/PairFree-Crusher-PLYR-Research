@@ -3,7 +3,7 @@
 This project studies the software inside one headset, the Skullcandy Crusher PLYR 720 Xbox.
 It also builds Mac and phone tools that keep the headset's wired audio working.
 
-State of this page: 2027-01-02, `main` at `47c8d7e`. Dates are in Pacific time.
+State of this page: 2027-01-02, `main` at `1fdee84`. Dates are in Pacific time.
 This page is an introduction, not a record of evidence. If it disagrees with the sources in [Where the facts live](#where-the-facts-live), the sources win.
 
 ## Read this first
@@ -129,7 +129,7 @@ The Workbench code keeps five jobs in separate modules:
 - `WorkbenchIPC` connects the app to the helper.
 - `WorkbenchApp` draws the window.
 
-[Bindings.json](workbench/Sources/DeviceProtocol/Resources/Bindings.json) lists every value that Workbench may read and every control it may offer. On `main` it has 28 readings and 6 map controls. Only Crusher intensity can be applied. The other five are disabled, and the file gives the reason for each.
+[Bindings.json](workbench/Sources/DeviceProtocol/Resources/Bindings.json) lists every value that Workbench may read and every control it may offer. On `main` it has 30 readings and 6 map controls. Only Crusher intensity can be applied. The other five are disabled, and the file gives the reason for each.
 
 Three more settings are in the **Device** menu or the window:
 
@@ -230,10 +230,13 @@ macOS blocks Bluetooth for programs without the right permission. That is why th
 - The AUX gain switch works on both chips.
 - The boom mic watcher made two recordings on 2027-01-01 with no read errors.
 
+**On `main`, but not yet confirmed on the headset**
+
+- Workbench has three boom mic readings: mic plugged in, mic muted and call mode active. They have not been read from the real headset through Workbench.
+
 **Not on `main`**
 
-- [Pull request 9](https://github.com/foobisdweik/PairFree-Crusher-PLYR-Research/pull/9) is open. It adds three readings to Workbench: mic plugged in, mic muted and call mode active. They have not been read from the real headset through Workbench.
-- **PLYR Link** is an iPhone app that takes over the headset's Bluetooth link, so that Workbench can work through the phone. The owner says it seems to work as intended. Its code was uncommitted on the owner's Mac when last checked on 2027-01-01.
+- **PLYR Link** is an iPhone app that takes over the headset's Bluetooth link, so that Workbench can work through the phone. The owner says it seems to work as intended. Its code was uncommitted on the owner's Mac when last checked on 2027-01-01. It needs an update before it can pass on the "mic plugged in" and "mic muted" readings.
 - The two boom mic recordings and the related firmware exports are also only on that Mac.
 
 **What the boom mic recordings showed**
@@ -270,6 +273,7 @@ The full list is at the end of `FIRMWARE_MAP.md`. Use `python3 -I tools/memory.p
 | 2026-12-27 | Merged Workbench, the research database, the phone guards and BLE Only ([6](https://github.com/foobisdweik/PairFree-Crusher-PLYR-Research/pull/6)). |
 | 2026-12-28 | Merged the AUX gain switch ([7](https://github.com/foobisdweik/PairFree-Crusher-PLYR-Research/pull/7)). |
 | 2027-01-01 | Merged the boom mic watcher ([8](https://github.com/foobisdweik/PairFree-Crusher-PLYR-Research/pull/8)). |
+| 2027-01-02 | Merged the boom mic readings in Workbench ([9](https://github.com/foobisdweik/PairFree-Crusher-PLYR-Research/pull/9)). |
 
 ## Your first day
 
