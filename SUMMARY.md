@@ -3,7 +3,7 @@
 This project studies the software inside one headset, the Skullcandy Crusher PLYR 720 Xbox.
 It also builds Mac and phone tools that keep the headset's wired audio working.
 
-State of this page: 2027-01-02, `main` at `d248654`. Dates are in Pacific time.
+State of this page: 2027-01-02, `main` at `1fdee84`. Dates are in Pacific time.
 This page is an introduction, not a record of evidence. If it disagrees with the sources in [Where the facts live](#where-the-facts-live), the sources win.
 
 ## Read this first
