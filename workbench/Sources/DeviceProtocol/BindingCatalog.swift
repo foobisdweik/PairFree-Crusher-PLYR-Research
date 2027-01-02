@@ -86,6 +86,7 @@ public struct ObservationBinding: Codable, Identifiable, Sendable {
 
         case a2dp0, a2dp1, a2dp2, a2dp3, a2dp4, a2dp5, ullDownlink, ullLifecycle, ullPhase
         case auxJack, auxPath, auxSavedPath, auxMix, auxSavedMix, auxGain, auxULL, auxVotes, auxMask
+        case micPresent, micMute
 
         var schema: (operation: ReadOperation, mapID: String, byteCount: Int) {
             switch self {
@@ -110,6 +111,8 @@ public struct ObservationBinding: Codable, Identifiable, Sendable {
             case .auxULL: return (.guardULL, "ram:04247C1D", 4)
             case .auxVotes: return (.auxArbiterVotes, "ram:0420F4D8", 4)
             case .auxMask: return (.auxMCUMask, "ram:0420F4C4", 4)
+            case .micPresent: return (.micPresent, "ram:04247728", 4)
+            case .micMute: return (.micMute, "act:3E", 1)
             case .level: return (.crusherRAM(.level), CrusherRAM.level.mapID, 4)
             case .gate: return (.crusherRAM(.gate), CrusherRAM.gate.mapID, 4)
             case .boost: return (.crusherRAM(.boost), CrusherRAM.boost.mapID, 4)
@@ -128,6 +131,8 @@ public struct ObservationBinding: Codable, Identifiable, Sendable {
     public let firmware: String
     public let transport: String
     public let evidence: String
+    /// Says how to read the value where its name alone can mislead.
+    public let note: String?
     public let components: [ObservationComponent]
     private let read: Reference
 
@@ -145,7 +150,7 @@ public struct ObservationBinding: Codable, Identifiable, Sendable {
 
     func validate() throws {
         guard firmware == DeviceIdentity.supportedFirmware, transport == "BLE",
-              !id.isEmpty, !name.isEmpty, !evidence.isEmpty,
+              !id.isEmpty, !name.isEmpty, !evidence.isEmpty, note?.isEmpty != true,
               !components.isEmpty, Set(components.map(\.id)).count == components.count,
               components.allSatisfy(validComponent) else {
             throw BindingCatalog.Error.invalid(id)

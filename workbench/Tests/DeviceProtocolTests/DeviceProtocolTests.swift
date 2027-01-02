@@ -173,7 +173,7 @@ final class DeviceProtocolTests: XCTestCase {
         // The two new nodes live in the SQLite snapshot, outside the frozen import.
         mapIDs.formUnion(["ram:0423D524", "ram:0423B074"])
         let catalog = try BindingCatalog.load(mapIDs: mapIDs)
-        XCTAssertEqual(catalog.observations.count, 28)
+        XCTAssertEqual(catalog.observations.count, 30)
         let wireless = catalog.observations.filter { ["ram:0423D524", "ram:0423B074"].contains($0.mapID) }
         let addresses = ["90d52304", "20d62304", "b0d62304", "40d72304", "d0d72304", "60d82304",
                          "74b02304", "78b02304", "7cb02304"]
@@ -217,6 +217,22 @@ final class DeviceProtocolTests: XCTestCase {
         XCTAssertEqual(try gain.decode(data("f0d80000")).single?.display, "-100.00 dB")
         let votes = try XCTUnwrap(byID["aux.votes"])
         XCTAssertEqual(try votes.decode(data("00010001")).map(\.value), [0, 1, 0, 1])
+        XCTAssertEqual(try votes.decode(data("01000001")).first?.name, "Call mode active")
+        XCTAssertNotNil(votes.note)
+        let mic = try XCTUnwrap(byID["mic.present"])
+        XCTAssertEqual(try mic.decode(data("01010000")).map(\.display), ["On"])
+        XCTAssertEqual(try mic.decode(data("00010000")).map(\.display), ["Off"])
+        XCTAssertEqual(try RACERequest.read(mic.operation).frame.suffix(4), data("28772404"))
+        // Request and unmuted reply from live/skullhq-get/mic-mute.json.
+        let mute = try XCTUnwrap(byID["mic.mute"])
+        let muteRequest = try RACERequest.read(mute.operation)
+        XCTAssertEqual(muteRequest.frame, data("055a0c00010d0002055a0400832c0d00"))
+        for (state, display) in [("00", "Off"), ("01", "On")] {
+            let raw = try XCTUnwrap(muteRequest.reply(Array(data("055d0e00010d0002055b0600832c000d00" + state))))
+            XCTAssertEqual(try mute.decode(raw).map(\.display), [display])
+        }
+        // Another 2C83 setting's reply must not be taken as the mute state.
+        XCTAssertNil(try muteRequest.reply(Array(data("055d0e00010d0002055b0600832c000c0000"))))
         let mask = try XCTUnwrap(byID["aux.mcu-mask"])
         XCTAssertEqual(try mask.decode(data("03000000")).single?.value, 3)
         XCTAssertEqual(try RACERequest.read(votes.operation).frame.suffix(4), data("d8f42004"))

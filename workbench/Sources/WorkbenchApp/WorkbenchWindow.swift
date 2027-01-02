@@ -313,8 +313,9 @@ struct NodeInspector: View {
 
     private func observationDetails(_ observations: [ObservationState]) -> some View {
         ForEach(observations) { observation in
-            let name = model.catalog?.observations.first { $0.id == observation.id }?.name ?? observation.id
-            ObservationDetail(observation: observation, name: name, raw: model.raw)
+            let binding = model.catalog?.observations.first { $0.id == observation.id }
+            ObservationDetail(observation: observation, name: binding?.name ?? observation.id,
+                              note: binding?.note, raw: model.raw)
         }
     }
 
@@ -389,6 +390,7 @@ struct NodeInspector: View {
 private struct ObservationDetail: View {
     let observation: ObservationState
     let name: String
+    let note: String?
     let raw: Bool
 
     var body: some View {
@@ -411,6 +413,9 @@ private struct ObservationDetail: View {
                     .foregroundStyle(.secondary)
             } else {
                 Text("Awaiting observation").foregroundStyle(.secondary)
+            }
+            if let note {
+                Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if observation.successCount > 0 || observation.failureCount > 0 {
                 Text(String(format: "%.1f Hz · %d read errors", observation.sampleRateHz, observation.failureCount))

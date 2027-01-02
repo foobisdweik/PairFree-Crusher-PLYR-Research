@@ -72,6 +72,7 @@ public enum ReadOperation: Hashable, Codable, Sendable {
     case a2dp0, a2dp1, a2dp2, a2dp3, a2dp4, a2dp5, ullDownlink, ullLifecycle, ullPhase
     case auxArbiterVotes
     case auxMCUMask
+    case micPresent, micMute
     case lineInGainTable(ChipTarget)
     case lineInApplied
 
@@ -81,7 +82,7 @@ public enum ReadOperation: Hashable, Codable, Sendable {
              let .lineInGainTable(target): target
         case let .crusherRAM(location): location.target
         case .a2dp0, .a2dp1, .a2dp2, .a2dp3, .a2dp4, .a2dp5, .ullDownlink, .ullLifecycle, .ullPhase: .master
-        case .stockLevel, .auxLine, .auxStream, .auxSetter, .guardF323, .guardJack, .guardAuxPath, .guardMixRatio, .guardMixStored, .guardLineInGain, .guardULL, .auxArbiterVotes, .auxMCUMask, .lineInApplied: .master
+        case .stockLevel, .auxLine, .auxStream, .auxSetter, .guardF323, .guardJack, .guardAuxPath, .guardMixRatio, .guardMixStored, .guardLineInGain, .guardULL, .auxArbiterVotes, .auxMCUMask, .lineInApplied, .micPresent, .micMute: .master
         }
     }
 }

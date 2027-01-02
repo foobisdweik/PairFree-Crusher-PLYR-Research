@@ -382,11 +382,12 @@
       "firmware": "v1.0.0.35",
       "transport": "BLE",
       "read": "auxVotes",
-      "evidence": "STREAM 187, 193\u2013194, 299, 339",
+      "evidence": "STREAM 187, 193\u2013194, 299, 339, 344; PLYRMemory 129173",
+      "note": "The AUX vote does not show whether AUX can be heard. Muting the boom mic clears the vote while AUX keeps playing. Check Current AUX path instead.",
       "components": [
         {
           "id": "vote0",
-          "name": "Vote 0",
+          "name": "Call mode active",
           "offset": 0,
           "encoding": "bool",
           "role": "measured"
@@ -409,6 +410,44 @@
           "id": "vote3",
           "name": "Vote 3",
           "offset": 3,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "mic.present",
+      "mapID": "ram:04247728",
+      "name": "Boom mic detection",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "micPresent",
+      "evidence": "STREAM 202, 205, 210, 298; PLYRMemory 129171",
+      "components": [
+        {
+          "id": "present",
+          "name": "Mic plugged in",
+          "offset": 0,
+          "encoding": "bool",
+          "role": "measured"
+        }
+      ]
+    },
+    {
+      "id": "mic.mute",
+      "mapID": "act:3E",
+      "name": "Boom mic mute",
+      "target": "master",
+      "firmware": "v1.0.0.35",
+      "transport": "BLE",
+      "read": "micMute",
+      "evidence": "STREAM 162, 214; PLYRMemory 129172",
+      "components": [
+        {
+          "id": "muted",
+          "name": "Mic muted",
+          "offset": 0,
           "encoding": "bool",
           "role": "measured"
         }
